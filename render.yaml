@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: magic-carpet
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true

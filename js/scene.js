@@ -72,7 +72,7 @@ function skyDraw({c,w,h},ms){
  const focus=sceneAt,scale=Math.min(w*1.15,h*1.13),horizon=h*(w<670?.26:.25),mid=w*.5;
  const curve=n=>Math.sin(n*.19)*3.4+Math.sin(n*.36)*.6;
  const eye=curve(focus)*.93+sin(time*.29)*.18;
- const depth=z=>8+(z-focus)*2.15;
+ const eyeZ=w<h?6.2:8,depth=z=>eyeZ+(z-focus)*2.15;
  const proj=(x,y,z)=>{let k=scale/Math.max(.1,depth(z));return [mid+(x-eye)*k,horizon+(3.25-y)*k,k]};
  function quad(coords,fill,edge,size){path(c,coords.map(a=>proj(...a)),fill,edge,size)}
  const spacing=Math.min(1.72,6.8/g.ps.length,w/scale*6.7/g.ps.length);
@@ -117,7 +117,7 @@ function skyDraw({c,w,h},ms){
  function carpet(p,z){
   let x=curve(z)+lane(p.id),y=.62+.08*sin(2.4*time+p.id),[X,Y,K]=proj(x,y,z);
   if(X<-K||X>w+K||Y>h+K)return;
-  const tint=inks[p.id],sz=Math.min(1.36,spacing*.84),width=sz*.49;
+  const tint=inks[p.id],sz=Math.min(1.36,spacing*(w<h?1.02:.84)),width=sz*.49;
   const vertex=(dx,dz,dy=0)=>[x+dx*width+dz*(curve(z+.1)-curve(z-.1))*2.1,y+sin(dz*6+time*4+p.id)*.072+.17*dz*dz+dx*sin(time+p.id)*.044+dy,z+dz];
   for(let m=0;m<25;m++){
    let d=(time*(f<1?2.3:.73)+m*.039)%1,[ax,ay,r]=proj(x+sin(m*18)*width*(1+d*.66),y+.04+sin(m*4)*.21*d,z-.51-d*.94);

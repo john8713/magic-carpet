@@ -197,10 +197,32 @@ dialog{border-radius:3px;background:var(--indigo);border:1px solid var(--thread)
 .mini i.have{background:var(--fc)}
 .swatch{display:inline-block;width:9px;height:9px;background:var(--fc);margin-right:6px;vertical-align:1px}
 @media(max-width:1180px){.table{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}.combo{grid-column:1/-1}.comboList{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:14px}.table .rug{--size:min(30vw,36vh,310px)}}
-@media(max-width:740px){.table .rug{--size:min(52vw,28vh,228px)}.comboList{grid-template-columns:1fr 1fr}.cb .fx{display:none}.pane{padding-top:27px}}
+@media(max-width:740px){.table .rug{--size:min(44vw,26vh,200px)}.comboList{grid-template-columns:1fr 1fr}.cb .fx{display:none}.pane{padding-top:27px}}
 @media(max-width:420px){.comboList{grid-template-columns:1fr}}
 @media(max-width:1500px){.table .person .row:last-child small{display:none}}
 .field{display:grid;gap:6px;margin:12px 0}.field span{font-weight:650}
 .field input{background:var(--indigo2);border:1px solid #3b477a;border-radius:3px;padding:11px 12px;min-width:0}
 .seats{display:grid;gap:6px}.seat{display:flex;align-items:center;gap:12px;padding:8px 10px;background:var(--indigo2);border:1px solid #2d3a6c;border-radius:3px}
 .seat .badge{width:40px}.round.slimX{width:32px;height:32px}
+/* start cloth choice */
+.startRow{display:grid;gap:8px}.startRow>b{font-size:.95rem}
+.startRow .market{gap:clamp(5px,.8vw,12px)}
+.offer .left{position:absolute;top:-6px;right:-6px;min-width:22px;padding:0 4px;background:var(--indigo2);border:1px solid var(--thread);border-radius:2px;color:var(--wool);font:700 .78rem/20px Georgia,serif}
+.offer:disabled{opacity:.3}
+/* collapsible combo */
+.combo{display:block}
+.combo summary{list-style:none;display:flex;align-items:baseline;justify-content:space-between;gap:10px;cursor:pointer}
+.combo summary::-webkit-details-marker{display:none}
+.combo summary:after{content:"접기";font-size:.8rem;color:var(--saffron);margin-left:8px}
+.combo:not([open]) summary:after{content:"펼치기"}
+.combo summary h3{margin-right:auto}
+.comboBody{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+@media(max-width:740px){
+ .raceHud{top:60px;left:8px;right:8px;width:auto;display:flex;gap:4px}
+ .stand{flex:1 1 0;min-width:0;padding:5px 6px;gap:4px;font-size:.78rem}
+ .stand .small,.stand .grow{display:none}.stand .truncate{flex:1;min-width:0}.stand .badge{width:18px}
+ .raceNotice{top:100px;left:8px;right:auto;max-width:72vw}
+ .table .rightSide>.pane .btn.primary{position:sticky;bottom:10px;z-index:1}
+ .startRow .offer{font-size:.78rem}.offer .left{font-size:.68rem;line-height:16px;min-width:17px;top:-4px;right:-4px}
+ .bidrow{gap:8px}
+}

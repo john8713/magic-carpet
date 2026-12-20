@@ -67,8 +67,19 @@ function botBid(g,id){
 function newGame(players){
  const bag=counts[players.length-2].flatMap((n,i)=>Array(n).fill(i));
  for(let i=bag.length-1;i>0;i--){let j=rand(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}
- const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);b[4]=bag.pop();b[7]=bag.pop();return {name,bot,id,b,coins:20,pos:0,fx:[]}});
- const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1};openRound(g);return g
+ const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:20,pos:0,fx:[]}});
+ const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'setup'};nextSetup(g);return g
+}
+function bagLeft(g,t){return g.bag.filter(x=>x===t).length}
+function takeStart(g,p,a,b){for(const t of [a,b])g.bag.splice(g.bag.lastIndexOf(t),1);p.b[4]=a;p.b[7]=b}
+function canStart(g,a,b){return [a,b].every(t=>Number.isInteger(t)&&t>=0&&t<6)&&bagLeft(g,a)>=(a===b?2:1)&&bagLeft(g,b)>=1}
+function chooseStart(g,id,a,b){const p=g.ps[id];if(g.phase!=='setup'||!p||p.b[4]!==null||!canStart(g,a,b))return false;takeStart(g,p,a,b);nextSetup(g);return true}
+function botStart(g,id){const opts=[];for(let a=0;a<6;a++)for(let b=0;b<6;b++){if(!canStart(g,a,b))continue;const x=Array(12).fill(null);x[4]=a;x[7]=b;opts.push({pair:[a,b],v:quality(x)})}opts.sort((p,q)=>q.v-p.v);return opts[rand(Math.min(10,opts.length))].pair}
+function nextSetup(g){
+ const pend=g.ps.filter(p=>!p.bot&&p.b[4]===null);
+ if(pend.length){if(g.online){g.phase='setup';return}g.id=pend[0].id;g.next='setup';g.phase=g.multi?'pass':'setup';return}
+ for(const p of g.ps)if(p.b[4]===null){const pr=botStart(g,p.id);takeStart(g,p,pr[0],pr[1])}
+ g.phase=null;openRound(g)
 }
 function openRound(g){
  g.round++;g.market=Array.from({length:g.ps.length+1},()=>g.bag.pop());g.wait=seq(g.ps.length);g.sub=0;beginBid(g)
@@ -77,13 +88,13 @@ function beginBid(g){
  g.sub++;g.bids=[];g.actions=[];g.wins=[];g.free=null;g.solo=false;
  if(g.wait.length===1){const id=g.wait[0];g.solo=true;
   if(g.ps[id].bot){const b=botBid(g,id);b.bet=0;g.bids=[b];g.wins=[{id,i:b.i,bet:0}];g.free=id;g.phase='reveal';return}
-  g.id=id;g.phase=g.multi?'pass':'bid';return}
+  g.id=id;g.next='bid';g.phase=g.multi?'pass':'bid';return}
  nextBid(g)
 }
 function nextBid(g){
  if(g.online){if(g.wait.some(i=>!g.ps[i].bot&&!g.bids.some(b=>b.id===i))){g.phase='bid';return}for(let i of g.wait)if(g.ps[i].bot)g.bids.push(botBid(g,i));resolve(g);return}
  const id=g.wait.find(i=>!g.ps[i].bot&&!g.bids.some(b=>b.id===i));
- if(id!=null){g.id=id;g.phase=g.multi?'pass':'bid';return}
+ if(id!=null){g.id=id;g.next='bid';g.phase=g.multi?'pass':'bid';return}
  for(let i of g.wait)if(g.ps[i].bot)g.bids.push(botBid(g,i));
  resolve(g)
 }

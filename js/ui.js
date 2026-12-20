@@ -35,7 +35,7 @@ const tiles=motif.map((s,t)=>'<svg viewBox="0 0 100 100" class="tile" role="img"
 function btn(txt,a,cls='',ico=''){return '<button type="button" class="btn '+cls+'" data-a="'+a+'">'+(ico?icon(ico):'')+txt+'</button>'}
 const round=(a,k,name)=>'<button class="round" data-a="'+a+'" title="'+name+'" aria-label="'+name+'">'+icon(k)+'</button>';
 function coins(n){return '<span class="coins">'+icon('coin')+n+'</span>'}
-const key='carpet-v2-game';let g=null,saved=null,sound=true,fast=false,context=null,active=false,bet=0,pick=-1,slot=-1,config=[],num=3,chooser,clockTimer,toastTimer,rolling=false,serial=0;
+const key='carpet-v3-game';let g=null,saved=null,sound=true,fast=false,context=null,active=false,bet=0,pick=-1,slot=-1,config=[],num=3,chooser,clockTimer,toastTimer,rolling=false,serial=0,s5=-1,s8=-1,comboPref=null;
 try{saved=JSON.parse(localStorage.getItem(key));sound=localStorage.getItem('carpet-fx')!=='off'}catch{}
 function save(){
  if(g.online)return;
@@ -72,7 +72,7 @@ function spellGuide(k){
 }
 function help(tab=0){
  const pages=[
- '<h3>왕궁에 가장 먼저 도착하세요</h3><p>2~5명이 금화로 마법의 천을 사고, 양탄자를 짜서 60칸의 하늘길을 경주합니다. 컴퓨터와 단독으로 연습하거나 한 기기에서 여럿이 즐길 수 있습니다.</p><h3>01　양탄자 준비</h3><p>금화 20개와 무작위 천 두 장을 받습니다. 천은 제작판 5번과 8번에 놓입니다. 주머니에는 인원에 따라 34·48·62·76장이 들어갑니다.</p><h3>02　비밀 경매</h3><p>시장에는 인원보다 한 장 많은 천이 펼쳐집니다. 2인은 3장, 3인은 4장, 4인은 5장, 5인은 6장입니다. 각자 천 하나와 금액을 정합니다. 0금화도 가능합니다. 같은 천을 원하면 최고액이 이기고, 동점자는 D4를 굴립니다. 최고 눈이 같으면 그 사람들만 다시 굴립니다. 낙찰자만 금화를 냅니다.</p><h3>03　천 놓기</h3><p>낙찰받은 천을 빈칸에 놓고 확정하세요. 한 번 놓으면 옮길 수 없습니다. 남은 사람끼리 남은 천을 재경매하고, 한 명만 남으면 남은 천 가운데 하나를 골라 무료로 받습니다. 팔리지 않은 한 장은 그 라운드가 끝나면 버립니다. 모두 한 장씩 얻으면 다음 라운드입니다. 10라운드 뒤 경주를 시작합니다.</p>',
+ '<h3>왕궁에 가장 먼저 도착하세요</h3><p>2~5명이 금화로 마법의 천을 사고, 양탄자를 짜서 60칸의 하늘길을 경주합니다. 컴퓨터와 단독으로 연습하거나 한 기기에서 여럿이 즐길 수 있습니다.</p><h3>01　양탄자 준비</h3><p>금화 20개를 받고, 원하는 종류의 천 두 장을 골라 제작판 5번과 8번에 놓습니다. 고른 천은 주머니에서 빠지고, 모두 고르면 1라운드가 시작됩니다. 주머니에는 인원에 따라 34·48·62·76장이 들어갑니다.</p><h3>02　비밀 경매</h3><p>시장에는 인원보다 한 장 많은 천이 펼쳐집니다. 2인은 3장, 3인은 4장, 4인은 5장, 5인은 6장입니다. 각자 천 하나와 금액을 정합니다. 0금화도 가능합니다. 같은 천을 원하면 최고액이 이기고, 동점자는 D4를 굴립니다. 최고 눈이 같으면 그 사람들만 다시 굴립니다. 낙찰자만 금화를 냅니다.</p><h3>03　천 놓기</h3><p>낙찰받은 천을 빈칸에 놓고 확정하세요. 한 번 놓으면 옮길 수 없습니다. 남은 사람끼리 남은 천을 재경매하고, 한 명만 남으면 남은 천 가운데 하나를 골라 무료로 받습니다. 팔리지 않은 한 장은 그 라운드가 끝나면 버립니다. 모두 한 장씩 얻으면 다음 라운드입니다. 10라운드 뒤 경주를 시작합니다.</p>',
  '<p class="small">같은 천으로 색칠된 칸을 채우세요. 질풍과 쌍성을 제외한 모양은 회전·반전할 수 있습니다. 같은 마법은 한 번만 적용하고, 질풍·쌍성·태양·신기루는 두 번째 마법이 첫 번째를 대신합니다. 달빛과 황금은 각각 두 효과가 공존합니다.</p><div class="guide gap">'+spells.map((s,i)=>spellGuide(i)).join('')+'</div>',
  '<h3>출발 순서</h3><p>남은 금화가 많은 순서대로 끝까지 반복합니다. 동점은 D4의 큰 눈이 우선입니다. 왕의 총애가 있으면 8번, 나머지는 0번에서 시작합니다.</p><h3>굴림과 환영</h3><p>기본은 D4 두 개입니다. 질풍과 운명의 교차가 있으면 주사위를 먼저 교체합니다. 환영은 한 차례에 두 번까지 주사위 하나를 다시 굴려 새 눈으로 바꿉니다. 같은 주사위를 두 번 골라도 됩니다.</p><h3>쌍성 추가 굴림</h3><p>결과를 확정했을 때 조건을 만족하면 같은 방식으로 한 번 더 굴려 합산합니다. 고정된 5도 판정에 포함됩니다. 추가 굴림은 연쇄되지 않으며 환영은 남은 횟수만 씁니다.</p><h3>마지막 보정과 승리</h3><p>달의 인도는 굴림 총합을 최소 6으로 올립니다. 그 뒤 태양과 달빛의 증감치를 적용합니다. 황금의 증폭은 이 증감치만 두 배로 만듭니다. 예를 들어 합이 5이고 태양의 가호와 증폭이 있으면 7칸입니다. 여러 말이 같은 칸에 설 수 있고, 60번에 닿거나 지나면 즉시 승리합니다.</p>'
  ];
@@ -100,11 +100,11 @@ function duelView(){
 }
 function build(){
  const p=g.ps[myId()],phase=g.phase;
- const top=header('<span class="eyebrow">'+g.round+'라운드 / 10</span>양탄자 짜기');
- if(phase==='pass')return top+'<div class="centerPanel"><div class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 차례</h2><p class="gap muted">기기를 넘겨주세요. 다른 사람은 잠시 화면을 가려주세요.</p>'+btn('비밀 입찰 열기','unveil','primary full gap')+'</div></div>';
+ const top=header('<span class="eyebrow">'+(g.round?g.round+'라운드 / 10':'시작 준비')+'</span>양탄자 짜기');
+ if(phase==='pass')return top+'<div class="centerPanel"><div class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 차례</h2><p class="gap muted">기기를 넘겨주세요. 다른 사람은 잠시 화면을 가려주세요.</p>'+btn(g.next==='setup'?'시작 천 고르기':'비밀 입찰 열기','unveil','primary full gap')+'</div></div>';
  let right='',player=phase==='reveal'?(g.ps.find(x=>!x.bot&&g.wait.includes(x.id))||g.ps[0]):p;
  if(g.online)player=g.ps[net.seat];
- if(onlineWaiting()){right=waitView()}else if(phase==='bid'){
+ if(onlineWaiting()){right=waitView()}else if(phase==='setup'){right=setupView(p)}else if(phase==='bid'){
  right='<div class="between"><div><h2>'+(g.solo?'남은 천 고르기':g.sub>1?'재경매':'비밀 경매')+'</h2><div class="small">'+g.round+'라운드, 시장에 '+g.market.length+'장</div></div><span class="small">보유 금화　'+coins(p.coins)+'</span></div><p class="muted">'+(g.solo?'혼자 남았습니다. 남은 천 가운데 한 장을 무료로 가져가세요.':'원하는 천 한 장과 입찰 금액을 선택하세요.')+'</p><div class="market">'+g.market.map((t,i)=>t===null?'<div class="offer"><div class="sold">낙찰</div></div>':'<button data-a="pick:'+i+'" class="offer '+(pick===i?'on':'')+'" aria-pressed="'+(pick===i)+'">'+tiles[t]+'<span class="num">'+(i+1)+'</span>'+fabrics[t]+'</button>').join('')+'</div><div class="bidrow" '+(g.solo?'hidden':'')+'><b>입찰액</b><button class="round" data-a="minus" aria-label="1금화 줄이기">−</button><input aria-label="입찰액" type="range" min="0" max="'+p.coins+'" value="'+bet+'" id="amount"><button class="round" data-a="plus" aria-label="1금화 늘리기">+</button><div id="total">'+coins(bet)+'</div></div><button id="bidBtn" class="btn primary full" data-a="submit" '+(pick<0?'disabled':'')+'>'+(pick<0?(g.solo?'가져갈 천을 고르세요':'입찰할 천을 선택하세요'):fabrics[g.market[pick]]+(g.solo?'의 천 가져가기':'의 천 입찰'))+'</button>'
  }else if(phase==='reveal'){
  right='<div class="between"><h2>경매 결과</h2><span class="small">'+g.round+'라운드</span></div><div class="results">'+g.wait.map(id=>{
@@ -115,6 +115,7 @@ function build(){
  const gained=magic(b).filter(k=>!magic(p.b).includes(k));
  right='<div class="center"><div class="small">'+g.round+'라운드</div><h2>'+escapeHtml(p.name)+' 님의 천 배치</h2></div><div class="center"><div class="focusTile">'+tiles[t]+'</div><h3 style="color:'+colors[t]+'">'+fabrics[t]+'의 천</h3></div><p class="center muted">'+(gained.length?'<strong>'+gained.map(k=>spells[k][0]).join(' · ')+' 발동</strong>':slot<0?'양탄자의 빈칸을 선택하세요.':'배치를 확정하면 옮길 수 없습니다.')+'</p><button class="btn primary full" data-a="place" '+(slot===-1?'disabled':'')+'>'+(slot<0?'배치할 칸을 선택하세요':(slot+1)+'번 칸에 놓기')+'</button>'
  }
+ if(phase==='setup')player=startPreview(player);
  return top+'<div class="table">'+loom(player,phase==='place'&&player.id===g.id)+'<div class="rightSide">'+roster(player.id)+'<section class="pane">'+right+'</section></div>'+combo(player)+'</div>'
 }
 function spellProgress(b,k){
@@ -127,6 +128,7 @@ function spellProgress(b,k){
 }
 function combo(p){
  let b=p.b.slice(),focus=null;
+ if(g.phase==='setup'&&g.ps[p.id].b[4]===null)focus=s8>=0?s8:s5>=0?s5:null;
  if(g.phase==='place'&&p.id===g.id){focus=g.queue[0].t;if(slot>=0)b[slot]=focus}
  else if(g.phase==='bid'&&pick>=0&&g.market[pick]!=null)focus=g.market[pick];
  const live=magic(b),before=magic(p.b);
@@ -136,8 +138,15 @@ function combo(p){
   const cnt=done?'완성':pr.blocked?'막힘':pr.n+'/'+pr.need;
   return '<button data-a="spell:'+k+'" class="cb'+(focus===t?' hot':'')+(done?' done':'')+(pr.blocked&&!done?' blocked':'')+(live.includes(k)&&!before.includes(k)?' gain':'')+'" title="'+s[2]+', '+s[3]+'" style="--fc:'+colors[t]+'"><span class="mini">'+cells+'</span><span style="text-align:left"><b><span class="swatch"></span>'+s[0]+'</b><div class="fx">'+s[3]+'</div></span><span class="cnt">'+cnt+'</span></button>'
  }).join('');
- return '<section class="pane combo"><div><h3>양탄자 조합</h3><p class="note">'+(focus!=null?'<span class="swatch" style="--fc:'+colors[focus]+'"></span>'+fabrics[focus]+'의 천으로 만드는 마법을 밝게 표시합니다.':'경매에 나온 천을 누르면 그 천의 마법이 강조됩니다.')+' 칸 그림은 지금 양탄자에서 가장 가까운 자리입니다.</p></div><div class="comboList'+(focus!=null?' focus':'')+'">'+rows+'</div></section>'
+ return '<details class="pane combo"'+(comboOpen()?' open':'')+'><summary><h3>양탄자 조합</h3><span class="small">완성한 마법 '+live.filter(k=>k!==9).length+'개</span></summary><div class="comboBody"><p class="note">'+(focus!=null?'<span class="swatch" style="--fc:'+colors[focus]+'"></span>'+fabrics[focus]+'의 천으로 만드는 마법을 밝게 표시합니다.':'경매에 나온 천을 누르면 그 천의 마법이 강조됩니다.')+' 칸 그림은 지금 양탄자에서 가장 가까운 자리입니다.</p></div><div class="comboList'+(focus!=null?' focus':'')+'">'+rows+'</div></div></details>'
 }
+function startPreview(p){return p.b[4]!==null?p:{...p,b:p.b.map((v,i)=>i===4&&s5>=0?s5:i===7&&s8>=0?s8:v)}}
+function setupView(p){
+ const rows=[[5,s5,s8],[8,s8,s5]].map(([n,mine,other])=>'<div class="startRow"><b>'+n+'번 칸</b><div class="market">'+fabrics.map((f,t)=>{const avail=bagLeft(g,t)-(other===t?1:0);return '<button class="offer'+(mine===t?' on':'')+'" data-a="st'+n+':'+t+'" aria-pressed="'+(mine===t)+'" '+(avail<1?'disabled':'')+'>'+tiles[t]+'<span class="left">'+Math.max(0,avail)+'</span>'+f+'</button>'}).join('')+'</div></div>').join('');
+ return '<div><h2>시작 천 고르기</h2><div class="small">'+escapeHtml(p.name)+' 님, 가운데 두 칸에 놓을 천을 고르세요.</div></div>'+rows+'<p class="small">타일 위 숫자는 주머니에 남은 장수입니다.</p><button class="btn primary full" data-a="startpick" '+(s5<0||s8<0?'disabled':'')+'>'+(s5<0||s8<0?'두 칸의 천을 모두 고르세요':fabrics[s5]+'·'+fabrics[s8]+'으로 시작')+'</button>'
+}
+function comboOpen(){return comboPref??!matchMedia('(max-width:740px)').matches}
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('combo'))comboPref=e.target.open},true);
 function ready(){
  return header('경주 준비')+'<div class="centerPanel"><div class="pane"><div class="center"><h2>양탄자가 완성되었습니다</h2><p class="small gap">남은 금화가 많은 순서대로 출발합니다. 이름을 누르면 양탄자를 확인할 수 있습니다.</p></div><div class="gap">'+g.order.map((id,i)=>'<button class="readyItem" data-a="inspect:'+id+'"><strong>'+(i+1)+'</strong>'+badge(id)+'<span class="name truncate">'+escapeHtml(g.ps[id].name)+'</span>'+coins(g.ps[id].coins)+chips(g.ps[id].fx,'기본 굴림',false)+'<span class="small">'+g.ps[id].pos+'번</span></button>').join('')+'</div>'+duelView()+btn('경주 시작','race','full primary gap','play')+'</div></div>'
 }
@@ -175,7 +184,7 @@ function animateDice(idx=-1,done){
 }
 function render(reset=true){
  clearTimeout(clockTimer);serial++;active=true;
- if(reset){slot=-1;pick=-1;bet=0}
+ if(reset){slot=-1;pick=-1;bet=0;s5=-1;s8=-1}
  save();pushState();const isRace=['roll','choose','bonus','move','won'].includes(g.phase);music(isRace?'race':'title');
  document.body.className=isRace?'racing':'playing';$('#ambient').innerHTML='';
  app.innerHTML=isRace?race():g.phase==='ready'?ready():build();
@@ -218,8 +227,11 @@ function go(a){
    const players=roster.map(({name,bot},i)=>{let n=name.trim()||'장인 '+(i+1);while(used.has(n))n+='·';used.add(n);return {name:n,bot}});
    box.close();g=newGame(players);fast=false;render();break
   }
-  case 'unveil':g.phase='bid';render();break;
-  case 'resume':g=saved;if(g.multi&&g.phase==='bid')g.phase='pass';sceneAt=g.ps[g.id]?.pos||0;render();break;
+  case 'unveil':g.phase=g.next||'bid';render();break;
+  case 'st5':s5=i;render(false);break;
+  case 'st8':s8=i;render(false);break;
+  case 'startpick':if(chooseStart(g,g.id,s5,s8))render();break;
+  case 'resume':g=saved;if(g.multi&&['bid','setup'].includes(g.phase)){g.next=g.phase;g.phase='pass'}sceneAt=g.ps[g.id]?.pos||0;render();break;
   case 'home':home();break;
   case 'leave':if(g.phase==='won'){home();break}popup('처음 화면으로 돌아갈까요?','<p>지금까지의 진행 상황은 이 브라우저에 저장됩니다.</p><div class="row gap">'+btn('계속하기','close','grow')+btn('처음 화면','home','primary grow')+'</div>');break;
   case 'sound':sound=!sound;try{localStorage.setItem('carpet-fx',sound?'on':'off')}catch{}$('[data-a=sound]').outerHTML=round('sound',sound?'sound':'mute',sound?'소리 끄기':'소리 켜기');chime();music();break;
