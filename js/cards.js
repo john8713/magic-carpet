@@ -4,7 +4,7 @@ const metal=(()=>{
  const order=seq(6).flatMap(t=>[12+t,2*t,2*t+1]);
  function file(k,ext){
   const path='assets/cards/'+String(order.indexOf(k)+1).padStart(2,'0')+'.'+ext;
-  return typeof mcData!=='undefined'?mcData[path]:path
+  return typeof mcData!=='undefined'?mcData[path]:path+'?v=rulebook18'
  }
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const modal=document.createElement('dialog'),mini=document.createElement('aside');
@@ -28,52 +28,14 @@ const metal=(()=>{
   }catch{stage=null}
   return stage
  }
- // Typeset the live rules on the foil separately from the supplied model files.
- const copy=[
-  ['왼쪽 주사위에서 1이 나오면','3으로 처리한다.'],
-  ['왼쪽 주사위를','D6으로 바꾼다.'],
-  ['왼쪽 주사위를','D8로 바꾼다.'],
-  ['두 눈이 같으면','2칸 더 이동한다.'],
-  ['두 눈의 합이 3 이하면','한 번 더 굴려 합산한다.'],
-  ['두 눈이 같으면','한 번 더 굴려 합산한다.'],
-  ['처음 확정한 합이 홀수면','1칸 더 이동한다.'],
-  ['매 차례','1칸 더 이동한다.'],
-  ['매 차례','2칸 더 이동한다.'],
-  ['1이 나온 주사위 하나를','매 차례 한 번 다시 굴릴 수 있다.'],
-  ['매 차례 최대 두 번까지','주사위 하나씩 다시 굴릴 수 있다.'],
-  ['오른쪽 주사위의 눈을','5로 고정한다.'],
-  ['주사위 눈의 합이 5 미만이면','5로 올린다.'],
-  ['주사위 눈의 합이 6 미만이면','6으로 올린다.'],
-  ['달빛의 천이 5장 이상이면','1칸 덜 이동한다.'],
-  ['경주를 시작할 때','4번 칸에서 출발한다.'],
-  ['경주를 시작할 때','10번 칸에서 출발한다.'],
-  ['마법으로 더하거나 빼는','칸 수만 두 배로 늘린다.']
- ];
- function typeset(mat,k){
-  const src=mat.map.image;
-  if(src.width!==800||src.height!==1120)return;
-  const paper=document.createElement('canvas');paper.width=800;paper.height=1120;
-  const ctx=paper.getContext('2d');
-  ctx.drawImage(src,0,0);
-  ctx.drawImage(src,248,904,4,132,248,904,492,132);
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  const rows=copy[order.indexOf(k)];
-  let size=33;
-  do{ctx.font='800 '+size+'px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';size--}
-  while(size>22&&rows.some(row=>ctx.measureText(row).width>460));
-  rows.forEach((row,i)=>{ctx.fillStyle=i?'#fff0bd':'#fff9ee';ctx.fillText(row,490,944+54*i,460)});
-  mat.map.image=paper;mat.map.needsUpdate=true;
-  if(mat.emissiveMap){mat.emissiveMap.image=paper;mat.emissiveMap.needsUpdate=true}
- }
  // Reflect long, warm studio lights in the actual curved faces of the border
  // and a softer diagonal strip in the enamel. Preserve all original textures.
- function prepare(model,k){
+ function prepare(model){
   const light={value:0};
   model.traverse(o=>{
    if(!o.isMesh)return;
    for(const material of [].concat(o.material)){
     const foil=!!material.map;
-    if(foil)typeset(material,k);
     material.onBeforeCompile=shader=>{
      shader.uniforms.uLamp=light;
      const glsl=[
@@ -98,7 +60,7 @@ const metal=(()=>{
   if(cache.has(k))return cache.get(k);
   const rig=studio();
   if(!rig)return Promise.resolve(null);
-  const promise=new Promise(done=>rig.loader.load(file(k,'glb'),v=>done(prepare(v.scene,k)),undefined,()=>done(null)));
+  const promise=new Promise(done=>rig.loader.load(file(k,'glb'),v=>done(prepare(v.scene)),undefined,()=>done(null)));
   cache.set(k,promise);
   return promise
  }
@@ -164,19 +126,15 @@ const metal=(()=>{
    cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)
   }}
  }
- function label(k){
-  const words=copy[order.indexOf(k)];
-  return '<span class="cardPrint"><span>'+words[0]+'</span><span>'+words[1]+'</span></span>'
- }
  function windowArt(k){
-  return '<div class="foilArt" style="--beam:'+colors[cloth(k)]+'"><div class="foilPoster"><img draggable="false" src="'+file(k,'jpg')+'" alt="">'+label(k)+'</div><canvas hidden role="img" aria-label="'+spells[k][0]+' 메탈 카드"></canvas></div>'
+  return '<div class="foilArt" style="--beam:'+colors[cloth(k)]+'"><div class="foilPoster"><img draggable="false" src="'+file(k,'jpg')+'" alt=""></div><canvas hidden role="img" aria-label="'+spells[k][0]+' 메탈 카드"></canvas></div>'
  }
  function shelf(p){
   const cards=ownedCards(p),live=magic(p.b);
   if(!cards.length)return '<div class="noFoil small">문양을 완성하면 카드를 얻습니다</div>';
   return '<div class="foilShelf" aria-label="획득한 조합 카드">'+cards.map(k=>{
    const name=spells[k][0],on=live.includes(k);
-   return '<button class="foilThumb'+(on?'':' stored')+'" data-a="showCard:'+(p.id*18+k)+'" aria-label="'+name+(on?'':' 보관')+' 카드 크게 보기" style="--gem:'+colors[cloth(k)]+'"><span class="foilCover"><img src="'+file(k,'jpg')+'" alt="">'+label(k)+'</span><span>'+name+'</span>'+(on?'':'<small>보관</small>')+'</button>'
+   return '<button class="foilThumb'+(on?'':' stored')+'" data-a="showCard:'+(p.id*18+k)+'" aria-label="'+name+(on?'':' 보관')+' 카드 크게 보기" style="--gem:'+colors[cloth(k)]+'"><span class="foilCover"><img src="'+file(k,'jpg')+'" alt=""></span><span>'+name+'</span>'+(on?'':'<small>보관</small>')+'</button>'
   }).join('')+'</div>'
  }
  function display(ids,n,owner,mode){
@@ -184,7 +142,7 @@ const metal=(()=>{
   const award=mode==='award',arrows=ids.length>1&&!award;
   activeCard={ids,n,owner,mode};
   if(viewStop)viewStop.stop();
-  const heading=award?escapeHtml(p.name)+' 님이 카드를 얻었습니다':p?escapeHtml(p.name)+' 님의 조합 카드':'마법 도감';
+  const heading=award?escapeHtml(p.name)+' 님이 카드를 얻었습니다':p?escapeHtml(p.name)+' 님의 조합 카드':mode==='album'?'마법 도감':'마법 카드';
   modal.innerHTML='<section class="foilWindow" style="--beam:'+colors[cloth(k)]+'"><div class="foilHeading"><b>'+heading+'</b><button class="round" data-metal="close" aria-label="카드 닫기">'+icon('close')+'</button></div>'+
    '<div class="foilFocus">'+windowArt(k)+(arrows?'<button class="round arrowPrev" data-metal="prev" aria-label="이전 카드">‹</button><button class="round arrowNext" data-metal="next" aria-label="다음 카드">›</button>':'')+'</div>'+
    '<div class="foilText"><h2>'+spells[k][0]+'</h2><p>'+(stored?'보관 중 · 상위 마법만 적용됩니다':spells[k][3])+'</p></div>'+
@@ -248,5 +206,6 @@ const metal=(()=>{
   });
   previous=latest;present();notifyNext()
  }
- return {shelf,preview,browse,sync,reset}
+ function album(k,ids){if(ids.includes(k))display(ids,ids.indexOf(k),null,'album')}
+ return {shelf,preview,browse,sync,reset,album,cover:k=>file(k,'jpg')}
 })();

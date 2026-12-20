@@ -47,7 +47,7 @@ function chime(tones=[440,660],vol=.04,dur=.18){
  try{context??=new AudioContext();if(context.state==='suspended')context.resume();
  tones.forEach((freq,i)=>{let o=context.createOscillator(),v=context.createGain(),t=context.currentTime+i*dur*.49;o.type='sine';o.frequency.value=freq;o.connect(v);v.connect(context.destination);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+dur*1.45);o.start(t);o.stop(t+dur*1.5)})}catch{}
 }
-function toolsRow(play=false,race=false){return '<div class="tools">'+(race?round('speed','speed',fast?'기본 속도로 변경':'빠르게 진행'):'')+round('sound',sound?'sound':'mute',sound?'소리 끄기':'소리 켜기')+(play?round('help','book','게임 방법')+round('leave','home','처음 화면'):document.fullscreenEnabled?round('fullscreen',document.fullscreenElement?'small':'full','전체 화면'):'')+'</div>'}
+function toolsRow(play=false,race=false){return '<div class="tools">'+(race?round('speed','speed',fast?'기본 속도로 변경':'빠르게 진행'):'')+round('album','crown','마법 도감과 업적')+round('sound',sound?'sound':'mute',sound?'소리 끄기':'소리 켜기')+(play?round('help','book','게임 방법')+round('leave','home','처음 화면'):document.fullscreenEnabled?round('fullscreen',document.fullscreenElement?'small':'full','전체 화면'):'')+'</div>'}
 function header(text,race=false){
  return '<header class="bar"><button class="brand" data-a="leave" aria-label="처음 화면"><img src="assets/images/logo.svg" alt="마법의 양탄자"></button><div class="stageName">'+text+'</div>'+toolsRow(true,race)+'</header>'
 }
@@ -57,7 +57,7 @@ function home(){
  if(net.mode!=='local')netClose();music('title');serial++;active=false;rolling=false;clearTimeout(clockTimer);cancelAnimationFrame(skyFrame);box.close();document.body.className='home';
  $('#ambient').innerHTML=seq(47).map(i=>'<i style="top:'+rand(100)+'%;left:'+rand(99)+'%;width:'+(1+rand(3))+'px;aspect-ratio:1;animation-delay:-'+rand(8)+'s;animation-duration:'+(4+rand(6))+'s"></i>').join('');
  const menu=(a,k,l,on)=>'<button data-a="'+a+'" class="bigBtn '+(on?'main':'')+'"><span>'+icon(k)+l+'</span></button>';
- app.innerHTML='<section class="titleStage">'+toolsRow()+'<div class="titleMenu"><h1><img src="assets/images/logo.svg" alt="마법의 양탄자"></h1><div class="english">MAGIC CARPET</div><div class="titleBtns">'+(saved?menu('resume','play','이어 하기',true):'')+menu('setup',saved?'restart':'play',saved?'새 게임':'게임 시작',!saved)+(window.LOCAL_ONLY?'':menu('online','globe','온라인 플레이'))+menu('help','book','게임 방법')+'</div><nav class="library"><a target="_blank" href="docs/Magic-Carpet-KR.pdf">룰북 PDF</a>'+('<button data-a="movie">해설 영상</button>')+'</nav></div></section>'
+ app.innerHTML='<section class="titleStage">'+toolsRow()+'<div class="titleMenu"><h1><img src="assets/images/logo.svg" alt="마법의 양탄자"></h1><div class="english">MAGIC CARPET</div><div class="titleBtns">'+(saved?menu('resume','play','이어 하기',true):'')+menu('setup',saved?'restart':'play',saved?'새 게임':'게임 시작',!saved)+(window.LOCAL_ONLY?'':menu('online','globe','온라인 플레이'))+menu('album','crown','도감과 업적')+menu('help','book','게임 방법')+'</div><nav class="library"><a target="_blank" href="docs/Magic-Carpet-KR.pdf">룰북 PDF</a>'+('<button data-a="movie">해설 영상</button>')+'</nav></div></section>'
 }
 function popup(title,body,wide=false){
  box.className=wide?'wide':'';box.dataset.view='';box.innerHTML='<div class="dhead between"><h2>'+title+'</h2>'+round('close','close','닫기')+'</div><div class="db">'+body+'</div>';if(!box.open)box.showModal();box.scrollTop=0
@@ -78,7 +78,7 @@ function help(tab=0){
  '<h3>출발 순서</h3><p>남은 금화가 많은 사람부터 차례로 출발합니다. 금화 수가 같으면 D4를 굴려 더 큰 눈이 나온 사람이 먼저 출발합니다. 이 순서는 경주가 끝날 때까지 유지됩니다. 기본 출발점은 0번 칸입니다. 행운의 축복을 얻으면 4번 칸에서, 왕의 총애를 얻으면 10번 칸에서 출발합니다. 둘 다 완성했다면 10번 칸에서 출발합니다.</p><h3>주사위와 재굴림</h3><p>기본 주사위는 D4 두 개입니다. 순풍은 왼쪽 주사위를 D6으로, 폭풍은 D8로 바꿉니다. 운명의 교차는 오른쪽 주사위의 눈을 5로 고정합니다. 고정된 주사위는 다시 굴릴 수 없습니다.</p><p>환영을 쓰면 매 차례 주사위 하나씩 최대 두 번 다시 굴릴 수 있습니다. 작은 환영은 1이 나온 주사위 하나를 매 차례 한 번만 다시 굴릴 수 있습니다.</p><h3>산들바람과 쌍성</h3><p>산들바람이 있으면 왼쪽 주사위에서 나온 1을 3으로 처리합니다. 순풍이나 폭풍을 완성했다면 산들바람 대신 그 마법을 적용합니다. 재굴림을 마친 뒤 이 효과를 적용하고 두 눈의 합과 더블 여부를 확인합니다.</p><p>별의 기적이나 쌍둥이 별이 발동하면 한 번 더 굴려 처음 결과에 더합니다. 추가 굴림은 한 차례에 한 번뿐입니다. 재굴림은 남은 횟수만큼만 할 수 있습니다.</p><h3>이동과 승리</h3><p>모든 굴림을 합산한 뒤 최솟값을 적용합니다. 황금의 증폭은 마법으로 더하거나 빼는 칸 수만 두 배로 늘립니다. 예를 들어 두 눈의 합이 5이고 태양의 가호와 황금의 증폭이 있으면 7칸 이동합니다.</p><p>맵에 따른 이동 거리 보정은 마지막에 적용합니다. 이동 거리는 0칸보다 작아지지 않습니다. 여러 명이 같은 칸에 머물 수 있습니다. 결승점에 가장 먼저 도착하거나 결승점을 지나면 바로 승리합니다.</p>'
  ];
  pages.push('<div class="guide">'+routes.map(m=>routeCard(m)).join('')+'</div>');
- popup('게임 방법','<div class="seg" style="margin-top:0">'+['제작·경매','마법 도감','경주','맵'].map((x,i)=>'<button data-a="help:'+i+'" class="'+(tab===i?'on':'')+'">'+x+'</button>').join('')+'</div><div class="copy">'+pages[tab]+'</div><p class="small gap">규칙서 2.1 · 한 기기에서 플레이할 때만 게임이 자동으로 저장됩니다.</p>',true)
+ popup('게임 방법','<div class="seg" style="margin-top:0">'+['제작·경매','마법 목록','경주','맵'].map((x,i)=>'<button data-a="help:'+i+'" class="'+(tab===i?'on':'')+'">'+x+'</button>').join('')+'</div><div class="copy">'+pages[tab]+'</div><p class="small gap">규칙서 2.1 · 한 기기에서 플레이할 때만 게임이 자동으로 저장됩니다.</p>',true)
 }
 function rug(b,placeMode=false){
  return '<div class="rug"><div class="back"></div>'+b.map((t,i)=>{let empty=t==null,sel=empty&&slot===i&&placeMode,tag=empty&&placeMode?'button':'div';
@@ -88,14 +88,14 @@ function rug(b,placeMode=false){
 function chips(arr,empty='아직 완성된 마법이 없습니다',click=true){return '<div class="spells">'+(arr.length?arr.map(k=>'<'+(click?'button data-a="spell:'+k+'"':'span')+' class="chip" style="--fc:'+colors[cloth(k)]+'">'+spells[k][0]+'</'+(click?'button':'span')+'>').join(''):'<span class="small">'+empty+'</span>')+'</div>'}
 function pname(id){return '<span class="truncate">'+escapeHtml(g.ps[id].name)+'</span>'}
 function inspect(i){
- const p=g.ps[i];popup(escapeHtml(p.name)+' 님의 양탄자','<div class="between">'+coins(p.coins)+'<span class="small">'+(p.bot?'컴퓨터':'사람')+' · '+p.b.filter(v=>v!==null).length+' / 12장</span></div><div style="padding:16px 0">'+rug(p.b)+'</div>'+metal.shelf(p)+btn('마법 도감','help:1','full gap','book'))
+ const p=g.ps[i];popup(escapeHtml(p.name)+' 님의 양탄자','<div class="between">'+coins(p.coins)+'<span class="small">'+(p.bot?'컴퓨터':'사람')+' · '+p.b.filter(v=>v!==null).length+' / 12장</span></div><div style="padding:16px 0">'+rug(p.b)+'</div>'+metal.shelf(p)+btn('마법 목록','help:1','full gap','book'))
 }
 function roster(id){
  return '<div class="players">'+g.ps.map(p=>'<button data-a="inspect:'+p.id+'" class="person '+(p.id===id?'current':'')+'"><span class="row">'+badge(p.id)+pname(p.id)+'</span><span class="row">'+coins(p.coins)+'<small>· '+(p.bot?'컴퓨터':'사람')+'</small></span></button>').join('')+'</div>'
 }
 function loom(p,placing){
  
- return '<section class="pane loom"><div class="between"><div class="row">'+badge(p.id)+'<h3>'+escapeHtml(p.name)+' 님의 양탄자</h3></div>'+btn('마법 도감','help:1','slim','book')+'</div>'+rug(p.b,placing)+metal.shelf(p)+'</section>'
+ return '<section class="pane loom"><div class="between"><div class="row">'+badge(p.id)+'<h3>'+escapeHtml(p.name)+' 님의 양탄자</h3></div>'+btn('마법 목록','help:1','slim','book')+'</div>'+rug(p.b,placing)+metal.shelf(p)+'</section>'
 }
 function duelView(){
  return g.actions.map(a=>'<div class="duel center"><strong class="small">'+a.label+'</strong><div class="row">'+a.ids.map((id,j)=>'<div><canvas class="die" data-num="'+a.values[j]+'" data-sides="4"></canvas><div class="small">'+escapeHtml(g.ps[id].name)+' · '+a.values[j]+'</div></div>').join('')+'</div></div>').join('')
@@ -212,7 +212,7 @@ function animateDice(idx=-1,done){
  requestAnimationFrame(frame)
 }
 function render(reset=true){
- metal.sync(g);
+ metal.sync(g);progress.sync(g);
  clearTimeout(clockTimer);serial++;active=true;
  if(reset){slot=-1;pick=-1;bet=0;s5=-1;s8=-1}
  save();pushState();const isRace=['roll','choose','bonus','move','won'].includes(g.phase);music(isRace?'race':'title');
@@ -276,6 +276,8 @@ function go(a){
   case 'spell':popup('마법 설명',spellGuide(i)+btn('전체 마법 보기','help:1','full gap','book'));break;
   case 'inspect':inspect(i);break;
   case 'previewCard':metal.preview(i);break;
+  case 'album':progress.open(arg?i:0);break;
+  case 'albumCard':progress.card(i);break;
   case 'showCard':metal.browse(i%18,Math.floor(i/18));break;
   case 'pick':pick=i;render(false);break;
   case 'plus':setAmount(bet+1);break;

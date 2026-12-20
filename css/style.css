@@ -352,11 +352,6 @@ button{letter-spacing:-.02em}
 }
 
 .foilCover img{width:100%;height:100%;object-fit:cover;display:block}
-.foilPoster{container-type:inline-size}
-.foilPoster .cardPrint,.foilCover .cardPrint{position:absolute;top:80.65%;height:12.6%;left:30.8%;width:61.9%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#0c0d19;color:#fff9ee}
-.foilArt .cardPrint span,.foilThumb .cardPrint span{font-size:3.75cqi;line-height:1.2;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
-.cardPrint span+span{color:#fff0bd}
-.foilThumb .foilCover .cardPrint{overflow:hidden}
 @media(max-width:850px) and (min-aspect-ratio:1.36/1){
  .victory .win{align-items:center;justify-items:start;padding:0 0 0 2vw}
  .victory .win .pane{width:35vw;max-height:calc(100dvh - 64px);overflow:auto;margin-top:44px}

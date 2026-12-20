@@ -113,7 +113,7 @@ function newGame(players){
  const bag=counts[players.length-2].flatMap((n,i)=>Array(n).fill(i));
  for(let i=bag.length-1;i>0;i--){let j=rand(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}
  const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:20,pos:0,fx:[],cards:[]}});
- const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'draw',map:rand(6),id:0};return g
+ const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'draw',map:rand(6),id:0,gid:Date.now().toString(36)+rand(1e6).toString(36)};return g
 }
 function confirmMap(g){if(g.phase!=='draw')return;g.phase='setup';nextSetup(g)}
 function bagLeft(g,t){return g.bag.filter(x=>x===t).length}
@@ -172,7 +172,8 @@ function resolve(g){
 }
 function award(g){
  g.queue=g.wins.map(w=>({...w,t:g.market[w.i]}));
- for(const w of g.wins){g.ps[w.id].coins-=w.bet;g.market[w.i]=null;g.wait=g.wait.filter(i=>i!==w.id)}
+ g.freeRun??=g.ps.map(()=>0);
+ for(const w of g.wins){g.ps[w.id].coins-=w.bet;g.market[w.i]=null;g.wait=g.wait.filter(i=>i!==w.id);g.freeRun[w.id]=g.free===w.id?g.freeRun[w.id]+1:0}
  nextPlace(g)
 }
 // Keep the original unlock order, independently of which effects are still active.
