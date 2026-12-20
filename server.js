@@ -21,7 +21,7 @@ const MAX_MESSAGE = 512 * 1024; // 게임 상태 한 번 보내기에 충분한 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.pdf': 'application/pdf', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8'
+  '.mp4':'video/mp4', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.pdf': 'application/pdf', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8'
 };
 const PUBLIC = new Set(['index.html', 'js', 'css', 'assets', 'vendor', 'docs']);
 

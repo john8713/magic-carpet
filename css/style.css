@@ -226,3 +226,57 @@ dialog{border-radius:3px;background:var(--indigo);border:1px solid var(--thread)
  .startRow .offer{font-size:.78rem}.offer .left{font-size:.68rem;line-height:16px;min-width:17px;top:-4px;right:-4px}
  .bidrow{gap:8px}
 }
+/* Flight edition */
+:root{--night:#071429;--indigo:#112640;--indigo2:#0a1d33;--saffron:#ffcd80;--thread:#b49a69;--gold:#ffd392;--muted:#b8cadd;--pale:#fff3d7;--wool:#f2f4f6;--line:#fff1cb36}
+h2,h3,.serif{font-family:inherit;letter-spacing:-.04em}
+button{letter-spacing:-.02em}
+.titleMenu{width:min(43vw,690px)}
+.titleMenu h1{margin:0 0 12px}
+.english{display:flex;font-size:clamp(.8rem,1.24vw,1.25rem);margin:0 0 clamp(32px,6vh,62px)}
+.titleBtns{width:clamp(228px,22vw,326px);gap:9px;filter:none}
+.bigBtn,.bigBtn.main{height:clamp(44px,6.6vh,62px);background:#05162db8;border:1px solid #ffebbc55;box-shadow:none;border-radius:6px;font-size:1.08rem;font-weight:650}
+.bigBtn.main{background:#ffda8f;border-color:#ffe3a4}
+.bigBtn.main>span{color:#39240c}
+.bigBtn>span:before,.bigBtn>span:after,.pane:before,.dhead:before,.raceBottom:before{display:none}
+.library{display:flex;gap:24px;align-items:center;margin-top:23px}.library a,.library button{font-size:14px;text-decoration:none;color:#fff5de;font-weight:600;text-shadow:0 1px 6px #000}.library a:hover,.library button:hover{text-decoration:underline}
+.round,.titleStage>.tools>.round{border-radius:50%;box-shadow:none;background:#061b32a1;border-color:#ffebb74d}
+.bar{height:68px;background:#07162ddd;border-color:#e8d3ad2b}.bar .brand img{max-width:164px}
+.pane,dialog,.raceBottom,.raceNotice,.person,.guideItem,.stand,#toast{background:#0c2037f5;border:1px solid #afc7df32;box-shadow:0 8px 28px #0002;border-radius:12px}
+.pane{padding:22px}.dhead{background:#0e2239;padding:20px 24px}
+.eyebrow{font:600 .96rem/1.4 system-ui,sans-serif}
+.btn,.btn.primary,.seg button,.playerSetup input,.playerSetup select{border:1px solid #a6c8df4a;border-radius:7px;box-shadow:none}
+.btn{background:#18314b}.btn.primary,.seg button.on{background:#ffce80;color:#271c0a;border-color:#ffdf9f;box-shadow:none}
+.seg button{background:#0a1b30}.seg button.on{border-color:transparent}
+.btn.primary:disabled{background:#34475d;color:#bfd0e2;opacity:.86;border-color:transparent}
+.table{gap:16px;min-height:calc(100svh - 68px);padding:18px 0;align-items:center}
+.person{background:#0f2139}.person.current{background:#1b3851;border-color:#e5be7c;box-shadow:none}
+.rug{box-shadow:0 0 0 1px #cb9f5d,0 5px 23px #0006}
+.offer svg.tile{box-shadow:0 3px 6px #0003}.offer.on svg.tile{box-shadow:none}
+.offer .num,.offer .left{background:#0e2139;border-radius:5px}
+.bidrow[hidden]{display:none}.bidrow input{accent-color:#ffce80}
+.combo{padding:17px;max-height:calc(100svh - 112px);overflow:auto;scrollbar-color:#546277 transparent;scrollbar-width:thin}
+.comboList{margin-top:12px}.combo .cb{padding:8px 4px;border-bottom:1px solid #fff1cb16}.cb .fx{font-size:.84rem;white-space:normal}
+.combo summary h3{font:700 1rem system-ui,sans-serif}.combo .cb.hot{box-shadow:none;border-radius:6px;background:#d8f0ff14}.comboList.focus .cb:not(.hot){opacity:.72}
+.combo summary .small{font-size:.8rem}
+.table .loom{gap:25px}.table .startRow .market{gap:9px}
+.phoneMap{display:none}.mapInfo{border-bottom:1px dotted #ffffff7d}
+.routeCard .landscape,.drawPhoto .landscape{background-image:url(../assets/images/atlas.png);background-size:200% 300%;aspect-ratio:2.25;width:100%;border-radius:8px}
+.routeCard h3{margin:10px 0 4px}.routeCard p{font-size:.94rem;color:var(--muted)}.routeCard{padding:5px 0 12px}
+.drawWrap{min-height:calc(100svh - 68px);display:grid;place-items:center;padding:24px}.drawFrame{width:min(675px,90vw);background:#0a1e35;border-radius:14px;border:1px solid #a7b5c644;overflow:hidden;box-shadow:0 24px 100px #020b22aa}
+.drawFrame .landscape{border-radius:0}.drawText{padding:24px 22px 12px;text-align:center}.drawText h2{margin:7px 0 12px;font-family:"AppleMyungjo",serif;font-size:clamp(1.6rem,3vw,2.3rem)}.drawText p{color:var(--muted);min-height:48px}.drawFrame .btn,.drawFrame>p{width:calc(100% - 48px);margin:0 24px 24px}.drawFrame.selected .landscape{animation:lift .64s ease-out}
+@keyframes lift{from{filter:brightness(1.6);transform:scale(1.065)}to{filter:none;transform:none}}
+.racing:not(.map0) #ambient{background:linear-gradient(#07102729,#07182b99),url(../assets/images/atlas.png) var(--mx) var(--my)/200% 300%}
+.raceBottom{padding:15px 21px}.race .stand{border-radius:7px}.race .stand.on{box-shadow:none;background:#264460;border-color:#ffd580}
+.victory .win{background:linear-gradient(90deg,#07132590,transparent 56%);backdrop-filter:none;justify-items:start;padding-left:4vw;pointer-events:none}
+.victory .win .pane{width:min(34vw,400px);pointer-events:auto;animation:showrank .65s .72s both}.victory .win .orn{display:none}
+@keyframes showrank{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.victory .raceHud,.victory .raceNotice{display:none}
+@media(max-width:1180px){.combo{max-height:none}.table{align-items:start}.table .loom{align-self:stretch}.table .rightSide{align-self:center}}
+@media(max-width:850px){.bar .brand img{max-width:126px}.stageName{gap:10px;font-size:.91rem}.pane{padding:15px}.table{gap:11px}.table .loom{gap:12px}.victory .win{align-items:end;justify-items:center;padding:0 0 12px}.victory .win .pane{width:92%;padding:12px}.victory .win h2{font-size:1.25rem}.victory .readyItem{padding:2px}.victory .win .gap{margin-top:5px}.victory .win .badge{width:20px}}
+@media(max-width:740px){.phoneMap{display:block;position:absolute;left:50%;transform:translateX(-50%);font-size:.81rem;max-width:30%;color:var(--gold)}.bar{height:58px}.table .rightSide,.table .combo{width:100%}.table .loom{gap:8px}.table .startRow .market{gap:6px}.bar .brand img{max-width:100px}.race .phoneMap{left:41%;max-width:28%;font-size:.75rem}.race .brand img{width:76px}.raceBottom{padding:10px}.raceBottom .spells{max-width:43vw}.raceHud .stand{padding:5px 4px}.combo .cb{min-width:0}.combo .cb b{font-size:.8rem}.titleMenu h1{margin-bottom:8px}.drawWrap{padding:8px}.library{margin-top:14px}}
+@media(max-aspect-ratio:1/1){.titleMenu{width:100%;padding:10vh 0 5vh}.titleBtns{margin-top:auto}.english{margin-bottom:18px}.titleMenu h1{max-width:80vw}.home #ambient{background:linear-gradient(180deg,#00122da6,transparent 50%,#021129ef),var(--title) 72% center/cover}}
+@media(max-height:530px) and (orientation:landscape){.library{margin-top:8px}.titleBtns{gap:5px}.bigBtn,.bigBtn.main{height:37px;font-size:.91rem}.english{margin-bottom:12px}.titleStage{padding:3vh 0 3vh 3vw}.titleMenu h1{width:76%}}
+
+.victory .win .row button{white-space:nowrap;padding-inline:8px;min-width:0;gap:6px;font-size:15px}
+.race .stageName{text-shadow:0 1px 4px #040a19}
+@media(min-width:851px) and (max-width:1000px){.victory .win .pane{padding:18px}}

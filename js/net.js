@@ -2,7 +2,7 @@
 // ---------- online play (server.js relays rooms over WebSocket; the room creator's device runs the game) ----------
 const net={mode:'local',seat:0,ws:null,host:null,conns:new Map(),lobby:[],room:'',name:'',started:false,rollSeq:0};
 try{net.name=localStorage.getItem('carpet-name')||'';net.room=localStorage.getItem('carpet-room')||''}catch{}
-const NET_ACTS=['startpick','submit','award','place','race','roll','reroll','accept','again'];
+const NET_ACTS=['confirmMap','startpick','submit','award','place','race','roll','reroll','accept','again'];
 const stateKey=x=>[x.phase,x.round,x.sub,x.id,x.turn,x.queue?.length].join('|');
 function netStatus(s,bad){const el=$('#netStatus');if(el){el.textContent=s;el.style.color=bad?'#ff9a8a':''}}
 function serverUrl(){
@@ -61,7 +61,7 @@ function hostRoom(){
 function uniqueName(n,skip){let used=new Set(net.lobby.filter(x=>x!==skip).map(x=>x.name));n=String(n||'장인').trim().slice(0,7)||'장인';while(used.has(n))n+='·';return n}
 function hostData(conn,d){
  if(!d||typeof d!=='object')return;
- if(d.t==='hello'){
+ if(d.t==='hello'){if(net.lobby.some(x=>x.conn===conn))return;
   if(net.started){conn.send({t:'deny',why:'이미 게임이 시작된 방입니다.'});setTimeout(()=>conn.close(),300);return}
   if(net.lobby.length>=5){conn.send({t:'deny',why:'방이 가득 찼습니다(최대 5명).'});setTimeout(()=>conn.close(),300);return}
   const e={name:'',bot:false,conn};e.name=uniqueName(d.name,e);net.lobby.push(e);toast(e.name+' 님이 들어왔습니다');pushLobby();return
@@ -86,13 +86,13 @@ function pushLobby(){
 }
 function pushState(){
  if(net.mode!=='host'||!net.started||!g)return;
- const snap=JSON.parse(JSON.stringify(g));
+ const snap=JSON.parse(JSON.stringify(g));if(g.phase==='bid')snap.bids=g.bids.map(({id})=>({id})); if(g.phase!=='setup')snap.bag=[];
  net.lobby.forEach((x,i)=>{if(x.conn?.open)try{x.conn.send({t:'state',g:snap,you:i})}catch{}})
 }
 function hostStart(again){
  if(net.lobby.length<2){toast('2명 이상 있어야 시작할 수 있습니다');return}
  net.started=true;
- g=newGame(net.lobby.map(x=>({name:x.name,bot:x.bot})));g.online=true;g.multi=false;nextSetup(g);
+ g=newGame(net.lobby.map(x=>({name:x.name,bot:x.bot})));g.online=true;g.multi=false;g.rollSeq=0;net.rollSeq=0;
  box.close();fast=false;render()
 }
 function applyAct(seat,d){
@@ -100,6 +100,7 @@ function applyAct(seat,d){
  if(a==='again'){if(seat===0&&g.phase==='won')hostStart(true);return}
  if(d.key&&d.key!==stateKey(g))return;
  switch(a){
+  case 'confirmMap':if(seat===0&&g.phase==='draw'){confirmMap(g);render()}break;
   case 'startpick':if(Array.isArray(d.s)&&chooseStart(g,seat,+d.s[0],+d.s[1]))render(g.phase!=='setup');break;
   case 'submit':submitAs(seat,+d.i,Math.round(+d.bet));render(g.phase!=='bid');break;
   case 'award':if(g.phase==='reveal'){award(g);render()}break;
@@ -110,7 +111,7 @@ function applyAct(seat,d){
   }
   case 'race':if(g.phase==='ready'){startTurn(g);sceneAt=g.ps[g.id].pos;render()}break;
   case 'roll':if(g.id===seat&&!g.ps[seat].bot&&['roll','bonus'].includes(g.phase))doRoll();break;
-  case 'reroll':if(g.id===seat&&g.phase==='choose'&&(d.i===0||d.i===1)&&g.tries>0&&g.dice[d.i])doRoll(d.i);break;
+  case 'reroll':if(g.id===seat&&g.phase==='choose'&&(d.i===0||d.i===1)&&rerollable(g,d.i)&&!rolling)doRoll(d.i);break;
   case 'accept':if(g.id===seat&&g.phase==='choose'&&!rolling)take();break
  }
 }
@@ -138,7 +139,7 @@ function clientData(d){
  if(d.t==='state'){
   const prev=g,first=!net.started||!prev?.online;
   net.started=true;net.seat=d.you;g=d.g;
-  if(first){box.close();net.rollSeq=g.rollSeq||0;render();return}
+  if(first||g.phase==='draw'){box.close();net.rollSeq=g.rollSeq||0;render();return}
   if(prev&&['ready'].includes(prev.phase)&&g.phase!=='ready')sceneAt=g.ps[g.id].pos;
   if(prev&&prev.ps[net.seat]){const was=magic(prev.ps[net.seat].b),now=magic(g.ps[net.seat].b).filter(k=>!was.includes(k));if(now.length){chime([523,659,784,1047]);toast(now.map(k=>spells[k][0]).join(' · ')+' 완성!')}}
   if((g.rollSeq||0)!==net.rollSeq){

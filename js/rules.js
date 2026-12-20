@@ -1,20 +1,33 @@
 "use strict";
-const fabrics=['질풍','쌍성','태양','신기루','달빛','황금'],colors=['#27cfbd','#7790ff','#ff7949','#c68cfe','#78ceff','#ffc652'];
+const fabrics=['질풍','쌍성','태양','신기루','달빛','황금'],colors=['#56dfac','#bf99ff','#ffd868','#ff897a','#84caff','#eeb580'];
 const counts=[[5,4,7,5,7,6],[7,6,10,7,10,8],[9,8,13,9,13,10],[11,10,16,11,16,12]];
 const spells=[
  ['순풍',[1,2,3],'가로 한 줄 3장','D4 한 개를 D6으로 교체'],
  ['폭풍',[1,4,7,10],'세로 한 줄 4장','D4 한 개를 D8로 교체'],
- ['별의 기적',[2,7,9],'2·7·9번 고정','두 눈의 합이 4 이하일 때 추가 굴림'],
+ ['별의 기적',[2,7,9],'2·7·9번 고정','두 눈의 합이 3 이하일 때 추가 굴림'],
  ['쌍둥이 별',[1,3,10,12],'네 모서리 고정','두 눈이 같으면 추가 굴림'],
  ['태양의 가호',[1,2,4,5],'2×2 정사각형','이동 거리 +1'],
  ['찬란한 태양',[1,2,3,4,5,6],'2×3 직사각형','이동 거리 +2'],
  ['환영',[2,4,6,8],'마름모 4장','차례마다 주사위 하나씩 최대 2회 재굴림'],
  ['운명의 교차',[1,3,5,7,9],'X자 5장','D4 하나를 5로 고정'],
  ['달의 인도',[1,4,7,8],'ㄴ자 4장','굴림 총합이 6 미만이면 6으로 보정'],
- ['달의 저주',[1,3,4,8,9,11],'어디든 6장 이상','이동 거리 −1 · 인도와 동시 적용'],
- ['왕의 총애',[2,4,5,6,8],'십자가 5장','8번 칸에서 출발'],
+ ['달의 저주',[1,3,4,8,11],'어디든 5장 이상','이동 거리 −1 · 인도와 동시 적용'],
+ ['왕의 총애',[2,4,5,6,8],'십자가 5장','10번 칸에서 출발'],
  ['황금의 증폭',[1,2,4,7,8],'ㄷ자 5장','마지막 이동 증감치만 2배']
+,
+ ...[['산들바람','왼쪽 D4의 1을 3으로 처리'],['별빛','더블이면 이동 거리 +2'],['여명의 빛','첫 확정 합이 홀수면 이동 거리 +1'],['작은 환영','차례당 한 번, 1이 나온 주사위 하나 재굴림'],['초승달','굴림 총합을 최소 5로 보정'],['행운의 축복','4번 칸에서 출발']].map(([name,desc])=>[name,[1,2,5],'ㄱ자 3장 · 회전 가능',desc])
 ];
+const cloth=k=>k<12?k>>1:k-12;
+const routes=[
+ ['왕궁으로 가는 길',60,'기본 경주','특수 구간 없이 먼저 왕궁에 도착하면 승리합니다.',[],'#ffc268'],
+ ['모래폭풍의 사막',60,'모래폭풍','15~25번과 35~45번에서 출발하면 최종 이동 거리 −2.',[[15,25],[35,45]],'#ff9152'],
+ ['오아시스의 길',50,'오아시스','10·20·30·40번에 정확히 착지하면 3칸 더 이동합니다.',[10,20,30,40].map(i=>[i,i]),'#4ee6bd'],
+ ['잊혀진 고대 유적',50,'마법 봉인','15~20번과 30~35번에서 출발하면 재굴림과 추가 굴림이 봉인됩니다.',[[15,20],[30,35]],'#ce9aff'],
+ ['달빛 협곡',70,'달빛','20~40번에서 출발하면 굴림 총합을 최소 5로 올립니다.',[[20,40]],'#87b6ff'],
+ ['천공의 왕국',80,'상승기류','10~20번, 40~50번, 60~70번에서 출발하면 이동 거리 +2.',[[10,20],[40,50],[60,70]],'#85e5ff']
+].map(([name,end,label,note,zones,color],id)=>({name,end,label,note,zones,color,id}));
+const route=g=>routes[g.map??0],inZone=(g,n)=>route(g).zones.some(([lo,hi])=>n>=lo&&n<=hi);
+const affected=(g,id)=>g.map===id&&inZone(g,g.ps[g.id].pos);
 const seq=n=>Array.from({length:n},(_,i)=>i),rand=n=>Math.floor(Math.random()*n),roll=n=>1+rand(n);
 function patterns(k){
  const base=spells[k][1].map(i=>i-1);
@@ -32,21 +45,27 @@ function patterns(k){
 }
 const masks=spells.map((_,k)=>patterns(k));
 function magic(b){
- const active=masks.map((ms,k)=>k===9?b.filter(t=>t===4).length>=6:ms.some(m=>m.every(i=>b[i]===(k>>1))));
- for(let i=0;i<8;i+=2)if(active[i+1])active[i]=false;
+ const hits=masks.map((ms,k)=>ms.filter(m=>m.every(i=>b[i]===cloth(k))));
+ const active=hits.map(ms=>ms.length>0);
+ active[9]=b.filter(t=>t===4).length>=5;
+ for(let t=0;t<6;t++){
+  const higher=hits[2*t].concat(hits[2*t+1]);
+  active[12+t]=hits[12+t].some(m=>!higher.some(h=>m.every(i=>h.includes(i))));
+  if(t<4&&active[2*t+1])active[2*t]=false
+ }
  return active.flatMap((yes,i)=>yes?[i]:[])
 }
 function quality(b){
  let score=0;
- const power=[1,2,1.875,1.25,1,2,1.44,2.5,1.25,-1,.9,.7];
+ const power=[1,2,0.94,1.25,1,2,1.44,2.5,1.25,-1,1,.7,.5,.5,.5,.53,.62,.4];
  const live=magic(b);
- for(let k=0;k<12;k++){
+ for(let k=0;k<18;k++){
   if(live.includes(k)){score+=power[k]*4;continue}
   if(k===9||k<8&&k%2===0&&live.includes(k+1))continue;
   let best=0;
   for(const m of masks[k]){
    let n=0;
-   for(const i of m){if(b[i]===(k>>1))n++;else if(b[i]!==null){n=-1;break}}
+   for(const i of m){if(b[i]===cloth(k))n++;else if(b[i]!==null){n=-1;break}}
    if(n>0)best=Math.max(best,Math.pow(n/m.length,2.3))
   }
   score+=power[k]*best
@@ -68,8 +87,9 @@ function newGame(players){
  const bag=counts[players.length-2].flatMap((n,i)=>Array(n).fill(i));
  for(let i=bag.length-1;i>0;i--){let j=rand(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}
  const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:20,pos:0,fx:[]}});
- const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'setup'};nextSetup(g);return g
+ const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'draw',map:rand(6),id:0};return g
 }
+function confirmMap(g){if(g.phase!=='draw')return;g.phase='setup';nextSetup(g)}
 function bagLeft(g,t){return g.bag.filter(x=>x===t).length}
 function takeStart(g,p,a,b){for(const t of [a,b])g.bag.splice(g.bag.lastIndexOf(t),1);p.b[4]=a;p.b[7]=b}
 function canStart(g,a,b){return [a,b].every(t=>Number.isInteger(t)&&t>=0&&t<6)&&bagLeft(g,a)>=(a===b?2:1)&&bagLeft(g,b)>=1}
@@ -147,38 +167,59 @@ function readyRace(g){
   const ids=g.ps.filter(p=>p.coins===coins).map(p=>p.id);
   g.order.push(...duel(ids,g.actions,'경주 순서 · '+coins+'금화 동점',true))
  }
- for(let p of g.ps){p.fx=magic(p.b);p.pos=p.fx.includes(10)?8:0}
+ for(let p of g.ps){p.fx=magic(p.b);p.pos=(p.fx.includes(10)?10:0)+(p.fx.includes(17)?4:0)}
  g.phase='ready';g.turn=0;g.id=g.order[0];g.last=null
 }
 function startTurn(g){
  g.id=g.order[g.turn%g.ps.length];
  const fx=g.ps[g.id].fx;
  g.dice=[fx.includes(1)?8:fx.includes(0)?6:4,fx.includes(7)?0:4];
- g.values=[];g.tries=fx.includes(6)?2:0;g.first=null;g.phase='roll'
+ g.values=[];g.first=null;g.phase='roll';g.sealed=affected(g,3);
+ g.tries=!g.sealed&&fx.includes(6)?2:0;
+ g.minor=!g.sealed&&fx.includes(15)?1:0
+}
+function rerollable(g,i){
+ return g.phase==='choose'&&!g.sealed&&!!g.dice[i]&&!!(g.tries||g.minor&&g.values[i]===1)
 }
 function throwDice(g,i=-1){
- if(i<0){g.values=g.dice.map(d=>d?roll(d):5)}
- else if(g.tries>0&&g.dice[i]){g.values[i]=roll(g.dice[i]);g.tries--}
- g.phase='choose'
+ if(i===-1&&['roll','bonus'].includes(g.phase))g.values=g.dice.map(d=>d?roll(d):5);
+ else if(rerollable(g,i)){
+  if(g.values[i]===1&&g.minor)g.minor--;else g.tries--;
+  g.values[i]=roll(g.dice[i])
+ }else return false;
+ g.phase='choose';return true
+}
+function fixedPair(g,pair){
+ const [a,b]=pair;
+ return [g.ps[g.id].fx.includes(12)&&g.dice[0]===4&&a===1?3:a,b]
 }
 function canExtra(g){
- const fx=g.ps[g.id].fx,[a,b]=g.values;
- return !g.first&&(fx.includes(2)&&a+b<=4||fx.includes(3)&&a===b)
+ const fx=g.ps[g.id].fx,[a,b]=fixedPair(g,g.values);
+ return !g.sealed&&!g.first&&(fx.includes(2)&&a+b<=3||fx.includes(3)&&a===b)
 }
 function distance(g){
- let fx=g.ps[g.id].fx,sum=[...(g.first||[]),...g.values].reduce((a,b)=>a+b,0);
- let floor=fx.includes(8)?Math.max(6,sum):sum,mod=(fx.includes(5)?2:fx.includes(4)?1:0)-(fx.includes(9)?1:0),amp=fx.includes(11)?2:1;
- return {sum,floor,mod,amp,steps:floor+mod*amp}
+ const fx=g.ps[g.id].fx,has=k=>fx.includes(k);
+ const pairs=[g.first,g.values].filter(Boolean).map(v=>fixedPair(g,v));
+ const sum=pairs.flat().reduce((a,b)=>a+b,0);
+ const floor=Math.max(sum,has(8)?6:has(16)||affected(g,4)?5:0);
+ const star=has(13)&&pairs.some(([a,b])=>a===b)?2:0;
+ const dawn=has(14)&&(pairs[0][0]+pairs[0][1])%2?1:0;
+ const mod=star+dawn+(has(5)?2:has(4)?1:0)-(has(9)?1:0),amp=has(11)?2:1;
+ const terrain=affected(g,1)?-2:affected(g,5)?2:0;
+ const base=Math.max(0,floor+mod*amp+terrain);
+ const oasis=g.map===2&&inZone(g,g.ps[g.id].pos+base)?3:0;
+ return {sum,floor,star,dawn,mod,amp,terrain,oasis,steps:base+oasis}
 }
 function accept(g){
+ if(g.phase!=='choose')return;
  if(canExtra(g)){g.first=g.values;g.values=[];g.phase='bonus';return}
- let p=g.ps[g.id],d=distance(g);g.last={id:g.id,from:p.pos,...d};p.pos=Math.min(60,p.pos+d.steps);g.phase='move'
+ let p=g.ps[g.id],d=distance(g);g.last={id:g.id,from:p.pos,...d};p.pos=Math.min(route(g).end,p.pos+d.steps);g.phase='move'
 }
 function arrive(g){
- if(g.ps[g.id].pos===60)g.phase='won';else{g.turn++;startTurn(g)}
+ if(g.ps[g.id].pos>=route(g).end)g.phase='won';else{g.turn++;startTurn(g)}
 }
 function botReroll(g){
- if(!g.tries||canExtra(g))return -1;
- let i=g.values[0]-g.dice[0]/2<=g.values[1]-g.dice[1]/2?0:1;
- return g.values[i]<(g.dice[i]+1)/2?i:-1
+ if(canExtra(g))return -1;
+ const a=fixedPair(g,g.values);
+ return [0,1].filter(i=>rerollable(g,i)&&a[i]<(g.dice[i]+1)/2).sort((i,j)=>a[i]-a[j]-(g.dice[i]-g.dice[j])/2)[0]??-1
 }
