@@ -1,0 +1,251 @@
+"use strict";
+const $=s=>document.querySelector(s),app=$('#app'),box=$('#overlay'),inks=['#e0404a','#3d7cf0','#f0c232','#efe8da','#99a2b4'];
+const escapeHtml=v=>String(v).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+const icons={
+ sound:'<path d="M3 9v6h4l5 5V4L7 9H3ZM16 8q4 4 0 8M19 5q7 7 0 14"/>',
+ mute:'<path d="M3 9v6h4l5 5V4L7 9H3ZM16 9l6 6m-6 0 6-6"/>',
+ full:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+ small:'<path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/>',
+ play:'<path d="M6 4Q6 2 8 3l13 8q1.5 1 0 2L8 21q-2 1-2-1Z" stroke="none" fill="currentColor"/>',
+ book:'<path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1ZM12 6v15"/>',
+ close:'<path d="M5 5l14 14M5 19 19 5"/>',
+ home:'<path d="M2 11 12 3 22 11M5 9v12h5v-7h4v7h5V9"/>',
+ restart:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 16h.1m-4-4h.1M16 8h.1M8 16h.1" stroke-width="3"/>',
+ globe:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5q4.5 4.6 0 19M12 2.5q-4.5 4.6 0 19"/>',
+ crown:'<path d="M3 6l5 5 4-8 4 8 5-5-2 11H5ZM6 21h12"/>',
+ speed:'<path d="m3 5 9 7-9 7Zm10 0 9 7-9 7Z"/>',
+ coin:'<circle cx="12" cy="12" r="10" fill="#e99e32" stroke="#ffe59b"/><circle cx="12" cy="12" r="7" stroke="#ae5e17"/><path d="M12 6 16 12 12 18 8 12Z" fill="#fff1a7" stroke="none"/>',
+ star:'<path d="M12 1 15 6 21 5 20 11 24 15 18 17 16 23 12 20 7 23 6 17 0 15 4 11 3 5 9 6Z" fill="currentColor" stroke="none"/>'
+};
+function icon(k){return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>'}
+function ornament(){
+ return '<svg class="orn" viewBox="0 0 360 66" fill="none" stroke="currentColor" aria-hidden="true">'+[1,-1].map(i=>'<g transform="translate(180 0) scale('+i+' 1)"><path d="M23 40Q36 44 49 34T75 40H168M24 45Q44 58 65 45H136M78 41q14-19 29 0M94 41q-2-8 8-6M48 35q-4-9 5-10t8 6Q57 41 49 35"/><path fill="currentColor" d="M169 40l-6-2 6-2 6 2Z M121 44l6-2 6 2-6 2ZM32 34l4-5 4 5-4 4Z"/><path d="M0 2Q-2 9 11 16T22 37Q22 51 0 62"/></g>').join('')+'<path fill="currentColor" stroke="none" d="M188 17a18 18 0 1 0 9 22 15 15 0 1 1-9-22ZM188 21l2.5 6L197 29l-6.5 2-2.5 7-2-7-7-2 7-2Z"/></svg>'
+}
+function badge(id){if(portraits[id])return '<span class="badge av" style="--pc:'+inks[id]+'"><img src="'+portraits[id]+'" alt=""></span>';return '<span class="badge" style="--pc:'+inks[id]+'"><svg viewBox="0 0 32 32"><path fill="currentColor" stroke="#ffeca7" d="m16 1 5 5 7 1 1 7 2 3-4 5-1 5-6 1-4 3-5-3-6-1-1-6-3-5 4-6 1-5 6-1Z"/><circle cx="16" cy="16" r="10" fill="#132444"/><text x="16" y="21" text-anchor="middle" font-size="15" font-family="Georgia" font-weight="bold" fill="currentColor">'+(id+1)+'</text></svg></span>'}
+const motif=[
+ '<path d="M25 40h33a7 7 0 1 0-7-7M20 51h52a6 6 0 1 0-6-6M28 62h26a6 6 0 1 1-6 6" stroke-width="4.3"/>',
+ '<path d="m60 19 4 14 14 4-14 5-4 14-5-14-14-5 14-4Zm-23 28 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#fff4bd"/><circle cx="67" cy="65" r="3"/><circle cx="32" cy="34" r="2"/>',
+ '<circle cx="50" cy="50" r="15" fill="#ffdd76"/>'+seq(12).map(j=>'<path transform="rotate('+j*30+' 50 50)" d="M50 19 53 30 47 30Z" fill="#ffdf80"/>').join(''),
+ '<path d="M50 18 79 50 50 82 21 50ZM50 30 68 50 50 70 32 50Z" stroke-width="3"/><path d="m50 39 7 11-7 11-7-11Z" fill="#fff1c1"/>',
+ '<path d="M57 24a27 27 0 1 0 18 39A24 24 0 0 1 57 24" fill="#fff4c7"/><path d="m65 29 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#ffe18e"/>',
+ '<path d="M27 37 40 49 50 29 60 49 73 37 68 64H32Z" fill="#ffe193"/><path d="M32 70h36" stroke-width="4"/><path d="M50 44 55 53 50 60 45 53Z" fill="#a96314"/><circle cx="27" cy="34" r="3"/><circle cx="73" cy="34" r="3"/><circle cx="50" cy="25" r="3"/>'
+];
+const tiles=motif.map((s,t)=>'<svg viewBox="0 0 100 100" class="tile" role="img" aria-label="'+fabrics[t]+'의 천"><rect width="100" height="100" rx="4" fill="'+['#087f79','#34419b','#bb3b24','#773e92','#215181','#a96110'][t]+'"/><path d="M2 2h96v96H2Z M7 7h86v86H7Z" stroke="#ffda92" fill="none" stroke-width="1.3"/><path d="M50 5 95 50 50 95 5 50Z" stroke="#ffe7a1" stroke-opacity=".43" fill="#031738" fill-opacity=".14"/>'+seq(4).map(j=>'<g transform="rotate('+j*90+' 50 50)" fill="#ffe29a"><path d="M11 11h16l-8 3-5 5-3 8Zm11 6 4 5-4 4-5-4Z"/><path d="M50 6l4 5-4 4-4-4Z"/><path d="M25 17 42 8M17 25 8 42" stroke="#ffd287" fill="none"/></g>').join('')+'<g fill="none" stroke="#ffe5a2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+s+'</g></svg>');
+function btn(txt,a,cls='',ico=''){return '<button type="button" class="btn '+cls+'" data-a="'+a+'">'+(ico?icon(ico):'')+txt+'</button>'}
+const round=(a,k,name)=>'<button class="round" data-a="'+a+'" title="'+name+'" aria-label="'+name+'">'+icon(k)+'</button>';
+function coins(n){return '<span class="coins">'+icon('coin')+n+'</span>'}
+const key='carpet-v2-game';let g=null,saved=null,sound=true,fast=false,context=null,active=false,bet=0,pick=-1,slot=-1,config=[],num=3,chooser,clockTimer,toastTimer,rolling=false,serial=0;
+try{saved=JSON.parse(localStorage.getItem(key));sound=localStorage.getItem('carpet-fx')!=='off'}catch{}
+function save(){
+ if(g.online)return;
+ saved=g.phase==='won'?null:g;
+ try{if(saved)localStorage.setItem(key,JSON.stringify(g));else localStorage.removeItem(key)}catch{}
+}
+function chime(tones=[440,660],vol=.04,dur=.18){
+ if(!sound)return;
+ try{context??=new AudioContext();if(context.state==='suspended')context.resume();
+ tones.forEach((freq,i)=>{let o=context.createOscillator(),v=context.createGain(),t=context.currentTime+i*dur*.49;o.type='sine';o.frequency.value=freq;o.connect(v);v.connect(context.destination);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+dur*1.45);o.start(t);o.stop(t+dur*1.5)})}catch{}
+}
+function toolsRow(play=false,race=false){return '<div class="tools">'+(race?round('speed','speed',fast?'기본 속도로 변경':'빠르게 진행'):'')+round('sound',sound?'sound':'mute',sound?'소리 끄기':'소리 켜기')+(play?round('help','book','게임 방법')+round('leave','home','처음 화면'):document.fullscreenEnabled?round('fullscreen',document.fullscreenElement?'small':'full','전체 화면'):'')+'</div>'}
+function header(text,race=false){
+ return '<header class="bar"><button class="brand" data-a="leave" aria-label="처음 화면"><img src="assets/images/logo.svg" alt="마법의 양탄자"></button><div class="stageName">'+text+'</div>'+toolsRow(true,race)+'</header>'
+}
+function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').className='show';toastTimer=setTimeout(()=>$('#toast').className='',2050)}
+function home(){
+ if(net.mode!=='local')netClose();music('title');serial++;active=false;rolling=false;clearTimeout(clockTimer);cancelAnimationFrame(skyFrame);box.close();document.body.className='home';
+ $('#ambient').innerHTML=seq(47).map(i=>'<i style="top:'+rand(100)+'%;left:'+rand(99)+'%;width:'+(1+rand(3))+'px;aspect-ratio:1;animation-delay:-'+rand(8)+'s;animation-duration:'+(4+rand(6))+'s"></i>').join('');
+ const menu=(a,k,l,on)=>'<button data-a="'+a+'" class="bigBtn '+(on?'main':'')+'"><span>'+icon(k)+l+'</span></button>';
+ app.innerHTML='<section class="titleStage">'+toolsRow()+'<div class="titleMenu">'+ornament()+'<h1><img src="assets/images/logo.svg" alt="마법의 양탄자"></h1><div class="english">MAGIC CARPET</div><div class="titleBtns">'+(saved?menu('resume','play','이어하기',true):'')+menu('setup',saved?'restart':'play',saved?'새 게임':'게임 시작',!saved)+menu('online','globe','온라인 플레이')+menu('help','book','게임 방법')+'</div></div></section>'
+}
+function popup(title,body,wide=false){
+ box.className=wide?'wide':'';box.dataset.view='';box.innerHTML='<div class="dhead between"><h2>'+title+'</h2>'+round('close','close','닫기')+'</div><div class="db">'+body+'</div>';if(!box.open)box.showModal();box.scrollTop=0
+}
+function setup(reset){
+ if(reset){num=3;config=['사파','자라','라힘','누르','아민'].map((name,i)=>({bot:!!i,name}))}
+ popup('원정대 구성','<div class="between"><b>참가 인원</b><span class="small">한 기기에서 함께 플레이</span></div><div class="seg">'+[2,3,4,5].map(n=>'<button class="'+(num===n?'on':'')+'" data-a="count:'+n+'">'+n+'인</button>').join('')+'</div>'+config.slice(0,num).map((p,i)=>'<div class="playerSetup">'+badge(i)+'<input maxlength="7" aria-label="'+(i+1)+'번 이름" data-name="'+i+'" value="'+escapeHtml(p.name)+'"><select data-type="'+i+'" aria-label="'+(i+1)+'번 참가 방식" '+(!i?'disabled':'')+'><option value="human">사람</option><option value="cpu" '+(p.bot?'selected':'')+'>컴퓨터</option></select></div>').join('')+'<p class="small gap" id="info"></p>'+(saved?'<p class="small gold">새 게임을 시작하면 이전 진행 기록이 교체됩니다.</p>':'')+btn('경매 시작','start','primary full gap','play'));box.dataset.view='setup';info()
+}
+function info(){$('#info').textContent=config.slice(0,num).some((p,i)=>i&&!p.bot)?'입찰할 때마다 가림 화면이 나옵니다. 이름을 확인하고 기기를 넘겨주세요.':'각자 금화 20개로 시작합니다. 10라운드 동안 천을 모아 양탄자를 완성하세요.'}
+function spellGuide(k){
+ const [name,ids,shape,desc]=spells[k],t=k>>1;
+ return '<div class="guideItem"><div class="sample">'+seq(12).map(i=>ids.includes(i+1)?tiles[t]:'<i>'+(i+1)+'</i>').join('')+'</div><div><b style="color:'+colors[t]+'">'+name+'</b> <small>· '+fabrics[t]+'</small><div class="small">'+shape+'</div><div>'+desc+'</div></div></div>'
+}
+function help(tab=0){
+ const pages=[
+ '<h3>왕궁에 가장 먼저 도착하세요</h3><p>2~5명이 금화로 마법의 천을 사고, 양탄자를 짜서 60칸의 하늘길을 경주합니다. 컴퓨터와 단독으로 연습하거나 한 기기에서 여럿이 즐길 수 있습니다.</p><h3>01　양탄자 준비</h3><p>금화 20개와 무작위 천 두 장을 받습니다. 천은 제작판 5번과 8번에 놓입니다. 주머니에는 인원에 따라 34·48·62·76장이 들어갑니다.</p><h3>02　비밀 경매</h3><p>시장에는 인원보다 한 장 많은 천이 펼쳐집니다. 2인은 3장, 3인은 4장, 4인은 5장, 5인은 6장입니다. 각자 천 하나와 금액을 정합니다. 0금화도 가능합니다. 같은 천을 원하면 최고액이 이기고, 동점자는 D4를 굴립니다. 최고 눈이 같으면 그 사람들만 다시 굴립니다. 낙찰자만 금화를 냅니다.</p><h3>03　천 놓기</h3><p>낙찰받은 천을 빈칸에 놓고 확정하세요. 한 번 놓으면 옮길 수 없습니다. 남은 사람끼리 남은 천을 재경매하고, 한 명만 남으면 남은 천 가운데 하나를 골라 무료로 받습니다. 팔리지 않은 한 장은 그 라운드가 끝나면 버립니다. 모두 한 장씩 얻으면 다음 라운드입니다. 10라운드 뒤 경주를 시작합니다.</p>',
+ '<p class="small">같은 천으로 색칠된 칸을 채우세요. 질풍과 쌍성을 제외한 모양은 회전·반전할 수 있습니다. 같은 마법은 한 번만 적용하고, 질풍·쌍성·태양·신기루는 두 번째 마법이 첫 번째를 대신합니다. 달빛과 황금은 각각 두 효과가 공존합니다.</p><div class="guide gap">'+spells.map((s,i)=>spellGuide(i)).join('')+'</div>',
+ '<h3>출발 순서</h3><p>남은 금화가 많은 순서대로 끝까지 반복합니다. 동점은 D4의 큰 눈이 우선입니다. 왕의 총애가 있으면 8번, 나머지는 0번에서 시작합니다.</p><h3>굴림과 환영</h3><p>기본은 D4 두 개입니다. 질풍과 운명의 교차가 있으면 주사위를 먼저 교체합니다. 환영은 한 차례에 두 번까지 주사위 하나를 다시 굴려 새 눈으로 바꿉니다. 같은 주사위를 두 번 골라도 됩니다.</p><h3>쌍성 추가 굴림</h3><p>결과를 확정했을 때 조건을 만족하면 같은 방식으로 한 번 더 굴려 합산합니다. 고정된 5도 판정에 포함됩니다. 추가 굴림은 연쇄되지 않으며 환영은 남은 횟수만 씁니다.</p><h3>마지막 보정과 승리</h3><p>달의 인도는 굴림 총합을 최소 6으로 올립니다. 그 뒤 태양과 달빛의 증감치를 적용합니다. 황금의 증폭은 이 증감치만 두 배로 만듭니다. 예를 들어 합이 5이고 태양의 가호와 증폭이 있으면 7칸입니다. 여러 말이 같은 칸에 설 수 있고, 60번에 닿거나 지나면 즉시 승리합니다.</p>'
+ ];
+ popup('게임 방법','<div class="seg" style="margin-top:0">'+['제작과 경매','마법 도감','경주'].map((x,i)=>'<button data-a="help:'+i+'" class="'+(tab===i?'on':'')+'">'+x+'</button>').join('')+'</div><div class="copy">'+pages[tab]+'</div><p class="small gap">규칙서 시험판 1.0 기준 · 진행 상황은 이 브라우저에 자동 저장됩니다.</p>',true)
+}
+function rug(b,placeMode=false){
+ return '<div class="rug"><div class="back"></div>'+b.map((t,i)=>{let empty=t==null,sel=empty&&slot===i&&placeMode,tag=empty&&placeMode?'button':'div';
+ return '<'+tag+' class="space '+(!empty?'filled':placeMode?'active':'')+(sel?' sel':'')+'" '+(tag==='button'?'data-a="slot:'+i+'"':'')+' aria-label="'+(i+1)+'번 '+(empty?'빈칸':fabrics[t])+'">'+(empty&&!sel?i+1:(sel?tiles[g.queue[0].t]:tiles[t])+'<sup>'+(i+1)+'</sup>')+'</'+tag+'>'
+ }).join('')+'</div>'
+}
+function chips(arr,empty='아직 완성된 마법이 없습니다',click=true){return '<div class="spells">'+(arr.length?arr.map(k=>'<'+(click?'button data-a="spell:'+k+'"':'span')+' class="chip" style="--fc:'+colors[k>>1]+'">'+spells[k][0]+'</'+(click?'button':'span')+'>').join(''):'<span class="small">'+empty+'</span>')+'</div>'}
+function pname(id){return '<span class="truncate">'+escapeHtml(g.ps[id].name)+'</span>'}
+function inspect(i){
+ const p=g.ps[i];popup(escapeHtml(p.name)+'의 양탄자','<div class="between">'+coins(p.coins)+'<span class="small">'+(p.bot?'컴퓨터':'사람')+' · '+p.b.filter(v=>v!==null).length+' / 12장</span></div><div style="padding:16px 0">'+rug(p.b)+'</div>'+chips(magic(p.b))+btn('마법 도감','help:1','full gap','book'))
+}
+function roster(id){
+ return '<div class="players">'+g.ps.map(p=>'<button data-a="inspect:'+p.id+'" class="person '+(p.id===id?'current':'')+'"><span class="row">'+badge(p.id)+pname(p.id)+'</span><span class="row">'+coins(p.coins)+'<small>· '+(p.bot?'컴퓨터':'사람')+'</small></span></button>').join('')+'</div>'
+}
+function loom(p,placing){
+ let b=p.b.slice();if(placing&&slot>=0)b[slot]=g.queue[0].t;
+ return '<section class="pane loom"><div class="between"><div class="row">'+badge(p.id)+'<h3>'+escapeHtml(p.name)+'의 양탄자</h3></div>'+btn('마법 도감','help:1','slim','book')+'</div>'+rug(p.b,placing)+chips(magic(b),'문양을 완성해 마법을 얻으세요')+'</section>'
+}
+function duelView(){
+ return g.actions.map(a=>'<div class="duel center"><strong class="small">'+a.label+'</strong><div class="row">'+a.ids.map((id,j)=>'<div><canvas class="die" data-num="'+a.values[j]+'" data-sides="4"></canvas><div class="small">'+escapeHtml(g.ps[id].name)+' · '+a.values[j]+'</div></div>').join('')+'</div></div>').join('')
+}
+function build(){
+ const p=g.ps[myId()],phase=g.phase;
+ const top=header('<span class="eyebrow">'+g.round+'라운드 / 10</span>양탄자 짜기');
+ if(phase==='pass')return top+'<div class="centerPanel"><div class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 차례</h2><p class="gap muted">기기를 넘겨주세요. 다른 사람은 잠시 화면을 가려주세요.</p>'+btn('비밀 입찰 열기','unveil','primary full gap')+'</div></div>';
+ let right='',player=phase==='reveal'?(g.ps.find(x=>!x.bot&&g.wait.includes(x.id))||g.ps[0]):p;
+ if(g.online)player=g.ps[net.seat];
+ if(onlineWaiting()){right=waitView()}else if(phase==='bid'){
+ right='<div class="between"><div><h2>'+(g.solo?'남은 천 고르기':g.sub>1?'재경매':'비밀 경매')+'</h2><div class="small">'+g.round+'라운드, 시장에 '+g.market.length+'장</div></div><span class="small">보유 금화　'+coins(p.coins)+'</span></div><p class="muted">'+(g.solo?'혼자 남았습니다. 남은 천 가운데 한 장을 무료로 가져가세요.':'원하는 천 한 장과 입찰 금액을 선택하세요.')+'</p><div class="market">'+g.market.map((t,i)=>t===null?'<div class="offer"><div class="sold">낙찰</div></div>':'<button data-a="pick:'+i+'" class="offer '+(pick===i?'on':'')+'" aria-pressed="'+(pick===i)+'">'+tiles[t]+'<span class="num">'+(i+1)+'</span>'+fabrics[t]+'</button>').join('')+'</div><div class="bidrow" '+(g.solo?'hidden':'')+'><b>입찰액</b><button class="round" data-a="minus" aria-label="1금화 줄이기">−</button><input aria-label="입찰액" type="range" min="0" max="'+p.coins+'" value="'+bet+'" id="amount"><button class="round" data-a="plus" aria-label="1금화 늘리기">+</button><div id="total">'+coins(bet)+'</div></div><button id="bidBtn" class="btn primary full" data-a="submit" '+(pick<0?'disabled':'')+'>'+(pick<0?(g.solo?'가져갈 천을 고르세요':'입찰할 천을 선택하세요'):fabrics[g.market[pick]]+(g.solo?'의 천 가져가기':'의 천 입찰'))+'</button>'
+ }else if(phase==='reveal'){
+ right='<div class="between"><h2>경매 결과</h2><span class="small">'+g.round+'라운드</span></div><div class="results">'+g.wait.map(id=>{
+ let b=g.bids.find(x=>x.id===id),w=g.wins.find(x=>x.id===id),free=g.free===id,t=g.market[b?.i??w.i];
+ return '<div class="result">'+badge(id)+'<b class="name truncate">'+escapeHtml(g.ps[id].name)+'</b>'+tiles[t]+'<span class="grow">'+((b?.i??w.i)+1)+'번 '+fabrics[t]+'</span>'+coins(b?.bet||0)+'<span class="status '+(w&&!free?'gold':'muted')+'">'+(free?'무료':w?'낙찰':'재입찰')+'</span></div>'}).join('')+'</div>'+duelView()+(g.free!=null?'<p class="small">'+escapeHtml(g.ps[g.free].name)+' 님은 남은 천 가운데 <strong>'+fabrics[g.market[g.wins.find(w=>w.id===g.free).i]]+'의 천</strong>을 골라 무료로 받습니다.</p>':'')+btn(g.wins.some(w=>!g.ps[w.id].bot)?'천 배치하기':g.wait.length>g.wins.length?'재경매 진행':g.round===10?'경주 순서 확인':'다음 라운드','award','primary full')
+ }else{
+ const t=g.queue[0].t;let b=p.b.slice();if(slot!==-1)b[slot]=t;
+ const gained=magic(b).filter(k=>!magic(p.b).includes(k));
+ right='<div class="center"><div class="small">'+g.round+'라운드</div><h2>'+escapeHtml(p.name)+' 님의 천 배치</h2></div><div class="center"><div class="focusTile">'+tiles[t]+'</div><h3 style="color:'+colors[t]+'">'+fabrics[t]+'의 천</h3></div><p class="center muted">'+(gained.length?'<strong>'+gained.map(k=>spells[k][0]).join(' · ')+' 발동</strong>':slot<0?'양탄자의 빈칸을 선택하세요.':'배치를 확정하면 옮길 수 없습니다.')+'</p><button class="btn primary full" data-a="place" '+(slot===-1?'disabled':'')+'>'+(slot<0?'배치할 칸을 선택하세요':(slot+1)+'번 칸에 놓기')+'</button>'
+ }
+ return top+'<div class="table">'+loom(player,phase==='place'&&player.id===g.id)+'<div class="rightSide">'+roster(player.id)+'<section class="pane">'+right+'</section></div>'+combo(player)+'</div>'
+}
+function spellProgress(b,k){
+ const t=k>>1;
+ if(k===9){const n=b.filter(v=>v===4).length;return {n,need:6,mask:[],blocked:false}}
+ let best=null;
+ for(const m of masks[k]){let n=0,ok=true;for(const i of m){if(b[i]===t)n++;else if(b[i]!==null){ok=false;break}}if(ok&&(!best||n>best.n))best={n,mask:m}}
+ if(best)return {n:best.n,need:best.mask.length,mask:best.mask,blocked:false};
+ return {n:0,need:spells[k][1].length,mask:spells[k][1].map(i=>i-1),blocked:true}
+}
+function combo(p){
+ let b=p.b.slice(),focus=null;
+ if(g.phase==='place'&&p.id===g.id){focus=g.queue[0].t;if(slot>=0)b[slot]=focus}
+ else if(g.phase==='bid'&&pick>=0&&g.market[pick]!=null)focus=g.market[pick];
+ const live=magic(b),before=magic(p.b);
+ const rows=spells.map((s,k)=>{
+  const t=k>>1,pr=spellProgress(b,k),done=live.includes(k)||(k!==9&&pr.n===pr.need&&!pr.blocked);
+  const cells=seq(12).map(i=>{const inM=k===9?b[i]===4:pr.mask.includes(i);return '<i class="'+(inM?(b[i]===t?'have':'need'):b[i]!=null?'other':'')+'"></i>'}).join('');
+  const cnt=done?'완성':pr.blocked?'막힘':pr.n+'/'+pr.need;
+  return '<button data-a="spell:'+k+'" class="cb'+(focus===t?' hot':'')+(done?' done':'')+(pr.blocked&&!done?' blocked':'')+(live.includes(k)&&!before.includes(k)?' gain':'')+'" title="'+s[2]+', '+s[3]+'" style="--fc:'+colors[t]+'"><span class="mini">'+cells+'</span><span style="text-align:left"><b><span class="swatch"></span>'+s[0]+'</b><div class="fx">'+s[3]+'</div></span><span class="cnt">'+cnt+'</span></button>'
+ }).join('');
+ return '<section class="pane combo"><div><h3>양탄자 조합</h3><p class="note">'+(focus!=null?'<span class="swatch" style="--fc:'+colors[focus]+'"></span>'+fabrics[focus]+'의 천으로 만드는 마법을 밝게 표시합니다.':'경매에 나온 천을 누르면 그 천의 마법이 강조됩니다.')+' 칸 그림은 지금 양탄자에서 가장 가까운 자리입니다.</p></div><div class="comboList'+(focus!=null?' focus':'')+'">'+rows+'</div></section>'
+}
+function ready(){
+ return header('경주 준비')+'<div class="centerPanel"><div class="pane"><div class="center"><h2>양탄자가 완성되었습니다</h2><p class="small gap">남은 금화가 많은 순서대로 출발합니다. 이름을 누르면 양탄자를 확인할 수 있습니다.</p></div><div class="gap">'+g.order.map((id,i)=>'<button class="readyItem" data-a="inspect:'+id+'"><strong>'+(i+1)+'</strong>'+badge(id)+'<span class="name truncate">'+escapeHtml(g.ps[id].name)+'</span>'+coins(g.ps[id].coins)+chips(g.ps[id].fx,'기본 굴림',false)+'<span class="small">'+g.ps[id].pos+'번</span></button>').join('')+'</div>'+duelView()+btn('경주 시작','race','full primary gap','play')+'</div></div>'
+}
+function mathLine(d){
+ return '합 '+d.sum+(d.floor>d.sum?' → 달의 인도 6':'')+(d.mod?(d.mod>0?' + ':' − ')+Math.abs(d.mod)+(d.amp===2?' × 2':''):'')
+}
+function race(){
+ const p=g.ps[g.id],phase=g.phase,choose=phase==='choose',moving=phase==='move',bonus=phase==='bonus',finish=phase==='won',isBot=p.bot||(g.online&&g.id!==net.seat);
+ const names=g.order.slice().sort((a,b)=>g.ps[b].pos-g.ps[a].pos);
+ const leader='<div class="raceHud">'+names.map(id=>'<button class="row stand '+(id===p.id?'on':'')+'" data-a="inspect:'+id+'" style="--pc:'+inks[id]+'">'+badge(id)+pname(id)+'<span class="grow"></span><b>'+g.ps[id].pos+'</b><span class="small">/60</span><i style="width:'+g.ps[id].pos/60*100+'%"></i></button>').join('')+'</div>';
+ const last=g.last;
+ const notice=last?'<div class="raceNotice">'+escapeHtml(g.ps[last.id].name)+' · '+mathLine(last)+'<br><strong>'+last.from+'번에서 '+Math.min(60,last.from+last.steps)+'번으로</strong></div>':'';
+ let message=bonus?'쌍성 발동 · 추가 굴림':choose?(canExtra(g)?'쌍성 발동 · 한 번 더 굴립니다':mathLine(distance(g))):moving?last.steps+'칸 비행 중':isBot?(p.bot?'컴퓨터가 준비 중입니다':escapeHtml(p.name)+' 님이 굴릴 차례입니다'):'주사위를 굴려주세요';
+ if(rolling)message='주사위를 굴리는 중…';
+ const dice='<div class="diceSet'+(rolling?' tumbling':'')+'">'+g.dice.map((n,i)=>'<div><canvas class="die" data-sides="'+n+'" data-num="'+(g.values[i]??(n||5))+'"></canvas><div class="face">'+(n?'D'+n+(g.values.length&&!rolling?' · '+g.values[i]:''):'5 고정')+'</div>'+(choose&&!rolling&&!isBot&&g.tries&&n?btn('재굴림','reroll:'+i,'slim'):'')+'</div>').join('')+'</div>';
+ let action=isBot||moving||rolling?'':choose?btn(canExtra(g)?'추가 굴림':distance(g).steps+'칸 이동','accept','primary',canExtra(g)?'dice':'play'):btn(bonus?'추가 굴림':'주사위 굴리기','roll','primary','dice');
+ let bottom='<div class="raceBottom'+(rolling?' casting':'')+'"><div class="grow"><h3>'+escapeHtml(p.name)+'의 차례</h3><div class="small">'+message+'</div>'+(g.first?'<div class="small gold">첫 굴림 '+g.first.join(' + ')+'</div>':'')+chips(p.fx,'기본 양탄자')+(g.tries&&choose&&!rolling?'<div class="small gold">재굴림 '+g.tries+'회 남음</div>':'')+'</div>'+dice+action+'</div>';
+ if(finish)bottom='<div class="win"><section class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 승리!</h2><p class="muted">가장 먼저 왕궁에 도착했습니다.</p><div class="gap">'+names.map((i,j)=>'<div class="readyItem"><strong>'+(j+1)+'위</strong>'+badge(i)+pname(i)+'<span class="grow"></span><b>'+g.ps[i].pos+'칸</b></div>').join('')+'</div><div class="row gap">'+btn('처음 화면','home','grow')+btn('한 판 더','again','primary grow','restart')+'</div></section></div>';
+ return '<section class="race"><canvas id="track" aria-label="왕궁으로 가는 60칸 하늘길"></canvas>'+header('<span class="eyebrow">'+(1+Math.floor(g.turn/g.ps.length))+'번째 순번</span>왕궁으로 가는 길',true)+leader+notice+bottom+'</section>'
+}
+function later(fn,delay){
+ clearTimeout(clockTimer);let token=serial;
+ function run(){if(token!==serial||!active)return;if(box.open||document.hidden){clockTimer=setTimeout(run,160);return}fn()}
+ clockTimer=setTimeout(run,fast?delay*.38:delay)
+}
+function animateDice(idx=-1,done){
+ const start=performance.now(),token=serial,dur=matchMedia('(prefers-reduced-motion: reduce)').matches?30:fast?390:980;
+ rattle(dur/1000);
+ function frame(now){
+  if(token!==serial)return;
+  let t=clamp((now-start)/dur,0,1);drawDice(t,idx);
+  if(t<1)requestAnimationFrame(frame);else done?.()
+ }
+ requestAnimationFrame(frame)
+}
+function render(reset=true){
+ clearTimeout(clockTimer);serial++;active=true;
+ if(reset){slot=-1;pick=-1;bet=0}
+ save();pushState();const isRace=['roll','choose','bonus','move','won'].includes(g.phase);music(isRace?'race':'title');
+ document.body.className=isRace?'racing':'playing';$('#ambient').innerHTML='';
+ app.innerHTML=isRace?race():g.phase==='ready'?ready():build();
+ if(reset)window.scrollTo(0,0);
+ if(!isRace){
+  if(reset&&g.actions?.length&&['reveal','ready'].includes(g.phase))animateDice();
+  return
+ }
+ if(fast&&$('[data-a=speed]'))$('[data-a=speed]').style.background='#996018';
+ skyLoop();drawDice(1);
+ if(rolling)return;
+ if(g.phase==='won'){chime([392,494,587,784,988,1175],.065,.33);return}
+ if(g.phase==='move'){
+  let duration=(fast?310:760)+g.last.steps*(fast?24:57);flight={start:performance.now(),duration};
+  chime([392,523,659],.045,.17);
+  if(net.mode!=='client')later(()=>{flight=null;arrive(g);render()},fast?duration/.38+150:duration+330);return
+ }
+ if(g.ps[g.id].bot&&net.mode!=='client'){
+  if(g.phase==='choose')later(()=>{const r=botReroll(g);if(r>=0)doRoll(r);else take()},850);
+  else later(()=>doRoll(),840)
+ }
+}
+function doRoll(i=-1){
+ if(rolling)return;
+ throwDice(g,i);g.rollSeq=(g.rollSeq||0)+1;g.rollIdx=i;rolling=true;render(false);
+ animateDice(i,()=>{rolling=false;render(false)})
+}
+function take(){accept(g);if(g.phase==='bonus'&&!g.ps[g.id].bot)doRoll();else render()}
+function setAmount(v){bet=clamp(Math.round(v),0,g.ps[myId()].coins);$('#amount').value=bet;$('#total').innerHTML=coins(bet)}
+function go(a){
+ const [act,arg]=a.split(':'),i=Number(arg);
+ if(act!=='sound')chime([495],.02,.095);
+ if(netGo(act,arg))return;
+ switch(act){
+  case 'setup':setup(true);break;
+  case 'count':num=i;setup(false);break;
+  case 'start':case 'again':{
+   const roster=act==='again'?g.ps:config.slice(0,num);
+   let used=new Set();
+   const players=roster.map(({name,bot},i)=>{let n=name.trim()||'장인 '+(i+1);while(used.has(n))n+='·';used.add(n);return {name:n,bot}});
+   box.close();g=newGame(players);fast=false;render();break
+  }
+  case 'unveil':g.phase='bid';render();break;
+  case 'resume':g=saved;if(g.multi&&g.phase==='bid')g.phase='pass';sceneAt=g.ps[g.id]?.pos||0;render();break;
+  case 'home':home();break;
+  case 'leave':if(g.phase==='won'){home();break}popup('처음 화면으로 돌아갈까요?','<p>지금까지의 진행 상황은 이 브라우저에 저장됩니다.</p><div class="row gap">'+btn('계속하기','close','grow')+btn('처음 화면','home','primary grow')+'</div>');break;
+  case 'sound':sound=!sound;try{localStorage.setItem('carpet-fx',sound?'on':'off')}catch{}$('[data-a=sound]').outerHTML=round('sound',sound?'sound':'mute',sound?'소리 끄기':'소리 켜기');chime();music();break;
+  case 'fullscreen':if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('전체 화면을 사용할 수 없습니다.'));break;
+  case 'speed':fast=!fast;$('[data-a=speed]').style.background=fast?'#996018':'';$('[data-a=speed]').title=fast?'기본 속도로 변경':'빠르게 진행';toast(fast?'빠른 진행':'기본 속도');break;
+  case 'help':help(arg?i:0);break;
+  case 'close':box.close();break;
+  case 'spell':popup('마법 설명',spellGuide(i)+btn('전체 마법 보기','help:1','full gap','book'));break;
+  case 'inspect':inspect(i);break;
+  case 'pick':pick=i;render(false);break;
+  case 'plus':setAmount(bet+1);break;
+  case 'minus':setAmount(bet-1);break;
+  case 'submit':submit(g,pick,bet);render();break;
+  case 'award':award(g);render();break;
+  case 'slot':slot=i;render(false);break;
+  case 'place':{
+   let p=g.ps[g.id],before=magic(p.b);place(g,slot);let added=magic(p.b).filter(k=>!before.includes(k));render();if(added.length){chime([523,659,784,1047]);toast(added.map(k=>spells[k][0]).join(' · ')+' 완성!')}break
+  }
+  case 'race':startTurn(g);sceneAt=g.ps[g.id].pos;render();break;
+  case 'roll':doRoll();break;
+  case 'reroll':doRoll(i);break;
+  case 'accept':take();break
+ }
+}
+document.addEventListener('click',e=>{let el=e.target.closest('button[data-a]');if(el&&!el.disabled)go(el.dataset.a)});
+document.addEventListener('input',e=>{if(e.target.id==='amount')setAmount(+e.target.value);if(e.target.hasAttribute('data-name'))config[+e.target.dataset.name].name=e.target.value});
+document.addEventListener('change',e=>{if(e.target.hasAttribute('data-type')){let i=+e.target.dataset.type,p=config[i];p.bot=e.target.value==='cpu';if(!p.bot&&['자라','라힘','누르','아민'].includes(p.name))p.name='장인 '+(i+1);$('[data-name="'+i+'"]').value=p.name;info()}});
+document.addEventListener('fullscreenchange',()=>{let el=$('[data-a=fullscreen]');if(el)el.innerHTML=icon(document.fullscreenElement?'small':'full')});
+window.addEventListener('resize',()=>{if(!rolling)drawDice(1)});
