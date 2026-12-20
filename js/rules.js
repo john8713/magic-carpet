@@ -2,29 +2,29 @@
 const fabrics=['질풍','쌍성','태양','신기루','달빛','황금'],colors=['#56dfac','#bf99ff','#ffd868','#ff897a','#84caff','#eeb580'];
 const counts=[[5,4,7,5,7,6],[7,6,10,7,10,8],[9,8,13,9,13,10],[11,10,16,11,16,12]];
 const spells=[
- ['순풍',[1,2,3],'가로 한 줄 3장','D4 한 개를 D6으로 교체'],
- ['폭풍',[1,4,7,10],'세로 한 줄 4장','D4 한 개를 D8로 교체'],
+ ['순풍',[1,2,3],'가로 한 줄 3장','왼쪽 주사위를 D6으로 교체'],
+ ['폭풍',[1,4,7,10],'세로 한 줄 4장','왼쪽 주사위를 D8로 교체'],
  ['별의 기적',[2,7,9],'2·7·9번 고정','두 눈의 합이 3 이하일 때 추가 굴림'],
  ['쌍둥이 별',[1,3,10,12],'네 모서리 고정','두 눈이 같으면 추가 굴림'],
  ['태양의 가호',[1,2,4,5],'2×2 정사각형','이동 거리 +1'],
  ['찬란한 태양',[1,2,3,4,5,6],'2×3 직사각형','이동 거리 +2'],
- ['환영',[2,4,6,8],'마름모 4장','차례마다 주사위 하나씩 최대 2회 재굴림'],
- ['운명의 교차',[1,3,5,7,9],'X자 5장','D4 하나를 5로 고정'],
- ['달의 인도',[1,4,7,8],'ㄴ자 4장','굴림 총합이 6 미만이면 6으로 보정'],
- ['달의 저주',[1,3,4,8,11],'어디든 5장 이상','이동 거리 −1 · 인도와 동시 적용'],
+ ['환영',[2,4,6,8],'마름모 4장','매 차례 최대 두 번, 주사위 하나씩 다시 굴림'],
+ ['운명의 교차',[1,3,5,7,9],'X자 5장','오른쪽 주사위의 눈을 5로 고정'],
+ ['달의 인도',[1,4,7,8],'ㄴ자 4장','주사위 눈의 합이 6 미만이면 6으로 보정'],
+ ['달의 저주',[1,3,4,8,11],'어디든 5장 이상','이동 거리 −1 · 달의 인도와 함께 적용'],
  ['왕의 총애',[2,4,5,6,8],'십자가 5장','10번 칸에서 출발'],
- ['황금의 증폭',[1,2,4,7,8],'ㄷ자 5장','마지막 이동 증감치만 2배']
+ ['황금의 증폭',[1,2,4,7,8],'ㄷ자 5장','마법으로 더하거나 빼는 칸 수만 2배']
 ,
- ...[['산들바람','왼쪽 D4의 1을 3으로 처리'],['별빛','더블이면 이동 거리 +2'],['여명의 빛','첫 확정 합이 홀수면 이동 거리 +1'],['작은 환영','차례당 한 번, 1이 나온 주사위 하나 재굴림'],['초승달','굴림 총합을 최소 5로 보정'],['행운의 축복','4번 칸에서 출발']].map(([name,desc])=>[name,[1,2,5],'ㄱ자 3장 · 회전 가능',desc])
+ ...[['산들바람','왼쪽 주사위에서 1이 나오면 3으로 처리'],['별빛','더블이면 이동 거리 +2'],['여명의 빛','처음 확정한 두 눈의 합이 홀수면 이동 거리 +1'],['작은 환영','매 차례 한 번, 1이 나온 주사위 하나를 다시 굴림'],['초승달','주사위 눈의 합이 5 미만이면 5로 보정'],['행운의 축복','4번 칸에서 출발']].map(([name,desc])=>[name,[1,2,5],'ㄱ자 3장 · 회전 가능',desc])
 ];
 const cloth=k=>k<12?k>>1:k-12;
 const routes=[
- ['왕궁으로 가는 길',60,'기본 경주','특수 구간 없이 먼저 왕궁에 도착하면 승리합니다.',[],'#ffc268'],
- ['모래폭풍의 사막',60,'모래폭풍','15~25번과 35~45번에서 출발하면 최종 이동 거리 −2.',[[15,25],[35,45]],'#ff9152'],
- ['오아시스의 길',50,'오아시스','10·20·30·40번에 정확히 착지하면 3칸 더 이동합니다.',[10,20,30,40].map(i=>[i,i]),'#4ee6bd'],
- ['잊혀진 고대 유적',50,'마법 봉인','15~20번과 30~35번에서 출발하면 재굴림과 추가 굴림이 봉인됩니다.',[[15,20],[30,35]],'#ce9aff'],
- ['달빛 협곡',70,'달빛','20~40번에서 출발하면 굴림 총합을 최소 5로 올립니다.',[[20,40]],'#87b6ff'],
- ['천공의 왕국',80,'상승기류','10~20번, 40~50번, 60~70번에서 출발하면 이동 거리 +2.',[[10,20],[40,50],[60,70]],'#85e5ff']
+ ['왕궁으로 가는 길',60,'기본 경주','특수 구간이 없습니다. 왕궁에 가장 먼저 도착하면 이깁니다.',[],'#ffc268'],
+ ['모래폭풍의 사막',60,'모래폭풍','15~25번 또는 35~45번 칸에서 차례를 시작하면 2칸 덜 이동합니다.',[[15,25],[35,45]],'#ff9152'],
+ ['오아시스의 길',50,'오아시스','10·20·30·40번 칸 중 한 곳에 정확히 도착하면 3칸 더 이동합니다.',[10,20,30,40].map(i=>[i,i]),'#4ee6bd'],
+ ['잊힌 고대 유적',50,'마법 봉인','15~20번 또는 30~35번 칸에서 차례를 시작하면 재굴림과 추가 굴림을 할 수 없습니다.',[[15,20],[30,35]],'#ce9aff'],
+ ['달빛 협곡',70,'달빛','20~40번 칸에서 차례를 시작하면 주사위 눈의 합이 5보다 작아도 5로 계산합니다.',[[20,40]],'#87b6ff'],
+ ['천공의 왕국',80,'상승 기류','10~20번, 40~50번, 60~70번 칸에서 차례를 시작하면 2칸 더 이동합니다.',[[10,20],[40,50],[60,70]],'#85e5ff']
 ].map(([name,end,label,note,zones,color],id)=>({name,end,label,note,zones,color,id}));
 const route=g=>routes[g.map??0],inZone=(g,n)=>route(g).zones.some(([lo,hi])=>n>=lo&&n<=hi);
 const affected=(g,id)=>g.map===id&&inZone(g,g.ps[g.id].pos);
@@ -44,16 +44,42 @@ function patterns(k){
  return [...out.values()]
 }
 const masks=spells.map((_,k)=>patterns(k));
+// Effects are ranked by fabric, independently of which squares intersect.
+// Moon's Curse (9) and Golden Amplification (11) have no rank.
+const ranks=[[1,0,12],[3,2,13],[5,4,14],[7,6,15],[8,16],[10,17]];
+function completed(b){
+ return masks.map((options,k)=>k===9?b.filter(x=>x===4).length>=5:
+  options.some(mask=>mask.every(i=>b[i]===cloth(k))))
+}
 function magic(b){
- const hits=masks.map((ms,k)=>ms.filter(m=>m.every(i=>b[i]===cloth(k))));
- const active=hits.map(ms=>ms.length>0);
- active[9]=b.filter(t=>t===4).length>=5;
- for(let t=0;t<6;t++){
-  const higher=hits[2*t].concat(hits[2*t+1]);
-  active[12+t]=hits[12+t].some(m=>!higher.some(h=>m.every(i=>h.includes(i))));
-  if(t<4&&active[2*t+1])active[2*t]=false
+ const hits=completed(b);
+ const live=ranks.map(row=>row.find(k=>hits[k])).filter(k=>k!==undefined);
+ if(hits[9])live.push(9);
+ if(hits[11])live.push(11);
+ return live.sort((a,b)=>a-b)
+}
+function allPatterns(b){
+ const hits=completed(b);
+ return hits.flatMap((yes,k)=>yes?[k]:[])
+}
+function startingSpace(fx){
+ return fx.includes(10)?10:fx.includes(17)?4:0
+}
+function restoreCarpet(state){
+ const racing=['ready','roll','choose','bonus','move','won'].includes(state.phase);
+ for(const p of state.ps){
+  p.cards=ownedCards(p);
+  if(racing){
+   p.fx=magic(p.b);
+   if(state.phase==='ready')p.pos=startingSpace(p.fx)
+  }
  }
- return active.flatMap((yes,i)=>yes?[i]:[])
+ if(racing&&state.phase!=='ready'){
+  const fx=state.ps[state.id].fx;
+  if(!fx.includes(15))state.minor=0;
+  if(!fx.includes(6))state.tries=0
+ }
+ return state
 }
 function quality(b){
  let score=0;
@@ -61,7 +87,7 @@ function quality(b){
  const live=magic(b);
  for(let k=0;k<18;k++){
   if(live.includes(k)){score+=power[k]*4;continue}
-  if(k===9||k<8&&k%2===0&&live.includes(k+1))continue;
+  if(k===9||ranks.some(group=>group.includes(k)&&group.slice(0,group.indexOf(k)).some(j=>live.includes(j))))continue;
   let best=0;
   for(const m of masks[k]){
    let n=0;
@@ -86,7 +112,7 @@ function botBid(g,id){
 function newGame(players){
  const bag=counts[players.length-2].flatMap((n,i)=>Array(n).fill(i));
  for(let i=bag.length-1;i>0;i--){let j=rand(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}
- const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:20,pos:0,fx:[]}});
+ const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:20,pos:0,fx:[],cards:[]}});
  const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'draw',map:rand(6),id:0};return g
 }
 function confirmMap(g){if(g.phase!=='draw')return;g.phase='setup';nextSetup(g)}
@@ -139,7 +165,7 @@ function resolve(g){
  g.market.forEach((t,i)=>{
   const group=g.bids.filter(b=>b.i===i);if(!group.length)return;
   const bet=Math.max(...group.map(b=>b.bet)),ids=group.filter(b=>b.bet===bet).map(b=>b.id);
-  const id=duel(ids,g.actions,(i+1)+'번 '+fabrics[t]+' · 최고액 동점')[0];
+  const id=duel(ids,g.actions,(i+1)+'번 '+fabrics[t]+' · 최고 입찰액 동점')[0];
   g.wins.push({id,bet,i});
  });
  g.phase='reveal'
@@ -149,25 +175,35 @@ function award(g){
  for(const w of g.wins){g.ps[w.id].coins-=w.bet;g.market[w.i]=null;g.wait=g.wait.filter(i=>i!==w.id)}
  nextPlace(g)
 }
+// Keep the original unlock order, independently of which effects are still active.
+function ownedCards(p){
+ return [...new Set([...(p.cards||[]),...allPatterns(p.b)])]
+}
+function weaveTile(p,index,t){
+ if(!Number.isInteger(index)||p.b[index]!==null)return;
+ p.cards=ownedCards(p);
+ p.b[index]=t;
+ p.cards=ownedCards(p)
+}
 function nextPlace(g){
  while(g.queue.length){
   let {id,t}=g.queue[0],p=g.ps[id];g.id=id;
   if(!p.bot){g.phase='place';return}
-  p.b[bestSpace(p.b,t).at]=t;g.queue.shift()
+  weaveTile(p,bestSpace(p.b,t).at,t);g.queue.shift()
  }
  if(g.wait.length)beginBid(g);else if(g.round<10)openRound(g);else readyRace(g)
 }
 function place(g,i){
- if(g.phase!=='place'||g.ps[g.id].b[i]!==null)return;
+ if(g.phase!=='place'||!Number.isInteger(i)||g.ps[g.id].b[i]!==null)return;
  g.ps[g.id].b[i]=g.queue.shift().t;nextPlace(g)
 }
 function readyRace(g){
  g.actions=[];g.order=[];
  for(const coins of [...new Set(g.ps.map(p=>p.coins))].sort((a,b)=>b-a)){
   const ids=g.ps.filter(p=>p.coins===coins).map(p=>p.id);
-  g.order.push(...duel(ids,g.actions,'경주 순서 · '+coins+'금화 동점',true))
+  g.order.push(...duel(ids,g.actions,'경주 순서 · 금화 '+coins+'개로 동점',true))
  }
- for(let p of g.ps){p.fx=magic(p.b);p.pos=(p.fx.includes(10)?10:0)+(p.fx.includes(17)?4:0)}
+ for(let p of g.ps){p.fx=magic(p.b);p.pos=startingSpace(p.fx)}
  g.phase='ready';g.turn=0;g.id=g.order[0];g.last=null
 }
 function startTurn(g){
@@ -191,7 +227,7 @@ function throwDice(g,i=-1){
 }
 function fixedPair(g,pair){
  const [a,b]=pair;
- return [g.ps[g.id].fx.includes(12)&&g.dice[0]===4&&a===1?3:a,b]
+ return [g.ps[g.id].fx.includes(12)&&a===1?3:a,b]
 }
 function canExtra(g){
  const fx=g.ps[g.id].fx,[a,b]=fixedPair(g,g.values);

@@ -71,11 +71,17 @@ async function initModels(){
   let root=gl.scene;root.traverse(o=>{if(/princess/i.test(o.name))o.visible=false});
   const holder=new Group();holder.add(root);holder.visible=false;scene.add(holder);resolve(holder)
  },undefined,()=>resolve(null)));
- if(palace){
-  const camera=new PerspectiveCamera(27,1,.001,4);camera.position.set(0,.068,.346);camera.lookAt(0,.033,0);
-  palace.visible=true;r.setSize(1024,1024,false);r.render(scene,camera);
-  let cv=document.createElement('canvas');cv.width=1024;cv.height=715;cv.getContext('2d').drawImage(r.domElement,0,112,1024,715,0,0,1024,715);
-  kit.castle=cv;palace.visible=false;r.setSize(384,384,false)
+ if(palace&&princess){
+  try{
+   const hall=new Scene(),camera=new PerspectiveCamera(90,1,.1,180);
+   const renderer=new WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+   renderer.setSize(900,900,false);renderer.setClearColor(0,0);
+   const sun=new DirectionalLight(0xffe5ae,1.92),edge=new DirectionalLight(0xc2e4ff,1.33);
+   sun.position.set(-.65,1.18,.74);edge.position.set(.8,.65,-.28);
+   hall.add(new HemisphereLight(0xfff4de,0x65537a,1.65),new AmbientLight(0xffffff,.34),sun,edge);
+   palace.scale.setScalar(63.5);palace.visible=true;princess.visible=true;hall.add(palace,princess);
+   kit.court={renderer,scene:hall,camera,princess}
+  }catch{}
  }
  const bounds=new Box3().setFromObject(models[0]).getSize(new Vector3());
  kit.ratio=bounds.y/.025*.86;
@@ -86,9 +92,7 @@ async function initModels(){
  // race view: from behind, above
  cam.position.set(0,.052,-.088);cam.lookAt(0,.013,0);cam.updateMatrixWorld();
  const anchor=new Vector3(0,.002,0).project(cam);
- let pk={};
- if(princess){const pc=new PerspectiveCamera(30,1,.001,5);pc.position.set(0,.021,.11);pc.lookAt(0,.016,0);pc.updateMatrixWorld();const a=new Vector3(0,0,0).project(pc);pk={princess,pcam:pc,pax:(a.x+1)/2,pay:(1-a.y)/2,pfrac:.0322/(2*Math.hypot(.005,.11)*Math.tan(15*Math.PI/180))}}
- Object.assign(kit,pk,{ready:true,r,scene,cam,models,ax:(anchor.x+1)/2,ay:(1-anchor.y)/2,width:.025/(2*Math.hypot(.052-.013,.088)*Math.tan(15*Math.PI/180))});
+ Object.assign(kit,{ready:true,r,scene,cam,models,ax:(anchor.x+1)/2,ay:(1-anchor.y)/2,width:.025/(2*Math.hypot(.052-.013,.088)*Math.tan(15*Math.PI/180))});
  if(box.open&&box.dataset.view==='setup')setup(false);
  if(g&&active&&!['draw','won','roll','choose','bonus','move'].includes(g.phase)&&!rolling)render(false);
 }
@@ -101,28 +105,39 @@ function sprite(c,id,X,Y,K,sz,slope,time){
  c.drawImage(kit.r.domElement,X-S*kit.ax,Y-S*kit.ay,S,S);
  return true
 }
-function palaceView(c,proj,curve,finish){
- const [x,y,k]=proj(curve(finish),0,finish+4.2);
- const tex=kit.castle||backup.Finish;
- if(!tex.width)return;
- const ratio=tex.height/tex.width;
- const size=Math.max(0,Math.min(k*12.8,(y-58)/(ratio-.11),c.canvas.clientWidth*.84));
- c.drawImage(tex,x-size*.5,y-size*(ratio-.11),size,size*ratio);
-}
-function drawPrincess(c,proj,curve,time,end,sz,win){
- const [X,Y,K]=proj(curve(end)+.86,0,end+.44);
- const lift=win?(.76*Math.abs(Math.sin(time*6.85))+.10*Math.abs(Math.sin(time*13.7))):.01*Math.sin(time*3);
- const body=K*sz*clamp(kit.ratio||1.1,.9,1.36),foot=Y-K*(.22+lift);
- if(kit.princess){
-  const pr=kit.princess;kit.models.forEach(o=>o.visible=false);pr.visible=true;
-  wave.value=Math.sin(time*(win?18:6))*(win?.78:.32);
-  pr.rotation.y=Math.sin(time*(win?5:1))*.18;pr.rotation.z=win?Math.sin(time*7)*.11:0;
-  kit.r.render(kit.scene,kit.pcam);pr.visible=false;
-  const S=body/kit.pfrac;c.drawImage(kit.r.domElement,X-S*kit.pax,foot-S*kit.pay,S,S)
- }else if(backup.Princess.width)c.drawImage(backup.Princess,X-body*.435,foot-body,body*.87,body);
- if(win)for(let j=0;j<23;j++){
-  let t=(time*.64+j*.347)%1;
-  c.globalAlpha=1-t;sparkle(c,X+sin(j*37)*K*(.27+t*1.78),foot-K*(.3+t*2.57),K*(.03+.045*t),['#fff5c1','#fca773','#ff819b'][j%3]);c.globalAlpha=1
+// Use the game's projection for both the road and the palace, including the
+// original pedestal location in Finish.glb. All distances are in track widths.
+function courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,time,win,sz,map,focus}){
+ const center=curve(end),S=63.5,offset=6.15;
+ const z=offset/2.15,plinth=(offset-.058*S)/2.15,top=S*.0016;
+ const [X,Y,K]=proj(center,top,end+plinth);
+ const lift=win?.88*Math.abs(sin(time*6.85))+.06*Math.abs(sin(time*13.7)):0;
+ const body=sz*clamp(kit.ratio||1.04,.95,1.3)*1.08;
+ const r=kit.court;
+ if(r){
+  const {scene,renderer,camera,princess}=r;
+  // A cropped off-axis frustum preserves the path's vanishing point.
+  const dz=depth(end)+offset,eyeX=eye-center;
+  camera.position.set(eyeX,eyeHeight,dz);
+  const L=mid-scale*eyeX/dz,T=horizon+scale*(eyeHeight-2.74)/dz;
+  const side=scale/dz*(12.4+Math.abs(eyeX)*.49);
+  camera.setViewOffset(scale*2,scale*2,scale-mid+L-side*.5,scale-horizon+T-side*.5,side,side);
+  if(princess){
+   wave.value=sin(time*(win?18:6))*(win?.78:.32);
+   princess.position.set(0,top+lift,.058*S);
+   princess.scale.setScalar(body/.03222);
+   princess.rotation.set(0,Math.atan2(eyeX,dz-.058*S)*.62+sin(time*(win?5:1))*.14,win?sin(time*7)*.10:0)
+  }
+  renderer.render(scene,camera);
+  c.drawImage(renderer.domElement,L-side*.5,T-side*.5,side,side)
+ }else{
+  const pic=backup.Finish,size=scale/(depth(end)+offset)*10.25;
+  if(pic.width)c.drawImage(pic,X-size*.5,Y-size*.535,size,size*.586);
+  if(backup.Princess.width)c.drawImage(backup.Princess,X-K*body*.435,Y-K*(body+lift),K*body*.87,K*body)
+ }
+ if(win)for(let j=0;j<32;j++){
+  const t=(time*.64+j*.347)%1;
+  c.globalAlpha=1-t;sparkle(c,X+sin(j*37)*K*(.27+t*2.04),Y-K*(.3+lift+t*2.65),K*(.03+.045*t),['#fff5c1','#fca773',map.color,'#fff1a5'][j%4]);c.globalAlpha=1
  }
 }
 initModels().catch(e=>console.warn(e));
