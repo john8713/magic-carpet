@@ -132,7 +132,6 @@ dialog::backdrop{background:#050a1fcc}
 .guideItem{background:transparent;border:0;border-bottom:1px dashed var(--hair);border-radius:0;box-shadow:none}
 .routeCard{border-radius:2px;border:1px solid var(--hair);background:var(--cloth2)}
 .drawFrame{border-radius:2px}
-.seeFoil{color:var(--saffron);text-decoration:underline;text-underline-offset:3px}
 .playerSetup input,.playerSetup select{border-radius:2px;background-color:var(--cloth2);border:1px solid #3b4680}
 
 /* race */
@@ -314,3 +313,115 @@ dialog[data-view=album] .seg{margin-bottom:12px}
  .racing.victory .win .pane{max-height:43dvh}
 }
 @media(max-width:365px){.bar .brand{visibility:hidden}.race .phoneMap{left:22%;max-width:42%}.raceBottom .grow h3{font-size:1rem}}
+
+/* Character selection — a shared terrace above the city */
+dialog[data-view=setup]{width:min(980px,96vw);overflow-x:hidden}
+dialog[data-view=setup] .db{padding:0}
+dialog[data-view=setup] .dhead{align-items:center;gap:18px;padding:26px 24px 14px}
+.riderCount,.riderFoot{display:flex;align-items:center;gap:14px}
+.riderCount{margin-left:auto;font-size:.92rem}
+.riderCount .seg{margin:0;gap:5px}
+.riderCount .seg button{padding:8px 16px;white-space:nowrap}
+.riderSky{background:linear-gradient(#0d1538cf,#2023472b 32%,#4127494d 60%,#11183acf 86%,#0d1637 100%),url(../assets/images/road0.jpg) center 58%/cover;
+ border-block:1px solid #d5af6655;isolation:isolate;text-align:center;overflow:hidden;padding:22px 14px 24px}
+.riderSky p{margin:0 auto 16px;color:#ffefce;text-shadow:0 2px 5px #070e29;font-weight:650}
+.riderSky p:before,.riderSky p:after{content:"✦";margin:0 12px;color:#ffcf6a;font-size:.8em}
+.riderLine{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.rider{position:relative;display:flex;isolation:isolate;align-items:center;flex-direction:column;width:min(32%,28dvh,252px);min-width:0;gap:12px;outline-offset:0}
+.riderLine[data-n="4"] .rider{width:min(25%,28dvh,240px)}
+.riderLine[data-n="5"] .rider{width:min(20%,28dvh,200px)}
+.riderArt{position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;transition:transform .32s ease}
+.riderArt canvas,.riderLoading,.riderAura{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.riderArt canvas{filter:drop-shadow(0 9px 6px #0509297a);animation:driftRider 3.8s ease-in-out var(--delay) infinite}
+.riderLoading{display:grid;place-items:center;opacity:.73}
+.riderLoading .badge{width:40%;height:auto;aspect-ratio:1}
+.rider.arrived .riderLoading{display:none}
+.riderAura{inset:-15%;width:130%;height:130%;opacity:0;transition:opacity .25s;background:radial-gradient(closest-side,#fff6b5b5 4%,#ffd07388 42%,#ffe19632 73%,transparent)}
+.rider[aria-pressed=true] .riderAura{opacity:1}
+.rider[aria-pressed=true] .riderArt{transform:translateY(-1.5%) scale(1.09)}
+.rider[aria-pressed=true] canvas{filter:drop-shadow(0 0 2px #ffeaab) drop-shadow(0 7px 8px #3117397d)}
+.rider[aria-pressed=false]:hover .riderArt{transform:translateY(-2%) scale(1.035)}
+.riderLabel{min-width:76%;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #cdac747a;background:#0f1635d9;color:var(--wool);padding:8px 13px;border-radius:2px}
+.riderLabel b{font-family:var(--serif);font-size:1.08rem;font-weight:800;white-space:nowrap}
+.riderLabel .role{font-size:.76rem;color:#b5c3dd;font-weight:600;white-space:nowrap}
+.rider[aria-pressed=true] .riderLabel{background:#ffda8c;color:#422019;border-color:#ffedb5;box-shadow:0 0 14px #f4a43455}
+.rider[aria-pressed=true] .role{color:#872226;font-weight:800}
+.rider[aria-pressed=true] .role:before{content:"✓ ";font-weight:900}
+.riderFoot{padding:18px 26px 22px;font-weight:650}
+.riderFoot input{color:var(--pale);min-width:0;background:var(--cloth2);border:1px solid #6d7190;border-radius:2px;padding:10px 12px;width:150px}
+.riderFoot .btn{margin-left:auto;min-width:200px}
+.riderWarn{font-size:.85rem;color:#e1c798;text-align:center;margin:-4px 16px 18px;word-break:keep-all}
+@keyframes driftRider{0%,100%{transform:translateY(-1.7%)}50%{transform:translateY(1.7%)}}
+@media(max-width:690px){
+ dialog[data-view=setup] .dhead{flex-wrap:wrap;gap:10px;padding:22px 16px 12px}
+ dialog[data-view=setup] .dhead h2{font-size:1.22rem}
+ .riderCount{order:3;width:100%;font-size:.87rem}
+ .riderCount .seg{flex:1}
+ .riderCount .seg button{padding:7px 4px}
+ .riderSky{padding:17px 6px 20px}
+ .riderSky p{font-size:.89rem;margin-bottom:17px}
+ .riderLine{row-gap:22px}
+ .rider,.riderLine[data-n="5"] .rider{width:33%}
+ .riderLine[data-n="2"] .rider,.riderLine[data-n="4"] .rider{width:min(46%,20svh)}
+ .riderLine[data-n="5"] .rider{width:min(33%,18svh)}
+ .riderLabel{flex-direction:column;gap:2px;padding:5px 3px}
+ .riderLabel b{font-size:1rem}
+ .riderLabel .role{font-size:.73rem}
+ .riderFoot{padding:16px;gap:10px;flex-wrap:wrap;font-size:.9rem}
+ .riderFoot input{flex:1;width:84px}
+ .riderFoot .btn{min-width:0;font-size:.9rem;padding-inline:15px}
+ .riderWarn{font-size:.75rem}
+}
+@media(max-width:350px){.riderFoot .btn{width:100%}}
+@media(max-height:540px) and (orientation:landscape){
+ dialog[data-view=setup] .dhead{padding:17px 14px 6px;flex-wrap:nowrap}
+ .riderCount{width:auto;order:0;gap:6px}.riderCount .seg button{padding:6px 9px}
+ .riderSky{padding:8px 5px}.riderSky p{margin:0 0 3px;font-size:.82rem}
+ .riderLine[data-n] .rider{width:min(20%,37dvh);gap:3px}
+ .riderLabel{padding:4px;flex-direction:row;gap:5px}.riderLabel b{font-size:.9rem}
+ .riderFoot{padding:10px 16px}.riderFoot .btn{padding-block:9px}
+}
+@media(prefers-reduced-motion:reduce){.riderArt canvas{animation:none}.riderArt{transition:none}}
+
+.albumSave{border-top:1px dashed var(--hair);margin-top:20px;padding-top:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.81rem;color:#b9c2de}
+.albumSave span{margin-right:auto}
+.albumSave button{color:#ffda91;padding:6px 0;border-bottom:1px solid var(--hair)}
+@media(max-width:540px){.albumSave span{flex-basis:100%}}
+@media(max-width:690px) and (orientation:portrait){
+ .riderLine[data-n="4"] .rider{width:45%}
+ .riderLine[data-n="5"] .rider{width:33%}
+ .riderLine[data-n="4"] .riderArt{width:min(100%,20svh)}
+ .riderLine[data-n="5"] .riderArt{width:min(100%,18svh)}
+}
+@media(max-width:690px) and (max-height:780px) and (orientation:portrait){
+ dialog[data-view=setup]{max-height:96dvh}
+ dialog[data-view=setup] .dhead{padding:19px 13px 9px;gap:6px}
+ .riderCount .seg button{padding-block:5px}
+ .riderSky{padding:12px 5px 14px}
+ .riderSky p{margin-bottom:11px}
+ .riderLine{row-gap:15px}
+ .riderLine[data-n="4"] .riderArt,.riderLine[data-n="5"] .riderArt{width:min(100%,17svh)}
+ .rider{gap:7px}
+ .riderLabel{flex-direction:row;justify-content:center;gap:5px;min-width:86%;padding:6px 3px}
+ .riderLabel b{font-size:.91rem}
+ .riderLabel .role{font-size:.71rem}
+ .riderFoot{padding:12px;gap:8px}
+ .riderFoot input{padding:9px 8px}
+ .riderFoot .btn{padding:10px 12px}
+ .riderWarn{margin:0 12px 12px;font-size:.72rem}
+}
+@media(max-width:350px) and (orientation:portrait){
+ .riderFoot{flex-wrap:nowrap}
+ .riderFoot .btn{width:auto;font-size:.82rem;padding-inline:9px}
+ .riderFoot label{font-size:.8rem}
+ .riderLabel b{font-size:.84rem}.riderLabel .role{font-size:.68rem}
+}
+@media(max-height:615px) and (orientation:portrait){
+ dialog[data-view=setup] .dhead{padding-block:15px 6px;gap:5px}
+ .riderSky{padding:8px 5px 10px}
+ .riderSky p{margin:0 0 7px}
+ .riderLine{row-gap:10px}
+ .riderLine[data-n="4"] .riderArt,.riderLine[data-n="5"] .riderArt{width:min(100%,16svh)}
+ .riderFoot{padding-block:8px}
+ .riderWarn{margin-bottom:6px}
+}

@@ -45,11 +45,12 @@ function rattle(sec){
  }catch{}
 }
 // ---------- 3D carpets (one per colour) ----------
-const RIDERS=['Red','Blue','Yellow','White','Gray'];const wave={value:0};
+const RIDERS=['Red','Blue','Yellow','White','Gray'];
 const kit={ready:false,models:[]};
 const backup={};for(const name of ['Finish','Princess']){let pic=new Image();pic.src='assets/images/'+name+'.png';backup[name]=pic}const portraits=[];
 async function initModels(){
  if(!window.T3)return;
+ if(localKit)await localKit;
  const {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,AmbientLight,Box3,Vector3,Group,GLTFLoader}=T3;
  let r;
  try{const cv=document.createElement('canvas');cv.width=cv.height=384;r=new WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setClearColor(0,0)}catch{return}
@@ -58,16 +59,28 @@ async function initModels(){
  const rim=new DirectionalLight(0x9fc0ff,1.2);rim.position.set(-.8,.5,.9);scene.add(rim);
  const loader=new GLTFLoader();
  const models=await Promise.all(RIDERS.map(k=>new Promise(res=>{
-  loader.load('assets/models/'+k+'.glb',gl=>{const m=gl.scene,box=new Box3().setFromObject(m),c=box.getCenter(new Vector3());m.position.set(-c.x,-box.min.y,-c.z);const holder=new Group();holder.add(m);holder.visible=false;scene.add(holder);res(holder)},undefined,()=>res(null))
+  loader.load(asset3D('assets/models/'+k+'.glb'),gl=>{const m=gl.scene,box=new Box3().setFromObject(m),c=box.getCenter(new Vector3());m.position.set(-c.x,-box.min.y,-c.z);const holder=new Group();holder.add(m);holder.visible=false;scene.add(holder);res(holder)},undefined,()=>res(null))
  })));
  if(models.some(m=>!m))return;
- // princess waiting at the finish, waving her raised hand
- const princess=await new Promise(res=>loader.load('assets/models/Princess.glb',gl=>{
-  const m=gl.scene;m.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(mat=>{mat.onBeforeCompile=sh=>{sh.uniforms.uWave=wave;sh.vertexShader='uniform float uWave;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float wv=smoothstep(.0058,.0074,transformed.x)*smoothstep(.0148,.0158,transformed.y);vec2 pv=vec2(.0062,.0145);vec2 q=transformed.xy-pv;float an=uWave*wv;transformed.xy=pv+vec2(cos(an)*q.x-sin(an)*q.y,sin(an)*q.x+cos(an)*q.y);}')}})});
-  const holder=new Group();holder.add(m);holder.visible=false;scene.add(holder);res(holder)},undefined,()=>res(null)));
  const cam=new PerspectiveCamera(30,1,.001,5);
+ const bounds=new Box3().setFromObject(models[0]).getSize(new Vector3());
+ kit.ratio=bounds.y/.025*.86;
+ // Portraits and the picker can be ready before the palace is downloaded.
+ cam.position.set(.026,.03,.062);cam.lookAt(0,.019,0);
+ models.forEach((m,i)=>{models.forEach(o=>o.visible=o===m);m.rotation.set(0,.25,0);r.render(scene,cam);portraits[i]=r.domElement.toDataURL('image/png');m.rotation.set(0,0,0)});
+ models.forEach(o=>o.visible=false);
+ // race view: from behind, above
+ cam.position.set(0,.052,-.088);cam.lookAt(0,.013,0);cam.updateMatrixWorld();
+ const anchor=new Vector3(0,.002,0).project(cam);
+ Object.assign(kit,{ready:true,r,scene,cam,models,ax:(anchor.x+1)/2,ay:(1-anchor.y)/2,width:.025/(2*Math.hypot(.052-.013,.088)*Math.tan(15*Math.PI/180))});
+
+ riderSelect.ready();
+ // princess waiting at the finish in the original model pose
+ const princess=await new Promise(res=>loader.load(asset3D('assets/models/Princess.glb'),gl=>{
+  const m=gl.scene;
+  const holder=new Group();holder.add(m);holder.visible=false;scene.add(holder);res(holder)},undefined,()=>res(null)));
  // One actor is animated separately. The supplied palace asset also contains a static princess.
- const palace=await new Promise(resolve=>loader.load('assets/models/Finish.glb',gl=>{
+ const palace=await new Promise(resolve=>loader.load(asset3D('assets/models/Finish.glb'),gl=>{
   let root=gl.scene;root.traverse(o=>{if(/princess/i.test(o.name))o.visible=false});
   const holder=new Group();holder.add(root);holder.visible=false;scene.add(holder);resolve(holder)
  },undefined,()=>resolve(null)));
@@ -81,22 +94,11 @@ async function initModels(){
    hall.add(new HemisphereLight(0xfff4de,0x65537a,1.65),new AmbientLight(0xffffff,.34),sun,edge);
    palace.scale.setScalar(63.5);palace.visible=true;princess.visible=true;hall.add(palace,princess);
    const riders=models.map(m=>{const copy=m.clone(true);copy.visible=false;hall.add(copy);return copy});
-   const medal=await new Promise(res=>loader.load('assets/models/Victory.glb',gl=>res(gl.scene),undefined,()=>res(null)));
+   const medal=await new Promise(res=>loader.load(asset3D('assets/models/Victory.glb'),gl=>res(gl.scene),undefined,()=>res(null)));
    if(medal){medal.visible=false;hall.add(medal)}
    kit.court={renderer,scene:hall,camera,princess,riders,medal,guests:[...riders,medal].filter(Boolean)}
   }catch{}
  }
- const bounds=new Box3().setFromObject(models[0]).getSize(new Vector3());
- kit.ratio=bounds.y/.025*.86;
- // portraits: front three-quarter
- cam.position.set(.026,.03,.062);cam.lookAt(0,.019,0);
- models.forEach((m,i)=>{models.forEach(o=>o.visible=o===m);m.rotation.set(0,.25,0);r.render(scene,cam);portraits[i]=r.domElement.toDataURL('image/png');m.rotation.set(0,0,0)});
- models.forEach(o=>o.visible=false);
- // race view: from behind, above
- cam.position.set(0,.052,-.088);cam.lookAt(0,.013,0);cam.updateMatrixWorld();
- const anchor=new Vector3(0,.002,0).project(cam);
- Object.assign(kit,{ready:true,r,scene,cam,models,ax:(anchor.x+1)/2,ay:(1-anchor.y)/2,width:.025/(2*Math.hypot(.052-.013,.088)*Math.tan(15*Math.PI/180))});
- if(box.open&&box.dataset.view==='setup')setup(false);
  if(g&&active&&!['draw','won','roll','choose','bonus','move'].includes(g.phase)&&!rolling)render(false);
 }
 function sprite(c,id,X,Y,K,sz,slope,time){
@@ -119,6 +121,7 @@ function courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,t
  const r=kit.court;
  if(r){
   const {scene,renderer,camera,princess}=r;
+  if(renderer.domElement.width!==1160||renderer.domElement.height!==1160)renderer.setSize(1160,1160,false);
   // A cropped off-axis frustum preserves the path's vanishing point.
   const dz=depth(end)+offset,eyeX=eye-center;
   camera.position.set(eyeX,eyeHeight,dz);
@@ -126,7 +129,6 @@ function courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,t
   const side=scale/dz*(12.4+Math.abs(eyeX)*.49);
   camera.setViewOffset(scale*2,scale*2,scale-mid+L-side*.5,scale-horizon+T-side*.5,side,side);
   if(princess){
-   wave.value=sin(time*6)*.32;
    princess.position.set(0,top+lift,.058*S);
    princess.scale.setScalar(body/.03222);
    princess.rotation.set(0,Math.atan2(eyeX,dz-.058*S)*.62+sin(time)*.14,0)
@@ -140,5 +142,5 @@ function courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,t
  }
 
 }
-initModels().catch(e=>console.warn(e));
+initModels().catch(e=>console.warn(e)).finally(()=>{kit.loaded=true;if(!kit.ready)riderSelect.ready()});
 home();

@@ -64,7 +64,7 @@ function skyLoop(){
  if(!cv)return;
  function run(ms){
   if(!cv.isConnected||cv!==raceCanvas)return;
-  if(ms-sceneTime>=30||!camState){sceneTime=ms;const s=surface(cv);if(s)skyDraw(s,ms)}
+  if(ms-sceneTime>=(ceremony.playing?15:30)||!camState){sceneTime=ms;const s=surface(cv);if(s)skyDraw(s,ms)}
   skyFrame=requestAnimationFrame(run)
  }
  run(performance.now())

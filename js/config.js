@@ -4,3 +4,16 @@
 window.CARPET_SERVER='';
 
 if(location.protocol==='file:')window.LOCAL_ONLY=true;
+
+// A file opened straight from an extracted ZIP cannot always fetch local GLBs.
+// In that case, load the bundled copies. Web and single-file builds skip this.
+const localKit = location.protocol==='file:' && typeof mcData==='undefined' ?
+ new Promise(resolve=>{
+  const script=document.createElement('script');
+  script.src='js/local-3d.js';
+  script.onload=script.onerror=()=>resolve();
+  document.head.append(script)
+ }) : null;
+function asset3D(path){
+ return typeof mcData!=='undefined'&&mcData[path]||path
+}

@@ -4,7 +4,7 @@ const metal=(()=>{
  const order=seq(6).flatMap(t=>[12+t,2*t,2*t+1]);
  function file(k,ext){
   const path='assets/cards/'+String(order.indexOf(k)+1).padStart(2,'0')+'.'+ext;
-  return typeof mcData!=='undefined'?mcData[path]:path+'?v=rulebook18'
+  return typeof mcData!=='undefined'&&mcData[path]||path+'?v=rulebook18'
  }
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const modal=document.createElement('dialog'),mini=document.createElement('aside');
@@ -60,7 +60,7 @@ const metal=(()=>{
   if(cache.has(k))return cache.get(k);
   const rig=studio();
   if(!rig)return Promise.resolve(null);
-  const promise=new Promise(done=>rig.loader.load(file(k,'glb'),v=>done(prepare(v.scene)),undefined,()=>done(null)));
+  const promise=Promise.resolve(localKit).then(()=>new Promise(done=>rig.loader.load(file(k,'glb'),v=>done(prepare(v.scene)),undefined,()=>done(null))));
   cache.set(k,promise);
   return promise
  }
@@ -156,7 +156,6 @@ const metal=(()=>{
  function browse(k,owner){
   const ids=ownedCards(g.ps[owner]);if(ids.includes(k))display(ids,ids.indexOf(k),owner,'view')
  }
- function preview(k){if(order.includes(k))display(order,order.indexOf(k),null,'view')}
  function step(d){
   const v=activeCard;if(!v||v.ids.length===1)return;
   display(v.ids,(v.n+d+v.ids.length)%v.ids.length,v.owner,v.mode)
@@ -207,5 +206,5 @@ const metal=(()=>{
   previous=latest;present();notifyNext()
  }
  function album(k,ids){if(ids.includes(k))display(ids,ids.indexOf(k),null,'album')}
- return {shelf,preview,browse,sync,reset,album,cover:k=>file(k,'jpg')}
+ return {shelf,browse,sync,reset,album,cover:k=>file(k,'jpg')}
 })();

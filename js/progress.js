@@ -25,16 +25,123 @@ const progress = (() => {
     ["plain", "맨 양탄자의 기적", "아무 마법 없이 우승하기", true],
   ].map(([id, name, desc, secret]) => ({ id, name, desc, secret: !!secret }));
 
-  let data = { cards: {}, ach: {}, plays: 0, wins: 0, seen: [] };
-  try {
-    Object.assign(data, JSON.parse(localStorage.getItem(KEY)) || {});
-  } catch {}
-  const store = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data));
-    } catch {}
-  };
+  // Keep 2.3 unlocks and keep the collection independent of the current match.
+  // All writes merge. A stale tab, interrupted write or empty store cannot lock
+  // a previously earned card, nor can an older backup replace more recent wins.
+  const data = { cards: {}, ach: {}, plays: 0, wins: 0, seen: [] };
   const fresh = new Set();
+  function merge(source) {
+    if (!source || typeof source !== "object") return false;
+    const before = JSON.stringify(data);
+    for (const [key, valid] of [["cards", ORDER], ["ach", ACH.map(a => a.id)]]) {
+      for (const id of valid) {
+        const t = source[key]?.[id];
+        if (Number.isSafeInteger(t) && t > 0 && t <= 8640000000000000)
+          data[key][id] = Math.min(data[key][id] || t, t);
+      }
+    }
+    for (const key of ["plays","wins"])
+      if (Number.isSafeInteger(source[key]) && source[key] > data[key]) data[key] = source[key];
+    data.plays = Math.max(data.plays, data.wins);
+    if (Array.isArray(source.seen)) {
+      const ids = source.seen.filter(x => typeof x === "string" && x.length <= 100);
+      data.seen = [...new Set([...data.seen,...ids])].slice(-41);
+    }
+    return before !== JSON.stringify(data);
+  }
+  function refresh() {
+    const meter = $(".ledgers");
+    if (meter) meter.outerHTML = shortcuts();
+    if (box.open && box.dataset.view === "album") {
+      const top = box.scrollTop;
+      open(tab);
+      box.scrollTop = top;
+    }
+  }
+  function readLocal() {
+    try { return merge(JSON.parse(localStorage.getItem(KEY))); }
+    catch { return false; }
+  }
+  function writeLocal() {
+    try {
+      if (readLocal()) refresh();
+      const raw = JSON.stringify(data);
+      if (localStorage.getItem(KEY) !== raw) localStorage.setItem(KEY,raw);
+      return true;
+    } catch { return false; }
+  }
+  let database, failed = false;
+  function connect() {
+    if (!database) database = new Promise((resolve,reject) => {
+      const req = indexedDB.open("magic-carpet-collection",1);
+      req.onupgradeneeded = () => req.result.createObjectStore("records");
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { db.close(); database = null; };
+        resolve(db);
+      };
+      req.onerror = () => reject(req.error);
+    });
+    return database;
+  }
+  async function mirror() {
+    try {
+      const db = await connect();
+      await new Promise((resolve,reject) => {
+        const tx = db.transaction("records","readwrite"), records = tx.objectStore("records");
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+        const get = records.get(KEY);
+        get.onsuccess = () => {
+          if (merge(get.result)) { writeLocal(); refresh(); }
+          if (JSON.stringify(get.result) !== JSON.stringify(data)) records.put(data,KEY);
+        };
+      });
+      if (failed) { failed=false; refresh(); }
+    } catch {
+      database = null;
+      if (!writeLocal() && !failed) {
+        failed = true;
+        refresh();
+        toast("기록을 저장할 수 없습니다. 도감에서 기록을 내보내세요.");
+      }
+    }
+  }
+  function store() {
+    writeLocal();
+    mirror();
+  }
+  readLocal();
+  window.addEventListener("storage", e => {
+    if (e.key === KEY && readLocal()) { store(); refresh(); }
+  });
+  window.addEventListener("pagehide", writeLocal);
+  window.addEventListener("pageshow", e => {
+    if (e.persisted) { if (readLocal()) refresh(); mirror(); }
+  });
+  function backupUI() {
+    const label = failed ? "브라우저 저장이 차단되어 있습니다. 종료 전에 기록을 내보내세요." : "이 브라우저에 자동 저장됩니다.";
+    return '<div class="albumSave"><span>'+label+'</span><button id="backupOut">기록 내보내기</button><button id="backupIn">불러오기</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>';
+  }
+  function exportSave() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({format:KEY,data})], {type:"application/json"}));
+    a.download = "Magic-Carpet-"+day(Date.now())+".json";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href),30000);
+  }
+  async function importSave(file) {
+    if (!file) return;
+    try {
+      if (file.size > 131072) throw Error();
+      const imported = JSON.parse(await file.text());
+      if (imported?.format !== KEY || !imported.data?.cards || !imported.data.ach) throw Error();
+      merge(imported.data);
+      store(); refresh();
+      toast("기존 기록과 합쳐서 불러왔습니다.");
+    } catch { toast("마법의 양탄자에서 내보낸 기록 파일을 선택하세요."); }
+  }
+
 
   // ---- unlock banner (waits until card viewers and dialogs are closed) ----
   const banner = document.createElement("div");
@@ -230,10 +337,14 @@ const progress = (() => {
         ["마법 도감", "업적"].map((x, i) => '<button data-a="album:' + i + '" class="' + (tab === i ? "on" : "") + '">' + x + "</button>").join("") +
         "</div><div class=\"gap\">" +
         (tab ? achView() : albumView()) +
-        "</div>",
+        "</div>" + backupUI(),
       true,
     );
     box.dataset.view = "album";
+    const input = $("#backupFile");
+    $("#backupOut").onclick = exportSave;
+    $("#backupIn").onclick = () => input.click();
+    input.onchange = () => { importSave(input.files[0]); input.value=""; };
   }
   function card(k) {
     const ids = ORDER.filter((j) => data.cards[j]);
@@ -247,5 +358,6 @@ const progress = (() => {
     const entry=(tab,label,mark,n,total)=>'<button data-a="album:'+tab+'"><span class="mark">'+icon(mark)+'</span><span class="ledgerName">'+label+'</span><span class="ledgerCount">'+n+' <small>/ '+total+'</small></span><span class="threadMeter" aria-hidden="true"><i style="width:'+(n/total*100)+'%"></i></span></button>';
     return '<nav class="ledgers" aria-label="수집 기록">'+entry(0,'수집 마법 도감','book',cards.length,ORDER.length)+entry(1,'업적','crown',medals.length,ACH.length)+'</nav>';
   }
+  store();
   return { sync, open, card, data, shortcuts };
 })();
