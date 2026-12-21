@@ -47,7 +47,7 @@ const riderSelect=(()=>{
   let last=0;
   function hover(ms){
    if(!showing())return;
-   if(ms-last>45){paint(chosen,ms/1000);last=ms}
+   if(chosen>=0&&ms-last>45){paint(chosen,ms/1000);last=ms}
    raf=requestAnimationFrame(hover)
   }
   raf=requestAnimationFrame(hover)
@@ -55,7 +55,8 @@ const riderSelect=(()=>{
  function pick(id){
   if(!showing()||id<0||id>=n)return;
   const old=chosen;chosen=id;
-  if(stage&&old!==id&&old<n)paint(old);
+  if(stage&&old>=0&&old!==id&&old<n)paint(old);
+  if(net.draft){updateOnline();return}
   box.querySelectorAll('.rider').forEach((b,i)=>{
    b.setAttribute('aria-pressed',i===id?'true':'false');
    b.querySelector('.role').textContent=i===id?'나':'컴퓨터'
@@ -76,10 +77,10 @@ const riderSelect=(()=>{
   line.innerHTML=names.slice(0,n).map((name,i)=>
    '<button type="button" class="rider" data-a="rider:'+i+'" style="--delay:'+(-.62*i)+'s">'+
     '<span class="riderArt" aria-hidden="true"><span class="riderAura"></span>'+
-    '<span class="riderLoading">'+badge(i)+'</span><canvas data-rider="'+i+'" width="384" height="384"></canvas></span>'+
+    '<span class="riderLoading">'+rawBadge(i)+'</span><canvas data-rider="'+i+'" width="384" height="384"></canvas></span>'+
     '<span class="riderLabel"><b>'+name+'</b><span class="role"></span></span></button>'
   ).join('');
-  pick(chosen<n?chosen:0);
+  if(!net.draft)pick(chosen<n?chosen:0);
   ready()
  }
  function open(previous){
@@ -98,7 +99,53 @@ const riderSelect=(()=>{
   $('#riderName').addEventListener('focus',e=>e.target.select());
   count(previous?.length||3)
  }
- return {open,count,pick,roster,ready}
+ // The selection preview is local. A character is reserved only after
+ // the host confirms it. Bots receive the remaining characters at the end.
+ let draftKey=0,players=[],seat=-1;
+ function online(list,me,key){
+  const rebuild=!showing()||!box.classList.contains('onlinePick')||draftKey!==key;
+  const hadClaim=players[seat]?.rider!=null;
+  draftKey=key;players=list;seat=me;
+  if(rebuild){
+   chosen=-1;
+   popup('캐릭터 선택','<div class="riderSky"><p>내 캐릭터를 선택하세요</p><div class="riderLine" role="group" aria-label="캐릭터 선택"></div></div>'+
+    '<div class="riderFoot"><div class="roomReadout" aria-live="polite"></div>'+btn('선택 확정','lockRider','primary','play')+'</div>',true);
+   box.dataset.view='setup';box.classList.add('onlinePick');
+   box.querySelector('.dhead h2').insertAdjacentHTML('afterend','<span class="netRoom truncate">'+escapeHtml(net.room)+' · '+list.length+'인</span>');
+   const close=box.querySelector('.dhead button');
+   close.outerHTML=btn(net.mode==='host'?'대기실로':'나가기','draftExit','slim');
+   count(list.length)
+  }
+  const lost=!rebuild&&chosen>=0&&list.some((p,i)=>i!==me&&p.rider===chosen);
+  if(lost||hadClaim&&list[me].rider==null)chosen=-1;
+  if(list[me].rider!=null)chosen=list[me].rider;
+  updateOnline(lost)
+ }
+ function updateOnline(lost=false){
+  const mine=players[seat],locked=mine.rider!=null,people=players.filter(p=>!p.bot);
+  const waiting=people.filter(p=>p.rider==null);
+  const button=box.querySelector('[data-a="lockRider"]');
+  box.querySelectorAll('.rider').forEach((b,i)=>{
+   const owner=players.find(p=>p.rider===i);
+   const me=i===chosen;
+   b.setAttribute('aria-pressed',String(me));
+   b.classList.toggle('taken',!!owner&&!me);
+   b.disabled=locked||!!owner;
+   b.querySelector('.role').textContent=me?'나':owner?owner.name:'선택 가능'
+  });
+  button.disabled=chosen<0;
+  button.textContent=locked?'다시 선택':'선택 확정';
+  $('.riderSky p').textContent=locked?'다른 참가자의 선택을 기다리고 있어요':'내 캐릭터를 선택하세요';
+  const info=$('.roomReadout');
+  info.textContent=lost?'다른 참가자가 먼저 선택했어요. 다시 골라 주세요.':
+   locked?names[chosen]+' 확정  ·  '+waiting.map(p=>p.name).join(', ')+' 님 선택 중':
+   mine.name+' 님  ·  '+(chosen<0?'원하는 캐릭터를 누르세요':names[chosen]+' 선택 중')+'  ('+(people.length-waiting.length)+'/'+people.length+'명 확정)'
+ }
+ function confirm(){
+  if(net.draft&&chosen>=0)requestRider(players[seat].rider==null?chosen:null)
+ }
+
+ return {open,count,pick,roster,ready,online,confirm}
 })();
 
 // Upgrade old pass-and-play matches without changing a previous single player.

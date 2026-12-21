@@ -22,7 +22,9 @@ function icon(k){return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke
 function ornament(){
  return '<svg class="orn" viewBox="0 0 360 66" fill="none" stroke="currentColor" aria-hidden="true">'+[1,-1].map(i=>'<g transform="translate(180 0) scale('+i+' 1)"><path d="M23 40Q36 44 49 34T75 40H168M24 45Q44 58 65 45H136M78 41q14-19 29 0M94 41q-2-8 8-6M48 35q-4-9 5-10t8 6Q57 41 49 35"/><path fill="currentColor" d="M169 40l-6-2 6-2 6 2Z M121 44l6-2 6 2-6 2ZM32 34l4-5 4 5-4 4Z"/><path d="M0 2Q-2 9 11 16T22 37Q22 51 0 62"/></g>').join('')+'<path fill="currentColor" stroke="none" d="M188 17a18 18 0 1 0 9 22 15 15 0 1 1-9-22ZM188 21l2.5 6L197 29l-6.5 2-2.5 7-2-7-7-2 7-2Z"/></svg>'
 }
-function badge(id){if(portraits[id])return '<span class="badge av" style="--pc:'+inks[id]+'"><img src="'+portraits[id]+'" alt=""></span>';return '<span class="badge" style="--pc:'+inks[id]+'"><svg viewBox="0 0 32 32"><path fill="currentColor" stroke="#ffeca7" d="m16 1 5 5 7 1 1 7 2 3-4 5-1 5-6 1-4 3-5-3-6-1-1-6-3-5 4-6 1-5 6-1Z"/><circle cx="16" cy="16" r="10" fill="#132444"/><text x="16" y="21" text-anchor="middle" font-size="15" font-family="Georgia" font-weight="bold" fill="currentColor">'+(id+1)+'</text></svg></span>'}
+function riderOf(id){return g?.ps[id]?.rider??id}
+function badge(id){return rawBadge(riderOf(id))}
+function rawBadge(id){if(portraits[id])return '<span class="badge av" style="--pc:'+inks[id]+'"><img src="'+portraits[id]+'" alt=""></span>';return '<span class="badge" style="--pc:'+inks[id]+'"><svg viewBox="0 0 32 32"><path fill="currentColor" stroke="#ffeca7" d="m16 1 5 5 7 1 1 7 2 3-4 5-1 5-6 1-4 3-5-3-6-1-1-6-3-5 4-6 1-5 6-1Z"/><circle cx="16" cy="16" r="10" fill="#132444"/><text x="16" y="21" text-anchor="middle" font-size="15" font-family="Georgia" font-weight="bold" fill="currentColor">'+(id+1)+'</text></svg></span>'}
 const motif=[
  '<path d="M25 40h33a7 7 0 1 0-7-7M20 51h52a6 6 0 1 0-6-6M28 62h26a6 6 0 1 1-6 6" stroke-width="4.3"/>',
  '<path d="m60 19 4 14 14 4-14 5-4 14-5-14-14-5 14-4Zm-23 28 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#fff4bd"/><circle cx="67" cy="65" r="3"/><circle cx="32" cy="34" r="2"/>',
@@ -52,13 +54,13 @@ function header(text,race=false){
  return '<header class="bar"><button class="brand" data-a="leave" aria-label="처음 화면"><img src="assets/images/logo.svg" alt="마법의 양탄자"></button><div class="stageName">'+text+'</div>'+toolsRow(true,race)+'</header>'
 }
 function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').className='show';toastTimer=setTimeout(()=>$('#toast').className='',2050)}
-function home(){
+function home(keepRoom=false){
  stopGuide(false);
  ceremony.reset();metal.reset();
- if(net.mode!=='local')netClose();music('title');serial++;active=false;rolling=false;clearTimeout(clockTimer);cancelAnimationFrame(skyFrame);box.close();document.body.className='home';
+ if(!keepRoom&&net.mode!=='local')netClose();music('title');serial++;active=false;rolling=false;clearTimeout(clockTimer);cancelAnimationFrame(skyFrame);box.close();document.body.className='home';
  $('#ambient').innerHTML=seq(47).map(i=>'<i style="top:'+rand(100)+'%;left:'+rand(99)+'%;width:'+(1+rand(3))+'px;aspect-ratio:1;animation-delay:-'+rand(8)+'s;animation-duration:'+(4+rand(6))+'s"></i>').join('');
  const menu=(a,k,l,on)=>'<button data-a="'+a+'" class="bigBtn '+(on?'main':'')+'"><span>'+icon(k)+l+'</span></button>';
- app.innerHTML='<section class="titleStage">'+toolsRow()+'<div class="titleMenu"><h1><img src="assets/images/logo.svg" alt="마법의 양탄자"></h1><div class="english">MAGIC CARPET</div><div class="titleBtns">'+(saved?menu('resume','play','이어 하기',true):'')+menu('setup',saved?'restart':'play',saved?'새 게임':'게임 시작',!saved)+(window.LOCAL_ONLY?'':menu('online','globe','온라인 플레이'))+menu('help','book','게임 방법')+'</div>'+progress.shortcuts()+'<nav class="library"><a target="_blank" href="docs/Magic-Carpet-KR.pdf">룰북 PDF</a>'+('<button data-a="movie">해설 영상</button>')+'</nav></div></section>'
+ app.innerHTML='<section class="titleStage">'+toolsRow()+'<div class="titleMenu"><h1><img src="assets/images/logo.svg" alt="마법의 양탄자"></h1><div class="english">MAGIC CARPET</div><div class="titleBtns">'+(saved?menu('resume','play','이어 하기',true):'')+menu('setup',saved?'restart':'play',saved?'새 게임':'게임 시작',!saved)+menu('online','globe','온라인 플레이')+menu('help','book','게임 방법')+'</div>'+progress.shortcuts()+'<nav class="library"><a target="_blank" href="docs/Magic-Carpet-KR.pdf?v=25">룰북 PDF</a>'+('<button data-a="movie">해설 영상</button>')+'</nav></div></section>'
 }
 function popup(title,body,wide=false){
  stopGuide();
@@ -70,9 +72,9 @@ function spellGuide(k){
 }
 function help(tab=0){
  const pages=[
- '<h3>왕궁에 가장 먼저 도착하세요</h3><p>경매로 모은 천을 이어 양탄자를 짜고, 완성한 문양의 마법으로 하늘길을 날아보세요. 일반 게임에서는 2~5인 중 원하는 인원수를 고른 뒤, 양탄자를 탄 캐릭터를 선택하세요. 나머지 캐릭터는 컴퓨터가 맡습니다.</p><h3>01　양탄자 준비</h3><p>추첨으로 정해진 맵을 확인하세요. 각자 금화 20개를 받고 주머니에서 원하는 천 두 장을 골라 제작판의 5번과 8번 칸에 놓습니다. 같은 종류의 천을 두 장 골라도 됩니다. 주머니에는 인원에 따라 처음에 34장, 48장, 62장, 76장이 들어 있습니다.</p><h3>02　비밀 경매</h3><p>시장에 참가자 수보다 한 장 더 많은 천을 펼칩니다. 같은 종류의 천도 번호로 구별하세요. 원하는 천의 번호와 입찰액을 다른 사람에게 보이지 않게 정합니다. 금화가 없어도 입찰액을 0으로 정해 참여할 수 있습니다.</p><p>각 천에 가장 높은 금액을 제시한 사람이 낙찰받습니다. 같은 천에 최고액을 제시한 사람이 여럿이면 동점자끼리 D4를 굴립니다. 가장 큰 눈이 나온 사람이 낙찰받고, 다시 비기면 그 사람들끼리만 다시 굴립니다. 낙찰자만 금화를 냅니다.</p><h3>03　천 놓기</h3><p>낙찰받은 천을 빈칸에 놓으세요. 한 번 놓은 천은 옮길 수 없습니다. 아직 천을 얻지 못한 사람끼리 남은 천에 다시 입찰합니다. 한 명만 남으면 두 장 중 하나를 무료로 고릅니다. 마지막 한 장은 버립니다. 이렇게 10라운드를 진행하면 양탄자가 완성됩니다.</p>',
- '<p class="small">문양에 표시된 칸을 같은 종류의 천으로 채우세요. ㄱ자는 어느 방향으로 놓아도 됩니다.</p><h3>마법의 우선순위</h3><p>같은 종류의 천으로 여러 단계의 마법을 완성했다면 문양이 겹치든 떨어져 있든 가장 높은 단계의 마법만 적용합니다. 같은 마법을 여러 번 완성해도 효과는 한 번만 적용합니다.</p><p>예를 들어 태양의 가호와 여명의 빛을 서로 다른 곳에 완성해도 태양의 가호만 적용합니다.</p><h3>별도로 적용하는 마법</h3><p>달의 저주와 황금의 증폭은 예외입니다. 달의 저주는 초승달이나 달의 인도와, 황금의 증폭은 행운의 축복이나 왕의 총애와 함께 적용됩니다.</p><p>완성한 문양의 카드는 양탄자 아래에 모입니다. 획득한 카드는 양탄자 아래나 수집 마법 도감에서 3D로 볼 수 있습니다. 보관 중인 카드는 경주에 영향을 주지 않습니다.</p><div class="guide gap">'+seq(6).flatMap(t=>[12+t,2*t,2*t+1]).map(spellGuide).join('')+'</div>',
- '<h3>출발 순서</h3><p>남은 금화가 많은 사람부터 차례로 출발합니다. 금화 수가 같으면 D4를 굴려 더 큰 눈이 나온 사람이 먼저 출발합니다. 이 순서는 경주가 끝날 때까지 유지됩니다. 기본 출발점은 0번 칸입니다. 행운의 축복을 얻으면 4번 칸에서, 왕의 총애를 얻으면 10번 칸에서 출발합니다. 둘 다 완성했다면 10번 칸에서 출발합니다.</p><h3>주사위와 재굴림</h3><p>기본 주사위는 D4 두 개입니다. 순풍은 왼쪽 주사위를 D6으로, 폭풍은 D8로 바꿉니다. 운명의 교차는 오른쪽 주사위의 눈을 5로 고정합니다. 고정된 주사위는 다시 굴릴 수 없습니다.</p><p>환영을 쓰면 매 차례 주사위 하나씩 최대 두 번 다시 굴릴 수 있습니다. 작은 환영은 1이 나온 주사위 하나를 매 차례 한 번만 다시 굴릴 수 있습니다.</p><h3>산들바람과 쌍성</h3><p>산들바람이 있으면 왼쪽 주사위에서 나온 1을 3으로 처리합니다. 순풍이나 폭풍을 완성했다면 산들바람 대신 그 마법을 적용합니다. 재굴림을 마친 뒤 이 효과를 적용하고 두 눈의 합과 더블 여부를 확인합니다.</p><p>별의 기적이나 쌍둥이 별이 발동하면 한 번 더 굴려 처음 결과에 더합니다. 추가 굴림은 한 차례에 한 번뿐입니다. 재굴림은 남은 횟수만큼만 할 수 있습니다.</p><h3>이동과 승리</h3><p>모든 굴림을 합산한 뒤 최솟값을 적용합니다. 황금의 증폭은 마법으로 더하거나 빼는 칸 수만 두 배로 늘립니다. 예를 들어 두 눈의 합이 5이고 태양의 가호와 황금의 증폭이 있으면 7칸 이동합니다.</p><p>맵에 따른 이동 거리 보정은 마지막에 적용합니다. 이동 거리는 0칸보다 작아지지 않습니다. 여러 명이 같은 칸에 머물 수 있습니다. 결승점에 가장 먼저 도착하거나 결승점을 지나면 바로 승리합니다.</p>'
+ '<h3>왕궁에 가장 먼저 도착하세요</h3><p>경매로 모은 천을 이어 양탄자를 짜고, 완성한 문양의 마법으로 하늘길을 날아보세요. 일반 게임에서는 2~5인 중 참가 인원을 정하고 캐릭터를 고릅니다. 나머지는 컴퓨터가 맡습니다. 온라인에서는 같은 방에 모인 뒤 방장이 게임을 시작합니다. 각자 캐릭터를 고르고 ‘선택 확정’을 누르세요. 먼저 확정한 사람에게 우선권이 있습니다.</p><h3>01　양탄자 준비</h3><p>추첨으로 정해진 맵을 확인하세요. 각자 금화 20개를 받고 주머니에서 원하는 천 두 장을 골라 제작판의 5번과 8번 칸에 놓습니다. 같은 종류의 천을 두 장 골라도 됩니다. 주머니에는 인원에 따라 처음에 34장, 48장, 62장, 76장이 들어 있습니다.</p><h3>02　비밀 경매</h3><p>시장에 참가자 수보다 한 장 더 많은 천을 펼칩니다. 같은 종류의 천도 번호로 구별하세요. 원하는 천의 번호와 입찰액을 다른 사람에게 보이지 않게 정합니다. 금화가 없어도 입찰액을 0으로 정해 참여할 수 있습니다.</p><p>각 천에 가장 높은 금액을 제시한 사람이 낙찰받습니다. 같은 천에 최고액을 제시한 사람이 여럿이면 동점자끼리 D4를 굴립니다. 가장 큰 눈이 나온 사람이 낙찰받고, 다시 비기면 그 사람들끼리만 다시 굴립니다. 낙찰자만 금화를 냅니다.</p><h3>03　천 놓기</h3><p>낙찰받은 천을 빈칸에 놓으세요. 한 번 놓은 천은 옮길 수 없습니다. 아직 천을 얻지 못한 사람끼리 남은 천에 다시 입찰합니다. 한 명만 남으면 두 장 중 하나를 무료로 고릅니다. 마지막 한 장은 버립니다. 이렇게 10라운드를 진행하면 양탄자가 완성됩니다.</p>',
+ '<p class="small">문양에 표시된 칸을 같은 종류의 천으로 채우세요. ㄱ자는 어느 방향으로 놓아도 됩니다.</p><h3>마법의 우선순위</h3><p>같은 천으로 만든 마법도 한 칸도 겹치지 않으면 함께 적용됩니다. 칸을 공유하면 더 높은 단계의 마법이 우선합니다. 같은 마법을 여러 번 완성해도 효과는 한 번만 적용됩니다. 같은 문양을 놓을 수 있는 자리가 여러 곳이면 상위 마법부터 가능한 한 많이 적용되도록 자동으로 고릅니다.</p><p>예를 들어 1~9번 칸을 모두 신기루로 채우면 1·3·5·7·9번의 운명의 교차와 2·4·6·8번의 환영이 함께 적용됩니다. 오른쪽 주사위는 5로 고정하고 왼쪽 주사위는 두 번까지 다시 굴릴 수 있습니다.</p><h3>별도로 적용하는 마법</h3><p>달의 저주와 황금의 증폭은 예외입니다. 달의 저주는 초승달이나 달의 인도와, 황금의 증폭은 행운의 축복이나 왕의 총애와 함께 적용됩니다.</p><p>완성한 문양의 카드는 양탄자 아래에 모입니다. 획득한 카드는 양탄자 아래나 수집 마법 도감에서 3D로 볼 수 있습니다. 보관 중인 카드는 경주에 영향을 주지 않습니다.</p><div class="guide gap">'+seq(6).flatMap(t=>[12+t,2*t,2*t+1]).map(spellGuide).join('')+'</div>',
+ '<h3>출발 순서</h3><p>남은 금화가 많은 사람부터 차례로 출발합니다. 금화 수가 같으면 D4를 굴려 더 큰 눈이 나온 사람이 먼저 출발합니다. 이 순서는 경주가 끝날 때까지 유지됩니다. 기본 출발점은 0번 칸입니다. 행운의 축복을 얻으면 4번 칸에서, 왕의 총애를 얻으면 10번 칸에서 출발합니다. 두 문양이 겹치지 않으면 10칸과 4칸을 더해 14번 칸에서 출발합니다. 겹치면 왕의 총애만 적용합니다.</p><h3>주사위와 재굴림</h3><p>기본 주사위는 D4 두 개입니다. 순풍은 왼쪽 주사위를 D6으로, 폭풍은 D8로 바꿉니다. 운명의 교차는 오른쪽 주사위의 눈을 5로 고정합니다. 고정된 주사위는 다시 굴릴 수 없습니다.</p><p>환영을 쓰면 매 차례 주사위 하나씩 최대 두 번 다시 굴릴 수 있습니다. 작은 환영은 1이 나온 주사위 하나를 매 차례 한 번만 다시 굴릴 수 있습니다.</p><h3>산들바람과 쌍성</h3><p>산들바람이 있으면 왼쪽 주사위에서 나온 1을 3으로 처리합니다. 순풍이나 폭풍과 칸이 겹치지 않으면 교체한 주사위에도 산들바람이 적용됩니다. 재굴림을 마친 뒤 이 효과를 적용하고 두 눈의 합과 더블 여부를 확인합니다.</p><p>별의 기적이나 쌍둥이 별이 발동하면 한 번 더 굴려 처음 결과에 더합니다. 추가 굴림은 한 차례에 한 번뿐입니다. 재굴림은 남은 횟수만큼만 할 수 있습니다.</p><h3>이동과 승리</h3><p>모든 굴림을 합산한 뒤 가장 높은 최솟값을 적용합니다. 찬란한 태양과 태양의 가호가 서로 다른 칸에서 완성되면 총 3칸을 더 갑니다. 황금의 증폭은 마법으로 더하거나 빼는 칸 수만 두 배로 늘립니다. 예를 들어 두 눈의 합이 5이고 태양의 가호와 황금의 증폭이 있으면 7칸 이동합니다.</p><p>맵에 따른 이동 거리 보정은 마지막에 적용합니다. 이동 거리는 0칸보다 작아지지 않습니다. 여러 명이 같은 칸에 머물 수 있습니다. 결승점에 가장 먼저 도착하거나 결승점을 지나면 바로 승리합니다.</p>'
  ];
  pages.push('<div class="guide">'+routes.map(m=>routeCard(m)).join('')+'</div>');
  popup('게임 방법','<div class="seg" style="margin-top:0">'+['제작·경매','마법 목록','경주','맵'].map((x,i)=>'<button data-a="help:'+i+'" class="'+(tab===i?'on':'')+'">'+x+'</button>').join('')+'</div><div class="copy">'+pages[tab]+'</div><p class="small gap">규칙서 2.1 · 한 기기에서 플레이할 때만 게임이 자동으로 저장됩니다.</p>',true)
@@ -156,14 +158,14 @@ function combo(p){
  if(g.phase==='setup'&&g.ps[p.id].b[4]===null)focus=s8>=0?s8:s5>=0?s5:null;
  if(g.phase==='place'&&p.id===g.id){focus=g.queue[0].t;if(slot>=0)b[slot]=focus}
  else if(g.phase==='bid'&&pick>=0&&g.market[pick]!=null)focus=g.market[pick];
- const live=magic(b),before=magic(p.b);
+ const layout=spellLayout(b),live=[...layout.keys()],before=magic(p.b);
  const rows=seq(6).flatMap(t=>[12+t,2*t,2*t+1]).sort((a,b)=>Number(cloth(b)===focus)-Number(cloth(a)===focus)).map(k=>{const s=spells[k];
-  const t=cloth(k),pr=spellProgress(b,k),done=live.includes(k)||(k!==9&&pr.n===pr.need&&!pr.blocked);
+  const t=cloth(k),pr=spellProgress(b,k);if(layout.has(k))pr.mask=layout.get(k);const done=live.includes(k)||(k!==9&&pr.n===pr.need&&!pr.blocked);
   const cells=seq(12).map(i=>{const inM=k===9?b[i]===4:pr.mask.includes(i);return '<i class="'+(inM?(b[i]===t?'have':'need'):b[i]!=null?'other':'')+'"></i>'}).join('');
   const cnt=done?(live.includes(k)?'적용':'보관'):pr.blocked?'막힘':pr.n+'/'+pr.need;
   return '<button data-a="spell:'+k+'" class="cb'+(focus===t?' hot':'')+(live.includes(k)?' done':'')+(pr.blocked&&!done?' blocked':'')+(live.includes(k)&&!before.includes(k)?' gain':'')+'" title="'+s[2]+', '+s[3]+'" style="--fc:'+colors[t]+'"><span class="mini">'+cells+'</span><span style="text-align:left"><b><span class="swatch"></span>'+s[0]+'</b><div class="fx">'+s[3]+'</div></span><span class="cnt">'+cnt+'</span></button>'
  }).join('');
- return '<details class="pane combo"'+(comboOpen()?' open':'')+'><summary><h3>마법 문양</h3><span class="small">완성한 마법 '+live.filter(k=>k!==9).length+'개</span></summary><div class="comboBody"><p class="note">'+(focus!=null?'<span class="swatch" style="--fc:'+colors[focus]+'"></span>'+fabrics[focus]+'의 천으로 완성할 수 있는 마법을 강조했습니다.':'천을 누르면 그 천으로 만들 수 있는 마법이 강조됩니다.')+' 작은 그림은 현재 배치에서 완성하기 가장 쉬운 문양을 보여 줍니다.</p></div><div class="comboList'+(focus!=null?' focus':'')+'">'+rows+'</div></details>'
+ return '<details class="pane combo"'+(comboOpen()?' open':'')+'><summary><h3>마법 문양</h3><span class="small">완성한 마법 '+live.filter(k=>k!==9).length+'개</span></summary><div class="comboBody"><p class="note">'+(focus!=null?'<span class="swatch" style="--fc:'+colors[focus]+'"></span>'+fabrics[focus]+'의 천으로 완성할 수 있는 마법을 강조했습니다.':'천을 누르면 그 천으로 만들 수 있는 마법이 강조됩니다.')+' 작은 그림은 적용 중인 칸을 보여 줍니다. 아직 완성하지 않은 마법은 완성에 가장 가까운 배치를 보여 줍니다.</p></div><div class="comboList'+(focus!=null?' focus':'')+'">'+rows+'</div></details>'
 }
 function startPreview(p){return p.b[4]!==null?p:{...p,b:p.b.map((v,i)=>i===4&&s5>=0?s5:i===7&&s8>=0?s8:v)}}
 function setupView(p){
@@ -181,7 +183,7 @@ function mathLine(d){
 function race(){
  const p=g.ps[g.id],phase=g.phase,choose=phase==='choose',moving=phase==='move',bonus=phase==='bonus',finish=phase==='won',isBot=p.bot||(g.online&&g.id!==net.seat);
  const m=route(g),end=m.end;const names=g.order.slice().sort((a,b)=>g.ps[b].pos-g.ps[a].pos);
- const leader='<div class="raceHud">'+names.map(id=>'<button class="row stand '+(id===p.id?'on':'')+'" data-a="inspect:'+id+'" style="--pc:'+inks[id]+'">'+badge(id)+pname(id)+'<span class="grow"></span><b>'+g.ps[id].pos+'</b><span class="small">/'+end+'</span><i style="width:'+g.ps[id].pos/end*100+'%"></i></button>').join('')+'</div>';
+ const leader='<div class="raceHud">'+names.map(id=>'<button class="row stand '+(id===p.id?'on':'')+'" data-a="inspect:'+id+'" style="--pc:'+inks[riderOf(id)]+'">'+badge(id)+pname(id)+'<span class="grow"></span><b>'+g.ps[id].pos+'</b><span class="small">/'+end+'</span><i style="width:'+g.ps[id].pos/end*100+'%"></i></button>').join('')+'</div>';
  const last=g.last;
  const notice=last?'<div class="raceNotice">'+escapeHtml(g.ps[last.id].name)+' · '+mathLine(last)+'<br><strong>'+last.from+'번 칸에서 '+Math.min(end,last.from+last.steps)+'번 칸으로 이동</strong></div>':'';
  let message=bonus?'쌍성 발동 · 추가 굴림':choose?(canExtra(g)?'쌍성 발동 · 한 번 더 굴립니다':mathLine(distance(g))):moving?last.steps+'칸 비행 중':isBot?(p.bot?'컴퓨터가 준비 중입니다':escapeHtml(p.name)+' 님이 굴릴 차례입니다'):'주사위를 굴려 주세요';
@@ -368,9 +370,20 @@ function stopGuide(restoreMusic=true){
 }
 function openGuide(){
  if(active||!document.body.classList.contains('home'))return;
- popup('규칙 해설','<video src="docs/Guide.mp4" style="display:block;width:100%;aspect-ratio:16/9;background:#060d20" controls playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>',true);
+ popup('규칙 해설','<video src="docs/Guide.mp4?v=25" style="display:block;width:100%;aspect-ratio:16/9;background:#060d20" controls playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video><div class="chapters" role="group" aria-label="해설 목차"></div>',true);
  music(null);box.dataset.view='movie';
  const v=guideVideo=box.querySelector('video');
+ const chapterList=[[0,'게임 목표'],[11.333,'준비'],[61.417,'비밀 경매'],[140.792,'마법 조합'],[199.5,'주사위와 이동'],[286.583,'결승']];
+ const nav=box.querySelector('.chapters');
+ chapterList.forEach(([time,label],index)=>{
+  const jump=document.createElement('button');jump.type='button';
+  jump.textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0')+' '+label;
+  jump.onclick=()=>{if(v!==guideVideo||active)return;v.currentTime=time;v.play().catch(()=>{})};
+  nav.append(jump)
+ });
+ const marker=()=>{const index=chapterList.findLastIndex(([time])=>time<=v.currentTime);
+  Array.from(nav.children).forEach((button,i)=>button.classList.toggle('playingChapter',i===index))};
+ marker();v.addEventListener('timeupdate',marker);
  const guard=()=>{
   if(v!==guideVideo||active||!box.open||box.dataset.view!=='movie'||!v.isConnected||document.hidden)v.pause()
  };

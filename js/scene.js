@@ -257,7 +257,7 @@ function skyDraw({c,w,h},ms){
  function carpet(p,z){
   let x=curve(z)+lane(p.id)*(1-cam.win)-cam.win*1.1,y=(.62+.08*sin(2.4*time+p.id))*(1-cam.win)+.068*cam.win,[X,Y,K]=proj(x,y,z);
   if(X<-K||X>w+K||Y>h+K)return;
-  const tint=inks[p.id],sz=Math.min(1.36,spacing*(w<h?1.02:.84)),width=sz*.49;
+  const tint=inks[riderOf(p.id)],sz=Math.min(1.36,spacing*(w<h?1.02:.84)),width=sz*.49;
   const vertex=(dx,dz,dy=0)=>[x+dx*width+dz*(curve(z+.1)-curve(z-.1))*2.1,y+sin(dz*6+time*4+p.id)*.072+.17*dz*dz+dx*sin(time+p.id)*.044+dy,z+dz];
   for(let m=0;m<25;m++){
    let d=(time*(f<1?2.3:.73)+m*.039)%1,[ax,ay,r]=proj(x+sin(m*18)*width*(1+d*.66),y+.04+sin(m*4)*.21*d,z-.51-d*.94);
@@ -265,7 +265,7 @@ function skyDraw({c,w,h},ms){
   }
   c.save();c.translate(X,Y);c.scale(1,.28);
   let aura=c.createRadialGradient(0,0,0,0,0,K*sz*1.1);aura.addColorStop(0,tint+'80');aura.addColorStop(1,tint+'00');circle(c,0,0,K*sz*1.1,aura);c.restore();
-  if(!sprite(c,p.id,X,Y,K,sz,(curve(z+.3)-curve(z-.3))/.6,time)){
+  if(!sprite(c,riderOf(p.id),X,Y,K,sz,(curve(z+.3)-curve(z-.3))/.6,time)){
   for(let row=0;row<12;row++){
    let q=.61-row*.1,t=q-.104;
    const line=(u,v,k)=>quad([vertex(u,q),vertex(v,q),vertex(v,t),vertex(u,t)],k);

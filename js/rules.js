@@ -44,26 +44,54 @@ function patterns(k){
  return [...out.values()]
 }
 const masks=spells.map((_,k)=>patterns(k));
-// Effects are ranked by fabric, independently of which squares intersect.
-// Moon's Curse (9) and Golden Amplification (11) have no rank.
+// Every ranked effect needs a separate set of squares. Compare high ranks
+// first, trying alternate placements of the same spell before giving up a
+// lower one. This also gives the preview an exact placement to highlight.
 const ranks=[[1,0,12],[3,2,13],[5,4,14],[7,6,15],[8,16],[10,17]];
+const bitsOf=positions=>positions.reduce((bits,i)=>bits|(1<<i),0);
+const placements=masks.map(list=>list.map(cells=>({cells,bits:bitsOf(cells)})));
+const byFabric=ranks.map(()=>new Map());
+function rankedMatches(t,bits){
+ const cache=byFabric[t];
+ if(cache.has(bits))return cache.get(bits);
+ const row=ranks[t];
+ function search(level,free){
+  if(level===row.length)return {score:0,winners:[]};
+  const k=row[level];
+  let best=null;
+  for(const option of placements[k]){
+   if((option.bits&free)!==option.bits)continue;
+   const next=search(level+1,free^option.bits);
+   const score=(1<<(row.length-level-1))|next.score;
+   if(!best||score>best.score)best={score,winners:[[k,option.cells],...next.winners]};
+   if(score===(1<<(row.length-level))-1)break
+  }
+  return best||search(level+1,free)
+ }
+ const result=search(0,bits).winners;
+ cache.set(bits,result);return result
+}
+function spellLayout(b){
+ const sets=[0,0,0,0,0,0],chosen=new Map();
+ let moon=0;
+ for(let i=0;i<b.length;i++)if(b[i]!=null){sets[b[i]]|=1<<i;if(b[i]===4)moon++}
+ sets.forEach((bits,t)=>{if(bits)for(const [k,cells] of rankedMatches(t,bits))chosen.set(k,cells)});
+ if(moon>=5)chosen.set(9,[]);
+ const gold=placements[11].find(m=>(sets[5]&m.bits)===m.bits);
+ if(gold)chosen.set(11,gold.cells);
+ return chosen
+}
 function completed(b){
  return masks.map((options,k)=>k===9?b.filter(x=>x===4).length>=5:
   options.some(mask=>mask.every(i=>b[i]===cloth(k))))
 }
-function magic(b){
- const hits=completed(b);
- const live=ranks.map(row=>row.find(k=>hits[k])).filter(k=>k!==undefined);
- if(hits[9])live.push(9);
- if(hits[11])live.push(11);
- return live.sort((a,b)=>a-b)
-}
+function magic(b){return [...spellLayout(b).keys()].sort((a,b)=>a-b)}
 function allPatterns(b){
  const hits=completed(b);
  return hits.flatMap((yes,k)=>yes?[k]:[])
 }
 function startingSpace(fx){
- return fx.includes(10)?10:fx.includes(17)?4:0
+ return (fx.includes(10)?10:0)+(fx.includes(17)?4:0)
 }
 function restoreCarpet(state){
  const racing=['ready','roll','choose','bonus','move','won'].includes(state.phase);
@@ -87,12 +115,12 @@ function quality(b){
  const live=magic(b);
  for(let k=0;k<18;k++){
   if(live.includes(k)){score+=power[k]*4;continue}
-  if(k===9||ranks.some(group=>group.includes(k)&&group.slice(0,group.indexOf(k)).some(j=>live.includes(j))))continue;
+  if(k===9)continue;
   let best=0;
   for(const m of masks[k]){
    let n=0;
    for(const i of m){if(b[i]===cloth(k))n++;else if(b[i]!==null){n=-1;break}}
-   if(n>0)best=Math.max(best,Math.pow(n/m.length,2.3))
+   if(n>0&&n<m.length)best=Math.max(best,Math.pow(n/m.length,2.3))
   }
   score+=power[k]*best
  }
@@ -241,7 +269,7 @@ function distance(g){
  const floor=Math.max(sum,has(8)?6:has(16)||affected(g,4)?5:0);
  const star=has(13)&&pairs.some(([a,b])=>a===b)?2:0;
  const dawn=has(14)&&(pairs[0][0]+pairs[0][1])%2?1:0;
- const mod=star+dawn+(has(5)?2:has(4)?1:0)-(has(9)?1:0),amp=has(11)?2:1;
+ const mod=star+dawn+(has(5)?2:0)+(has(4)?1:0)-(has(9)?1:0),amp=has(11)?2:1;
  const terrain=affected(g,1)?-2:affected(g,5)?2:0;
  const base=Math.max(0,floor+mod*amp+terrain);
  const oasis=g.map===2&&inZone(g,g.ps[g.id].pos+base)?3:0;

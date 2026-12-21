@@ -425,3 +425,27 @@ dialog[data-view=setup] .dhead{align-items:center;gap:18px;padding:26px 24px 14p
  .riderFoot{padding-block:8px}
  .riderWarn{margin-bottom:6px}
 }
+.onlinePick .netRoom{color:var(--thread);font-size:.95rem;margin-left:auto}
+.onlinePick .rider.taken .riderArt{filter:saturate(.6) brightness(.74)}
+.onlinePick .rider[aria-pressed=true]{opacity:1}
+.onlinePick .riderLabel{max-width:96%;flex-direction:column;padding-block:7px;gap:3px}
+.onlinePick .riderLabel .role{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+.roomReadout{font-size:.94rem;line-height:1.55;color:var(--wool);word-break:keep-all;overflow-wrap:anywhere}
+.onlinePick .riderFoot{flex-wrap:nowrap}
+.onlinePick .riderFoot button{flex-shrink:0}
+.lobbyIndex{font:1.25rem var(--nums);color:var(--thread);min-width:26px;text-align:center}
+.chapters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.chapters button{border:1px solid var(--hair);background:var(--cloth2);font-size:.9rem;color:var(--wool);padding:10px 3px}
+.chapters .playingChapter{color:#ffdb90;border-color:var(--thread)}
+@media(max-width:690px){
+ .onlinePick .netRoom{display:none}
+ .roomReadout{font-size:.83rem;line-height:1.38}
+ .onlinePick .riderFoot .btn{min-width:90px}
+ .onlinePick .riderLabel{min-width:94%;padding:4px 2px}
+ .chapters{grid-template-columns:1fr 1fr}
+}
+
+.onlinePick .rider.taken{opacity:.84}
+.onlinePick .rider.taken .role{color:#fff1bd}
+.onlinePick .rider.taken .riderLabel{border-color:#aaa0a0}
+@media(max-width:420px){.onlinePick .roomReadout{max-height:4.2em;overflow:auto}}

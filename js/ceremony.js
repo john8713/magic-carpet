@@ -71,8 +71,8 @@ const ceremony=(()=>{
   const [mx,my,mk]=project(medalX,medalY,6.14);
   if(rig?.riders){
    const {princess,riders,medal,renderer,camera,scene}=rig;
-   const rider=riders[g.id];
-   riders.forEach((m,i)=>m.visible=i===g.id);
+   const winner=riderOf(g.id),rider=riders[winner];
+   riders.forEach((m,i)=>m.visible=i===winner);
    const heading=Math.PI-1.97*s((t-.37)/1.53)-.96*face;
    rider.position.set(hx,hy,hz);rider.scale.setScalar(actorSize*.86/.025);
    rider.rotation.set(-.12*sin(land*Math.PI)+.102*sin(Math.PI*s((t-2.22)/.5)),heading,.075*sin(t*5)*(1-land),'YXZ');
