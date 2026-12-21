@@ -124,11 +124,7 @@ dialog[open]{animation:arrive .2s ease-out}
 @media(max-height:535px) and (orientation:landscape){.titleMenu .orn{max-width:185px;margin-bottom:8px}.english{margin-bottom:20px}.bigBtn{height:46px}.titleBtns{gap:10px;width:215px}.raceBottom{padding:7px 15px;bottom:4px}.diceSet .die{width:50px}.raceHud{top:50px;gap:2px}.stand{padding:3px 7px;font-size:.8rem}.race .bar{height:48px}.raceNotice{top:52px}.raceBottom .spells{display:none}.raceBottom h3{font-size:1rem}.raceBottom .small{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .raceBottom .diceSet .btn{min-width:0;padding:4px 12px}
-.raceBottom.casting{transform:none;left:0;right:0;margin:auto}
-.diceSet.tumbling{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);gap:1vw;background:radial-gradient(ellipse,#021126cd,transparent 72%);padding:6vh 5vw;pointer-events:none;filter:drop-shadow(0 6px 12px #0008)}
-.tumbling .die{width:clamp(112px,min(28vw,28vh),268px)}
-.tumbling .face{background:#071932eb;padding:3px 14px;border:1px solid var(--edge);border-radius:12px}
-@media(max-width:740px){.db>.rug,.db .rug{--size:min(60vw,260px)}.raceBottom.casting{display:block}}
+@media(max-width:740px){.db>.rug,.db .rug{--size:min(60vw,260px)}}
 @media(max-width:480px){.players{grid-template-columns:repeat(auto-fit,minmax(55px,1fr))}.person .row:last-child{flex-wrap:wrap;justify-content:center}.person .row:last-child small{display:none}.person .coins{font-size:.91rem}.person{padding:7px 3px}.person .row{gap:2px}}
 
 
@@ -173,7 +169,7 @@ dialog{border-radius:3px;background:var(--indigo);border:1px solid var(--thread)
 .stand.on{border-color:var(--saffron);box-shadow:inset 3px 0 0 var(--saffron)}
 .raceBottom{border-radius:3px;background:var(--indigo);border-color:var(--thread);box-shadow:7px 7px 0 var(--drop);padding-top:28px}
 .raceNotice{border-radius:3px;background:#0f1940ee}
-.tumbling .face{border-radius:3px}
+
 .readyItem{border-bottom-color:#bfa57533}
 .badge.av{border-radius:50%;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--pc) 45%,#16224f),#0b1233 72%);box-shadow:0 0 0 2px var(--pc);overflow:hidden}
 .badge.av img{width:100%;height:100%;display:block;object-fit:cover}

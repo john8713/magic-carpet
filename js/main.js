@@ -75,12 +75,15 @@ async function initModels(){
   try{
    const hall=new Scene(),camera=new PerspectiveCamera(90,1,.1,180);
    const renderer=new WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
-   renderer.setSize(900,900,false);renderer.setClearColor(0,0);
+   renderer.setSize(1160,1160,false);renderer.setClearColor(0,0);
    const sun=new DirectionalLight(0xffe5ae,1.92),edge=new DirectionalLight(0xc2e4ff,1.33);
    sun.position.set(-.65,1.18,.74);edge.position.set(.8,.65,-.28);
    hall.add(new HemisphereLight(0xfff4de,0x65537a,1.65),new AmbientLight(0xffffff,.34),sun,edge);
    palace.scale.setScalar(63.5);palace.visible=true;princess.visible=true;hall.add(palace,princess);
-   kit.court={renderer,scene:hall,camera,princess}
+   const riders=models.map(m=>{const copy=m.clone(true);copy.visible=false;hall.add(copy);return copy});
+   const medal=await new Promise(res=>loader.load('assets/models/Victory.glb',gl=>res(gl.scene),undefined,()=>res(null)));
+   if(medal){medal.visible=false;hall.add(medal)}
+   kit.court={renderer,scene:hall,camera,princess,riders,medal,guests:[...riders,medal].filter(Boolean)}
   }catch{}
  }
  const bounds=new Box3().setFromObject(models[0]).getSize(new Vector3());
@@ -111,7 +114,7 @@ function courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,t
  const center=curve(end),S=63.5,offset=6.15;
  const z=offset/2.15,plinth=(offset-.058*S)/2.15,top=S*.0016;
  const [X,Y,K]=proj(center,top,end+plinth);
- const lift=win?.88*Math.abs(sin(time*6.85))+.06*Math.abs(sin(time*13.7)):0;
+ const lift=0;
  const body=sz*clamp(kit.ratio||1.04,.95,1.3)*1.08;
  const r=kit.court;
  if(r){
@@ -123,10 +126,10 @@ function courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,t
   const side=scale/dz*(12.4+Math.abs(eyeX)*.49);
   camera.setViewOffset(scale*2,scale*2,scale-mid+L-side*.5,scale-horizon+T-side*.5,side,side);
   if(princess){
-   wave.value=sin(time*(win?18:6))*(win?.78:.32);
+   wave.value=sin(time*6)*.32;
    princess.position.set(0,top+lift,.058*S);
    princess.scale.setScalar(body/.03222);
-   princess.rotation.set(0,Math.atan2(eyeX,dz-.058*S)*.62+sin(time*(win?5:1))*.14,win?sin(time*7)*.10:0)
+   princess.rotation.set(0,Math.atan2(eyeX,dz-.058*S)*.62+sin(time)*.14,0)
   }
   renderer.render(scene,camera);
   c.drawImage(renderer.domElement,L-side*.5,T-side*.5,side,side)
@@ -135,10 +138,7 @@ function courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,t
   if(pic.width)c.drawImage(pic,X-size*.5,Y-size*.535,size,size*.586);
   if(backup.Princess.width)c.drawImage(backup.Princess,X-K*body*.435,Y-K*(body+lift),K*body*.87,K*body)
  }
- if(win)for(let j=0;j<32;j++){
-  const t=(time*.64+j*.347)%1;
-  c.globalAlpha=1-t;sparkle(c,X+sin(j*37)*K*(.27+t*2.04),Y-K*(.3+lift+t*2.65),K*(.03+.045*t),['#fff5c1','#fca773',map.color,'#fff1a5'][j%4]);c.globalAlpha=1
- }
+
 }
 initModels().catch(e=>console.warn(e));
 home();

@@ -52,17 +52,22 @@ function die(cv,n,result,t){
  }
 }
 function drawDice(t,idx=-1){
- document.querySelectorAll('canvas.die').forEach((cv,j)=>die(cv,+cv.dataset.sides,+cv.dataset.num,(!+cv.dataset.sides||idx>=0&&idx!==j)?1:t))
+ document.querySelectorAll('.duel canvas.die,.raceBottom canvas.die').forEach((cv,j)=>jewels.paint(cv,+cv.dataset.sides,+cv.dataset.num,(!+cv.dataset.sides||idx>=0&&idx!==j)?1:t,j))
 }
 let skyFrame,sceneAt=0,sceneTime=0,flight=null,camState=null;
+let raceCanvas=null;
 function skyLoop(){
+ const cv=document.querySelector('#track');
+ if(cv===raceCanvas)return;
  cancelAnimationFrame(skyFrame);
- const cv=document.querySelector('#track');if(!cv)return;
- const run=ms=>{
-  if(!cv.isConnected)return;
-  if(ms-sceneTime>30){sceneTime=ms;let s=surface(cv);if(s)skyDraw(s,ms)}
+ raceCanvas=cv;camState=null;
+ if(!cv)return;
+ function run(ms){
+  if(!cv.isConnected||cv!==raceCanvas)return;
+  if(ms-sceneTime>=30||!camState){sceneTime=ms;const s=surface(cv);if(s)skyDraw(s,ms)}
   skyFrame=requestAnimationFrame(run)
- };skyFrame=requestAnimationFrame(run)
+ }
+ run(performance.now())
 }
 function skyDraw({c,w,h},ms){
  const time=ms*.001,me=g.ps[g.id],f=flight&&g.phase==='move'?clamp((ms-flight.start)/flight.duration,0,1):1;
@@ -71,6 +76,7 @@ function skyDraw({c,w,h},ms){
  let from=g.phase==='move'?g.last.from:me.pos;
  let current=from+(me.pos-from)*smooth(f);
  if(g.phase==='move'&&g.last.oasis)current=f<.67?from+(me.pos-from-3)*smooth(f/.67):me.pos-3+3*smooth((f-.67)/.33);
+ const shot=win?ceremony.frame(ms):null,zoom=shot?.zoom||0,settle=shot?.settle||0;
  const scale=Math.min(w*1.15,h*1.06),small=w<h;
  const spacing=Math.min(1.72,6.8/g.ps.length,w/scale*6.7/g.ps.length);
  const lane=id=>(id-(g.ps.length-1)/2)*spacing;
@@ -81,20 +87,24 @@ function skyDraw({c,w,h},ms){
  if(cam.turn!==g.turn){cam.turn=g.turn;cam.z0=cam.z;cam.x0=cam.x;cam.t0=ms;cam.span=(fast?420:920)+Math.min(360,Math.abs(cam.z-current)*14)}
  const tail=cam.span?clamp((ms-cam.t0)/cam.span,0,1):1;
  const blend=smooth(tail),sway=sin(tail*Math.PI)**2;
- cam.win+=(Number(win)-cam.win)*(1-Math.exp(-dt*3.7));
+ cam.win=shot?.pan||0;
  cam.z=tail<1?cam.z0+(current-cam.z0)*blend:current;
  const targetX=curve(cam.z)+lane(me.id)*.55*(1-cam.win);
  cam.x=tail<1?cam.x0+(targetX-cam.x0)*blend:targetX;
- const focus=sceneAt=cam.z,wide=w>850||w/h>1.36,mid=w*(.5+(wide?.176:0)*cam.win);
+ const focus=sceneAt=cam.z,wide=w>850||w/h>1.36,mid=w*(.5+(wide?.176:0)*settle);
  const approach=smooth(clamp((focus-end+10)/10,0,1));
- const horizon=h*((small?.26:.24)+approach*(small?.015:.057)+(wide?.021:-.085)*cam.win);
- const eyeHeight=3.25+.65*sway;
+ const narrow=w<=850&&small;
+ const stageHeight=narrow?.63-1.57*scale/(4.84*h):wide?.39:.31;
+ const horizon=h*((small?.26:.24)+approach*(small?.015:.057))*(1-zoom)+zoom*(h*stageHeight-(narrow?Math.min(.16*h,107):wide?0:h*.115)*settle);
+ const eyeHeight=3.25+.65*sway-1.68*zoom;
  const distant=document.getElementById('ambient');
  if(distant&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   distant.style.setProperty('--driftX',(-cam.x*.31+cam.win*1.35).toFixed(3)+'%');
   distant.style.setProperty('--driftY',(sway*.65+approach*.86+cam.win*.38).toFixed(3)+'%');
  }
- const eye=cam.x+sin(time*.42)*.065,eyeZ=(small?6.8:8.25)+sway*1.75+(!wide?1.05:.25)*cam.win,depth=z=>eyeZ+(z-focus)*2.15;
+ const eye=cam.x+sin(time*.42)*.065+(shot?.38*sin(Math.PI*shot.zoom):0);
+ const eyeZ=((small?6.8:8.25)+sway*1.75)*(1-zoom)+(narrow?4.84:4.85)*zoom+settle*(narrow?0:wide?.78:1.35);
+ const depth=z=>eyeZ+(z-focus)*2.15;
  const proj=(x,y,z)=>{let k=scale/Math.max(.1,depth(z));return [mid+(x-eye)*k,horizon+(eyeHeight-y)*k,k]};
  function quad(coords,fill,edge,size){path(c,coords.map(a=>proj(...a)),fill,edge,size)}
  const pos=g.ps.map(p=>p.id===g.id?current:p.pos);
@@ -169,7 +179,7 @@ function skyDraw({c,w,h},ms){
    const shadow=c.createRadialGradient(0,0,.12,0,0,1);
    shadow.addColorStop(0,'#361729ac');shadow.addColorStop(1,'#35111f00');circle(c,0,0,1,shadow);c.restore()
   }
-  courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,time,win,sz:Math.min(1.36,spacing*(small?1.02:.84)),map,focus});
+  if(!win)courtView({c,w,h,proj,scale,eye,eyeHeight,mid,horizon,curve,end,depth,time,win,sz:Math.min(1.36,spacing*(small?1.02:.84)),map,focus});
   // Twin lanterns flank the threshold, leaving the centre line clear.
   for(const v of [-1,1])for(let j=0;j<3;j++){
    let z=1.49-j*.81,x=side(v,.24,z);
@@ -221,7 +231,7 @@ function skyDraw({c,w,h},ms){
    c.restore()
   }
   }
-  let [X,Y,K]=proj(x,.05,i);c.save();c.translate(X,Y);c.scale(1,clamp(3.25/depth(i)*1.45,.23,.86));
+  let [X,Y,K]=proj(x,.05,i);c.save();c.globalAlpha=1-zoom;c.translate(X,Y);c.scale(1,clamp(3.25/depth(i)*1.45,.23,.86));
   if(i===end){
    for(const [r,col] of [[.67,'#6b2434'],[.63,'#ffe9a2'],[.565,'#731e37'],[.53,'#d89745']])circle(c,0,0,K*r,col);
    for(let j=0;j<16;j++)sparkle(c,K*.6*sin(j*TAU/16),K*.6*cos(j*TAU/16),.038*K,'#fffcdb')
@@ -229,8 +239,23 @@ function skyDraw({c,w,h},ms){
   c.beginPath();c.arc(0,0,K*.43,0,TAU);c.fillStyle=i===end?'#ad4a28':zone?'#0e4851':i%5===0?'#137779':'#14284a';c.fill();c.strokeStyle='#ffd685';c.lineWidth=K*.023;c.stroke();
   c.font='bold '+K*.48+'px Georgia';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff1b3';c.fillText(i,0,K*.02);c.restore();
  }
+ if(win&&zoom>0){
+  // Extend the textile over the near clipping plane during the camera dolly.
+  const x=curve(end),farEdge=end-.501,nearEdge=end-(eyeZ-.14)/2.15;
+  c.save();c.globalAlpha=smooth(Math.min(1,zoom*1.65));
+  for(const [width,color] of [[3.75,'#25314e'],[3.72,'#daba81'],[3.67,'#232944'],[1.33,'#672137'],[1.27,'#ffda83'],[1.19,'#84243c'],[1.08,'#eab96a'],[1.04,'#a82840']]){
+   quad([[x-width,0,farEdge],[x+width,0,farEdge],[x+width,0,nearEdge],[x-width,0,nearEdge]],color)
+  }
+  for(let j=0;j<9;j++)for(const side of [-1,1]){
+   const z=farEdge-.135-j*.207,X=x+.94*side;
+   if(z<nearEdge+.1)continue;
+   quad([[X-.058,0,z],[X,0,z+.058],[X+.058,0,z],[X,0,z-.058]],'#ffda8e')
+  }
+  c.restore()
+ }
+ if(win&&ceremony.stage({c,w,h,scale,mid,horizon,depth,eyeX:eye-curve(end),eyeHeight,time,shot,sz:Math.min(1.36,spacing*(small?1.02:.84)),lane:lane(me.id),proj,center:curve(end),end,map}))return;
  function carpet(p,z){
-  let x=curve(z)+lane(p.id)*(1-cam.win)-cam.win*1.1,y=.62+.08*sin(2.4*time+p.id),[X,Y,K]=proj(x,y,z);
+  let x=curve(z)+lane(p.id)*(1-cam.win)-cam.win*1.1,y=(.62+.08*sin(2.4*time+p.id))*(1-cam.win)+.068*cam.win,[X,Y,K]=proj(x,y,z);
   if(X<-K||X>w+K||Y>h+K)return;
   const tint=inks[p.id],sz=Math.min(1.36,spacing*(w<h?1.02:.84)),width=sz*.49;
   const vertex=(dx,dz,dy=0)=>[x+dx*width+dz*(curve(z+.1)-curve(z-.1))*2.1,y+sin(dz*6+time*4+p.id)*.072+.17*dz*dz+dx*sin(time+p.id)*.044+dy,z+dz];

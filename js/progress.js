@@ -13,15 +13,15 @@ const progress = (() => {
 
   // id, name, how to earn, hidden until earned
   const ACH = [
-    ["rich", "두둑한 주머니", "한 판에서 금화 15개 이상 남기고 우승"],
-    ["bigbid", "통 큰 입찰", "한 라운드에 금화 15개 이상 걸고 낙찰받기"],
-    ["freebie", "공짜 손님", "무료 낙찰 연속 5번 받기 (재경매 끝에 혼자 남아 천을 무료로 받기)"],
-    ["eight", "한 가지 천의 고집", "한 양탄자에 같은 천 8장 이상으로 양탄자 짜기"],
-    ["four", "네 겹의 마법", "한 양탄자에 마법 4개 동시 완성"],
-    ["rainbow", "여섯 빛깔 장인", "6종류 천을 모두 넣고도 마법 2개 이상 완성"],
+    ["rich", "두둑한 주머니", "금화를 15개 이상 남기고 우승하기"],
+    ["bigbid", "통 큰 입찰", "금화를 15개 이상 걸어 천을 낙찰받기"],
+    ["freebie", "공짜 손님", "재경매에서 마지막까지 남아 천을 무료로 5회 연속 받기"],
+    ["eight", "한 가지 천의 고집", "양탄자 한 장에 같은 종류의 천 8장 이상 쓰기"],
+    ["four", "네 겹의 마법", "양탄자 한 장에 마법 4개를 동시에 완성하기"],
+    ["rainbow", "여섯 빛깔 장인", "여섯 종류의 천을 모두 쓰고 마법 2개 이상 완성하기"],
     ["cursed", "저주를 넘어서", "달의 저주를 안고도 우승하기"],
-    ["leap", "하늘을 가르다", "한 번의 이동으로 15칸 이상 이동"],
-    ["photo", "간발의 차", "2등과 1칸 차이로 우승", true],
+    ["leap", "하늘을 가르다", "한 번에 15칸 이상 이동하기"],
+    ["photo", "간발의 차", "2위와 한 칸 차이로 우승하기", true],
     ["plain", "맨 양탄자의 기적", "아무 마법 없이 우승하기", true],
   ].map(([id, name, desc, secret]) => ({ id, name, desc, secret: !!secret }));
 
@@ -45,7 +45,7 @@ const progress = (() => {
   let showing = false;
   function pump() {
     if (showing || !queue.length) return;
-    if ($("#metalViewer")?.open) {
+    if ($("#metalViewer")?.open || box.open || ceremony.playing) {
       setTimeout(pump, 500);
       return;
     }
@@ -163,7 +163,7 @@ const progress = (() => {
                   '</span><span class="when">' +
                   day(data.cards[k]) +
                   "</span></button>"
-                : '<button class="slot locked" data-a="spell:' +
+                : '<button class="slot locked" data-a="recipe:' +
                   k +
                   '" aria-label="' +
                   spells[k][0] +
@@ -225,7 +225,7 @@ const progress = (() => {
   function open(which = tab) {
     tab = which;
     popup(
-      "마법 도감과 업적",
+      "수집 기록",
       '<div class="seg" style="margin-top:0">' +
         ["마법 도감", "업적"].map((x, i) => '<button data-a="album:' + i + '" class="' + (tab === i ? "on" : "") + '">' + x + "</button>").join("") +
         "</div><div class=\"gap\">" +
@@ -242,5 +242,10 @@ const progress = (() => {
   box.addEventListener("close", () => {
     if (box.dataset.view === "album") fresh.clear();
   });
-  return { sync, open, card, data };
+  function shortcuts(){
+    const cards=ORDER.filter(k=>data.cards[k]), medals=ACH.filter(item=>data.ach[item.id]);
+    const entry=(tab,label,mark,n,total)=>'<button data-a="album:'+tab+'"><span class="mark">'+icon(mark)+'</span><span class="ledgerName">'+label+'</span><span class="ledgerCount">'+n+' <small>/ '+total+'</small></span><span class="threadMeter" aria-hidden="true"><i style="width:'+(n/total*100)+'%"></i></span></button>';
+    return '<nav class="ledgers" aria-label="수집 기록">'+entry(0,'수집 마법 도감','book',cards.length,ORDER.length)+entry(1,'업적','crown',medals.length,ACH.length)+'</nav>';
+  }
+  return { sync, open, card, data, shortcuts };
 })();

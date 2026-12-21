@@ -47,17 +47,17 @@ function chime(tones=[440,660],vol=.04,dur=.18){
  try{context??=new AudioContext();if(context.state==='suspended')context.resume();
  tones.forEach((freq,i)=>{let o=context.createOscillator(),v=context.createGain(),t=context.currentTime+i*dur*.49;o.type='sine';o.frequency.value=freq;o.connect(v);v.connect(context.destination);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+dur*1.45);o.start(t);o.stop(t+dur*1.5)})}catch{}
 }
-function toolsRow(play=false,race=false){return '<div class="tools">'+(race?round('speed','speed',fast?'기본 속도로 변경':'빠르게 진행'):'')+round('album','crown','마법 도감과 업적')+round('sound',sound?'sound':'mute',sound?'소리 끄기':'소리 켜기')+(play?round('help','book','게임 방법')+round('leave','home','처음 화면'):document.fullscreenEnabled?round('fullscreen',document.fullscreenElement?'small':'full','전체 화면'):'')+'</div>'}
+function toolsRow(play=false,race=false){return '<div class="tools">'+(race?round('speed','speed',fast?'기본 속도로 변경':'빠르게 진행'):'')+ (play?round('album','crown','마법 도감과 업적'):'')+round('sound',sound?'sound':'mute',sound?'소리 끄기':'소리 켜기')+(play?round('help','book','게임 방법')+round('leave','home','처음 화면'):document.fullscreenEnabled?round('fullscreen',document.fullscreenElement?'small':'full','전체 화면'):'')+'</div>'}
 function header(text,race=false){
  return '<header class="bar"><button class="brand" data-a="leave" aria-label="처음 화면"><img src="assets/images/logo.svg" alt="마법의 양탄자"></button><div class="stageName">'+text+'</div>'+toolsRow(true,race)+'</header>'
 }
 function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').className='show';toastTimer=setTimeout(()=>$('#toast').className='',2050)}
 function home(){
- metal.reset();
+ ceremony.reset();metal.reset();
  if(net.mode!=='local')netClose();music('title');serial++;active=false;rolling=false;clearTimeout(clockTimer);cancelAnimationFrame(skyFrame);box.close();document.body.className='home';
  $('#ambient').innerHTML=seq(47).map(i=>'<i style="top:'+rand(100)+'%;left:'+rand(99)+'%;width:'+(1+rand(3))+'px;aspect-ratio:1;animation-delay:-'+rand(8)+'s;animation-duration:'+(4+rand(6))+'s"></i>').join('');
  const menu=(a,k,l,on)=>'<button data-a="'+a+'" class="bigBtn '+(on?'main':'')+'"><span>'+icon(k)+l+'</span></button>';
- app.innerHTML='<section class="titleStage">'+toolsRow()+'<div class="titleMenu"><h1><img src="assets/images/logo.svg" alt="마법의 양탄자"></h1><div class="english">MAGIC CARPET</div><div class="titleBtns">'+(saved?menu('resume','play','이어 하기',true):'')+menu('setup',saved?'restart':'play',saved?'새 게임':'게임 시작',!saved)+(window.LOCAL_ONLY?'':menu('online','globe','온라인 플레이'))+menu('album','crown','도감과 업적')+menu('help','book','게임 방법')+'</div><nav class="library"><a target="_blank" href="docs/Magic-Carpet-KR.pdf">룰북 PDF</a>'+('<button data-a="movie">해설 영상</button>')+'</nav></div></section>'
+ app.innerHTML='<section class="titleStage">'+toolsRow()+'<div class="titleMenu"><h1><img src="assets/images/logo.svg" alt="마법의 양탄자"></h1><div class="english">MAGIC CARPET</div><div class="titleBtns">'+(saved?menu('resume','play','이어 하기',true):'')+menu('setup',saved?'restart':'play',saved?'새 게임':'게임 시작',!saved)+(window.LOCAL_ONLY?'':menu('online','globe','온라인 플레이'))+menu('help','book','게임 방법')+'</div>'+progress.shortcuts()+'<nav class="library"><a target="_blank" href="docs/Magic-Carpet-KR.pdf">룰북 PDF</a>'+('<button data-a="movie">해설 영상</button>')+'</nav></div></section>'
 }
 function popup(title,body,wide=false){
  box.className=wide?'wide':'';box.dataset.view='';box.innerHTML='<div class="dhead between"><h2>'+title+'</h2>'+round('close','close','닫기')+'</div><div class="db">'+body+'</div>';if(!box.open)box.showModal();box.scrollTop=0
@@ -190,46 +190,102 @@ function race(){
  let message=bonus?'쌍성 발동 · 추가 굴림':choose?(canExtra(g)?'쌍성 발동 · 한 번 더 굴립니다':mathLine(distance(g))):moving?last.steps+'칸 비행 중':isBot?(p.bot?'컴퓨터가 준비 중입니다':escapeHtml(p.name)+' 님이 굴릴 차례입니다'):'주사위를 굴려 주세요';
  if(!choose&&!moving&&inZone(g,p.pos)&&m.id!==2)message=m.label+' · '+['','이동 −2','','재굴림·추가 굴림 불가','최소 5','이동 +2'][m.id];
  if(rolling)message='주사위를 굴리는 중…';
- const dice='<div class="diceSet'+(rolling?' tumbling':'')+'">'+g.dice.map((n,i)=>'<div><canvas class="die" data-sides="'+n+'" data-num="'+(g.values[i]??(n||5))+'"></canvas><div class="face">'+(n?'D'+n+(g.values.length&&!rolling?' · '+g.values[i]+(fixedPair(g,g.values)[i]!==g.values[i]?' → 3':''):''):'5로 고정')+'</div>'+(choose&&!rolling&&!isBot&&rerollable(g,i)?btn('재굴림','reroll:'+i,'slim'):'')+'</div>').join('')+'</div>';
+ const dice='<div class="diceSet">'+g.dice.map((n,i)=>'<div class="dieSlot"><canvas class="die" data-sides="'+n+'" data-num="'+(g.values[i]??(n||5))+'"></canvas><div class="face">'+(n?'D'+n+(g.values.length&&!rolling?' · '+g.values[i]+(fixedPair(g,g.values)[i]!==g.values[i]?' → 3':''):''):'5로 고정')+'</div>'+(!isBot&&(p.fx.includes(6)||p.fx.includes(15))&&!moving?'<div class="dieChoice">'+(choose&&!rolling&&rerollable(g,i)?btn('재굴림','reroll:'+i,'slim'):'')+'</div>':'')+'</div>').join('')+'</div>';
  let action=isBot||moving||rolling?'':choose?btn(canExtra(g)?'추가 굴림':distance(g).steps+'칸 이동','accept','primary',canExtra(g)?'dice':'play'):btn(bonus?'추가 굴림':'주사위 굴리기','roll','primary','dice');
- let bottom='<div class="raceBottom'+(rolling?' casting':'')+'"><div class="grow"><h3>'+escapeHtml(p.name)+' 님의 차례</h3><div class="small">'+message+'</div>'+(g.first?'<div class="small gold">첫 굴림 '+fixedPair(g,g.first).join(' + ')+'</div>':'')+chips(p.fx,'기본 양탄자')+((g.tries||g.minor)&&choose&&!rolling?'<div class="small gold">'+(g.tries?'재굴림 '+g.tries+'회 ':'')+(g.minor?'작은 환영 1회':'')+'</div>':'')+'</div>'+dice+action+'</div>';
- if(finish)bottom='<div class="win"><section class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 승리!</h2><p class="muted">가장 먼저 왕궁에 도착했습니다.</p><div class="gap">'+names.map((i,j)=>'<button class="readyItem" data-a="inspect:'+i+'"><strong>'+(j+1)+'위</strong>'+badge(i)+pname(i)+'<span class="grow"></span><b>'+g.ps[i].pos+'칸</b></button>').join('')+'</div><div class="row gap">'+btn('처음 화면','home','grow')+btn('한 판 더','again','primary grow','restart')+'</div></section></div>';
- return '<section class="race"><canvas id="track" aria-label="'+m.name+' '+end+'칸 하늘길"></canvas>'+header('<span class="eyebrow">'+(1+Math.floor(g.turn/g.ps.length))+'회차</span><button data-a="mapInfo">'+m.name+' · '+end+'칸</button>',true)+leader+notice+bottom+'</section>'
+ if(rolling&&!isBot)action='<button class="btn primary" disabled>굴리는 중…</button>';
+ let bottom='<div class="raceBottom"><div class="grow"><h3>'+escapeHtml(p.name)+' 님의 차례</h3><div class="small">'+message+'</div>'+(g.first?'<div class="small gold">첫 굴림 '+fixedPair(g,g.first).join(' + ')+'</div>':'')+chips(p.fx,'기본 양탄자')+((g.tries||g.minor)&&choose&&!rolling?'<div class="small gold">'+(g.tries?'재굴림 '+g.tries+'회 ':'')+(g.minor?'작은 환영 1회':'')+'</div>':'')+'</div>'+dice+action+'</div>';
+ if(finish)bottom='<div class="ceremonyUI"><button class="skipCut" data-a="skipCeremony">건너뛰기 '+icon('speed')+'</button><div class="awardLine" role="status"><small>왕궁 시상식</small><b>'+escapeHtml(p.name)+' 님, 우승을 축하합니다!</b></div></div><div class="win"><section class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 승리!</h2><p class="muted">가장 먼저 왕궁에 도착했습니다.</p><div class="gap">'+names.map((i,j)=>'<button class="readyItem" data-a="inspect:'+i+'"><strong>'+(j+1)+'위</strong>'+badge(i)+pname(i)+'<span class="grow"></span><b>'+g.ps[i].pos+'칸</b></button>').join('')+'</div><div class="row gap">'+btn('처음 화면','home','grow')+btn('한 판 더','again','primary grow','restart')+'</div><button class="replayCut" data-a="replayCeremony">'+icon('play')+'시상식 다시 보기</button></section></div>';
+ return header('<span class="eyebrow">'+(1+Math.floor(g.turn/g.ps.length))+'회차</span><button data-a="mapInfo">'+m.name+' · '+end+'칸</button>',true)+leader+notice+bottom
 }
 function later(fn,delay){
  clearTimeout(clockTimer);let token=serial;
- function run(){if(token!==serial||!active)return;if(box.open||document.hidden){clockTimer=setTimeout(run,160);return}fn()}
+ function run(){if(token!==serial||!active)return;if(box.open||$('#metalViewer')?.open||document.hidden){clockTimer=setTimeout(run,160);return}fn()}
  clockTimer=setTimeout(run,fast?delay*.38:delay)
 }
+// The roll overlay animates from and back to the actual dice slots.
+// Never remove or resize the race canvas when changing a die or turn label.
 function animateDice(idx=-1,done){
- const start=performance.now(),token=serial,dur=matchMedia('(prefers-reduced-motion: reduce)').matches?30:fast?390:980;
- rattle(dur/1000);
- function frame(now){
-  if(token!==serial)return;
-  let t=clamp((now-start)/dur,0,1);drawDice(t,idx);
-  if(t<1)requestAnimationFrame(frame);else done?.()
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const token=serial, dur=reduce?40:fast?580:1260;
+ const fields=Array.from(document.querySelectorAll('.raceBottom .die'));
+ const moving=fields.map((cv,i)=>({cv,i})).filter(({cv,i})=>+cv.dataset.sides&&(idx<0||idx===i));
+ const layer=document.createElement('div');layer.className='castLayer';layer.setAttribute('aria-hidden','true');
+ const fly=fields.length&&!reduce&&moving.length;
+ if(fly){
+  $('.race').appendChild(layer);
+  for(const item of moving){
+   const copy=item.clone=item.cv.cloneNode();
+   item.cv.style.visibility='hidden';layer.appendChild(copy)
+  }
  }
- requestAnimationFrame(frame)
+ const start=performance.now();rattle(Math.min(.84,dur*.00068));
+ function remove(){
+  layer.remove();
+  moving.forEach(o=>o.cv.style.visibility='')
+ }
+ function frame(now){
+  if(token!==serial){remove();return}
+  const t=clamp((now-start)/dur,0,1);
+  if(fly){
+   const W=innerWidth,H=innerHeight,large=Math.min(292,H*.355,W*.45);
+   const lift=jewels.ease(t/.23)*(1-jewels.ease((t-.78)/.22));
+   layer.style.setProperty('--elevate',lift.toFixed(3));
+   moving.forEach(({cv,clone,i},j)=>{
+    const b=cv.getBoundingClientRect(),startX=b.x+b.width/2,startY=b.y+b.height/2;
+    const offset=moving.length>1?(j-.5)*large*.985:0;
+    const size=b.width+(large-b.width)*lift;
+    const x=startX+(W*.5+offset-startX)*lift;
+    const y=startY+(H*.428-startY)*lift;
+    const spin=clamp((t-.028*j)/.665,0,1);
+    clone.style.transform='translate3d('+(x-150)+'px,'+(y-150)+'px,0) scale('+size/300+')';
+    if(spin<1||!clone.dataset.atRest){
+     jewels.paint(clone,+cv.dataset.sides,+cv.dataset.num,spin,i);
+     if(spin===1)clone.dataset.atRest='1'
+    }
+   })
+  }else if(!fields.length)drawDice(t,idx);
+  if(t<1)requestAnimationFrame(frame);
+  else{remove();done?.()}
+ }
+ frame(start)
+}
+function mountRace(){
+ let cv=$('#track');
+ if(!cv){
+  app.innerHTML='<section class="race"><canvas id="track"></canvas><div id="raceControls"></div></section>';
+  cv=$('#track');cv.setAttribute('aria-label',route(g).name+' '+route(g).end+'칸 하늘길')
+ }
+ const panel=$('#raceControls');
+ const sameTurn=panel.dataset.turn===String(g.turn);
+ if(sameTurn&&g.phase==='choose'&&panel.querySelector('.raceBottom')){
+  const view=document.createElement('template');view.innerHTML=race();
+  panel.querySelector('.raceBottom').replaceWith(view.content.querySelector('.raceBottom'))
+ }else panel.innerHTML=race();
+ panel.dataset.turn=g.turn
 }
 function render(reset=true){
- metal.sync(g);progress.sync(g);
+ ceremony.sync(g);metal.sync(g);progress.sync(g);
  clearTimeout(clockTimer);serial++;active=true;
  if(reset){slot=-1;pick=-1;bet=0;s5=-1;s8=-1}
  save();pushState();const isRace=['roll','choose','bonus','move','won'].includes(g.phase);music(isRace?'race':'title');
- document.body.className=isRace?'racing map'+g.map+(g.phase==='won'?' victory':''):'playing';$('#ambient').innerHTML='';
- app.innerHTML=isRace?race():g.phase==='ready'?ready():build();
- if(g.phase!=='draw'&&$('.bar'))$('.bar').insertAdjacentHTML('beforeend','<button class="phoneMap" data-a="mapInfo">'+route(g).name+'</button>');
+ const bodyClass=isRace?'racing map'+g.map+(g.phase==='won'?' victory'+(ceremony.playing?' presenting':''):''):'playing';
+ if(document.body.className!==bodyClass)document.body.className=bodyClass;
+ if($('#ambient').childElementCount)$('#ambient').replaceChildren();
+ if(isRace)mountRace();
+ else{app.innerHTML=g.phase==='ready'?ready():build();skyLoop()}
+ if(g.phase!=='draw'&&$('.bar')&&!$('.bar .phoneMap'))$('.bar').insertAdjacentHTML('beforeend','<button class="phoneMap" data-a="mapInfo">'+route(g).name+'</button>');
  if(reset)window.scrollTo(0,0);
  if(!isRace){if(g.phase==='draw'){drawEffect();return}
   if(reset&&g.actions?.length&&['reveal','ready'].includes(g.phase))animateDice();
   return
  }
  if(fast&&$('[data-a=speed]'))$('[data-a=speed]').style.background='#996018';
+ if(g.phase==='move')flight={start:performance.now(),duration:(fast?310:760)+g.last.steps*(fast?24:57)};
  skyLoop();drawDice(1);
  if(rolling)return;
- if(g.phase==='won'){flight=null;chime([392,494,587,784,988,1175],.065,.33);return}
+ if(g.phase==='won'){flight=null;return}
  if(g.phase==='move'){
-  let duration=(fast?310:760)+g.last.steps*(fast?24:57);flight={start:performance.now(),duration};
+  const {duration}=flight;
   chime([392,523,659],.045,.17);
   if(net.mode!=='client')later(()=>{flight=null;arrive(g);render()},fast?duration/.38+150:duration+330);return
  }
@@ -243,7 +299,7 @@ function doRoll(i=-1){
  if(!throwDice(g,i))return;g.rollSeq=(g.rollSeq||0)+1;g.rollIdx=i;rolling=true;render(false);
  animateDice(i,()=>{rolling=false;render(false)})
 }
-function take(){accept(g);if(g.phase==='bonus'&&!g.ps[g.id].bot)doRoll();else render()}
+function take(){if(rolling||g.phase!=='choose')return;accept(g);if(g.phase==='bonus'&&!g.ps[g.id].bot)doRoll();else render()}
 function setAmount(v){bet=clamp(Math.round(v),0,g.ps[myId()].coins);$('#amount').value=bet;$('#total').innerHTML=coins(bet)}
 function go(a){
  const [act,arg]=a.split(':'),i=Number(arg);
@@ -277,6 +333,9 @@ function go(a){
   case 'inspect':inspect(i);break;
   case 'previewCard':metal.preview(i);break;
   case 'album':progress.open(arg?i:0);break;
+  case 'recipe':popup('문양 완성 방법',spellGuide(i)+btn('수집 마법 도감으로','album:0','full gap','book'));break;
+  case 'skipCeremony':ceremony.finish();break;
+  case 'replayCeremony':ceremony.replay();break;
   case 'albumCard':progress.card(i);break;
   case 'showCard':metal.browse(i%18,Math.floor(i/18));break;
   case 'pick':pick=i;render(false);break;

@@ -185,7 +185,7 @@ dialog::backdrop{background:#050a1fcc}
 #unlock b{font-family:var(--serif);font-size:1.05rem}
 @media (prefers-reduced-motion: reduce){#unlock{transition:none}}
 
-@media (max-width:1100px){.album{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:740px){.album{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:740px){
   .pane,#metalViewer .foilWindow{position:relative}
 .pane{padding:calc(16px + 12px) 14px 16px}
@@ -203,3 +203,114 @@ dialog::backdrop{background:#050a1fcc}
   .albumHead{flex-direction:column;align-items:flex-start}
   .albumHead>p.small{text-align:left!important}
 }
+/* Stitch the two collection shortcuts into the title menu. */
+.titleMenu .titleBtns,.ledgers{width:clamp(282px,23vw,355px)}
+.ledgers{display:grid;grid-template-columns:1.18fr 1fr;margin-top:16px;background:var(--weave),#0b1438f5;box-shadow:4px 4px 0 #03071aaa;border:1px solid var(--thread);border-radius:3px}
+.ledgers button{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:10px;padding:11px 9px 14px;position:relative;text-align:left}
+.ledgers button+button{border-left:1px dashed #c9a96a60}
+.ledgers .mark{grid-row:1/3;color:#edbd70;display:grid;place-items:center}
+.ledgers .mark svg{width:24px;height:24px}
+.ledgerName{font-size:.94rem;white-space:nowrap;font-weight:700}
+.ledgerCount{color:#ffd789;font:700 1.18rem/1.2 var(--nums)}
+.ledgerCount small{font-size:.94rem;color:#c2c6df}
+.threadMeter{position:absolute;bottom:6px;height:2px;left:12%;right:12%;background:#ffe0a926}
+.threadMeter i{display:block;background:#f4bb5b;height:100%}
+.ledgers button:hover,.ledgers button:focus-visible{background:#efba551f}
+.ledgers button:hover .mark{color:#fff1bf}
+.home .library{margin-top:18px}
+.home .english{margin-bottom:clamp(20px,4.4vh,48px)}
+.home .titleStage>.tools{z-index:2}
+.album .slot{width:100%;min-width:0;justify-items:stretch;justify-content:normal;grid-template-columns:minmax(0,1fr);border:0;padding:0;background:none;box-shadow:none;height:auto}
+.album .slot .cover{width:100%;aspect-ratio:5/7}
+.album .slot.locked{color:#abb8da}
+.album .slot.locked .cover svg{opacity:.56}
+.album .slot.fresh .cover{border-color:#ffd47a}
+dialog[data-view=album] .db{padding-top:16px}
+dialog[data-view=album] .seg{margin-bottom:12px}
+.ach.secret:not(.done) b{color:#a6b4de}
+.ach .seal{border-color:#6574a6;color:#8395cd}
+@media(max-aspect-ratio:1/1){
+ .titleMenu .titleBtns,.ledgers{width:min(82vw,328px)}
+ .home .titleMenu{padding:clamp(76px,12dvh,132px) 0 max(4dvh,22px)}
+ .home .titleMenu h1{width:min(84vw,510px)}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .titleStage .titleMenu{padding:0}
+ .titleStage .titleMenu h1{width:min(82%,50vh);margin:0}
+ .home .english{margin:0 0 9px;font-size:.68rem}
+ .titleStage .titleBtns,.ledgers{width:min(48vw,288px);gap:5px}
+ .titleStage .titleBtns .bigBtn{height:clamp(30px,8.5vh,44px);font-size:.94rem}
+ .ledgers{margin-top:9px}.ledgers button{padding:5px 4px 9px;column-gap:5px}
+ .ledgerName{font-size:.85rem}.ledgerCount{font-size:.98rem}
+ .home .library{margin-top:9px}
+}
+/* The die in the air is independent of the track, toolbar and result slots. */
+#raceControls{display:contents}
+.diceSet .dieSlot{align-content:center;min-width:max(68px,9vh);position:relative}
+.diceSet .die{width:clamp(76px,11.6vh,116px);height:auto;aspect-ratio:1}
+.diceSet .face{font-family:var(--nums);font-size:1rem;letter-spacing:.025em}
+.diceSet .dieChoice{height:36px}
+.raceBottom .diceSet .btn{font-size:.84rem;min-height:30px;padding:4px 10px}
+.raceBottom>.primary{width:180px;white-space:nowrap}
+.raceBottom .grow .small{line-height:1.35}
+.castLayer{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none}
+.castLayer:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 43%,#071025da,rgba(6,11,36,.54) 32%,#08102200 69%);opacity:var(--elevate,0)}
+.castLayer .die{position:absolute;top:0;left:0;width:300px;height:300px;transform-origin:center;will-change:transform;filter:drop-shadow(0 8px 14px #05081977)}
+@media(max-width:740px){
+ .raceBottom .diceSet .die{width:min(18vw,74px)}
+ .raceBottom .diceSet .dieSlot{min-width:0;width:min(19vw,78px)}
+ .diceSet .face{font-size:.86rem;white-space:nowrap}
+ .raceBottom .diceSet .btn{padding:2px 7px;font-size:.78rem}
+ .raceBottom .chip{line-height:1.3}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .raceBottom{padding:16px 12px 4px;bottom:6px}
+ .raceBottom:before{height:8px}
+ .raceBottom .diceSet .die{width:52px}
+ .raceBottom .diceSet .dieSlot{width:60px;min-width:0}
+ .raceBottom .diceSet .face{font-size:.8rem}
+ .raceBottom .diceSet .dieChoice{height:30px}
+ .raceBottom{display:flex;gap:8px}
+ .raceBottom .btn.primary{width:145px;min-width:130px;font-size:.95rem;white-space:normal}
+}
+/* The leaderboard waits for the award instead of covering the landing. */
+.racing.victory .win .pane{animation:showrank .5s both;max-height:calc(100dvh - 105px);overflow:auto}
+.victory .ceremonyUI,.victory.presenting .bar,.victory.presenting .win{display:none}
+.victory.presenting .ceremonyUI{display:block;position:absolute;inset:0;pointer-events:none;background:linear-gradient(#03091b4a,transparent 14%,transparent 76%,#030821a8)}
+.victory.presenting .ceremonyUI:before,.victory.presenting .ceremonyUI:after{position:absolute;content:"";left:0;right:0;top:0;height:7px;background:var(--kilim)}
+.victory.presenting .ceremonyUI:after{top:auto;bottom:0;transform:rotate(180deg)}
+.skipCut,.replayCut{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.94rem;color:#ffe2a6}
+.skipCut{position:absolute;top:max(20px,env(safe-area-inset-top));right:3vw;pointer-events:auto;padding:8px 14px;border:1px solid #edca83a1;background:#09122ad4;border-radius:4px}
+.replayCut{margin:12px auto 0;min-height:32px}
+.awardLine{position:absolute;left:50%;bottom:5.4%;transform:translate(-50%,12px);width:95%;opacity:0;text-align:center;text-shadow:0 2px 10px #000,0 1px 2px #130916;transition:opacity .42s,transform .58s}
+.ceremonyUI.awarded .awardLine{opacity:1;transform:translate(-50%,0)}
+.awardLine b{display:block;font:800 clamp(1.35rem,3.6vw,2.8rem)/1.4 var(--serif);color:#ffefc2}
+.awardLine small{display:flex;align-items:center;justify-content:center;color:#ffd987;gap:1rem;letter-spacing:.2em;font-size:clamp(.8rem,1.4vw,1.12rem);font-weight:bold}
+.awardLine small:before,.awardLine small:after{content:"";height:1px;width:60px;background:#f6cf8f}
+@media(max-width:850px) and (max-aspect-ratio:1.36/1){
+ .racing.victory .win .pane{max-height:47dvh;padding:21px 14px 8px}
+ .victory .win .muted{display:none}
+ .victory .win .readyItem{padding:2px 7px;min-height:27px}
+ .victory .win .replayCut{margin-top:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .racing.victory .win .pane{max-height:calc(100dvh - 68px);padding:16px 12px 10px}
+ .victory .win .pane h2{font-size:1.15rem}
+ .victory .win .pane .muted{display:none}
+ .victory .win .pane .gap{margin-top:5px}
+ .victory .win .readyItem{min-height:24px;padding:2px 5px}
+ .victory .win .replayCut{margin-top:5px}
+}
+
+.album .slot{font-size:.875rem}.album .slot .when{font-size:.8rem}
+@media(min-width:741px){dialog[data-view=album]{width:min(96vw,970px)}.album{gap:12px}.album .slot .cover{max-width:136px;justify-self:center}}
+@media(max-width:740px){.album .slot .cover{max-width:145px;justify-self:center}}
+.victory .win .pane .readyItem{padding-block:clamp(4px,1.1vh,11px)}
+.victory .win .pane .gap{margin-top:12px}
+@media(max-width:850px){.victory .win .pane .readyItem{padding-block:3px}.victory .win .pane .gap{margin-top:6px}}
+
+@media(max-width:850px) and (max-aspect-ratio:1/1){
+ .racing.victory .win{background:linear-gradient(0deg,#030922c9,transparent 54%)}
+ .racing.victory .win .pane{max-height:43dvh}
+}
+@media(max-width:365px){.bar .brand{visibility:hidden}.race .phoneMap{left:22%;max-width:42%}.raceBottom .grow h3{font-size:1rem}}

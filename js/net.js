@@ -77,6 +77,7 @@ function hostLost(conn){
  if(g.phase==='setup')nextSetup(g);
  else if(g.phase==='bid'){if(g.solo&&g.id===seat){g.sub--;beginBid(g)}else nextBid(g)}
  else if(g.phase==='place'&&g.id===seat)nextPlace(g);
+ if(rolling||g.phase==='move'){pushState();return}
  render(false)
 }
 function lobbyPayload(){return net.lobby.map(x=>({name:x.name,bot:x.bot}))}
@@ -138,8 +139,9 @@ function clientData(d){
  if(d.t==='state'){
   const prev=g,first=!net.started||!prev?.online;
   net.started=true;net.seat=d.you;g=d.g;
-  if(first||g.phase==='draw'){box.close();net.rollSeq=g.rollSeq||0;render();return}
+  if(first||g.phase==='draw'){rolling=false;box.close();net.rollSeq=g.rollSeq||0;render();return}
   if(prev&&['ready'].includes(prev.phase)&&g.phase!=='ready')sceneAt=g.ps[g.id].pos;
+  if(g.phase!=='choose'){rolling=false;net.rollSeq=g.rollSeq||0}
   if((g.rollSeq||0)!==net.rollSeq){
    net.rollSeq=g.rollSeq||0;rolling=true;render(false);
    const seq0=net.rollSeq;animateDice(g.rollIdx??-1,()=>{if(net.rollSeq===seq0){rolling=false;render(false)}});return
