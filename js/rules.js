@@ -302,17 +302,23 @@ function botReroll(g){
 // ---- 신비한 골동품 상점 (11~12라운드) ----
 const antiques=[
  ['차원의 손거울','굴림 대신','앞으로 8칸 이내에 있는 상대 한 명과 위치를 바꾸고 차례를 마칩니다.','instead'],
- ['봉인된 요술램프','굴림 대신','양탄자 마법 없이 9칸 이동합니다. 맵 효과는 그대로 적용합니다.','instead'],
+ ['봉인된 요술램프','굴림 대신','양탄자 마법 없이 10칸 이동합니다. 맵 효과는 그대로 적용합니다.','instead'],
  ['회귀의 모래시계','굴림 후','고정된 눈을 제외하고 모두 다시 굴립니다. 새로 나온 눈을 사용합니다.','after'],
- ['로크의 깃털','굴림 확정 후','이번 차례 이동 거리 +4. 황금의 증폭은 적용하지 않습니다.','final'],
+ ['로크의 깃털','굴림 확정 후','이번 차례 이동 거리 +3. 황금의 증폭은 적용하지 않습니다.','final'],
  ['운명의 주판','굴림 후','고정되지 않은 주사위 하나를 최댓값으로 바꾼 뒤 마법을 적용합니다.','after'],
- ['사막왕의 향로','굴림 전','상대 한 명의 다음 이동 거리 −3. 중첩할 수 없으며 최소 0칸입니다.','pre'],
- ['술탄의 나침반','굴림 대신','바로 앞 상대를 향해 최대 10칸 이동하고 차례를 마칩니다. 상대는 그대로입니다.','instead'],
+ ['사막왕의 향로','굴림 전','상대 한 명의 다음 이동 거리 −4. 중첩할 수 없으며 최소 0칸입니다.','pre'],
+ ['술탄의 나침반','굴림 대신','바로 앞 상대를 향해 최대 12칸 이동하고 차례를 마칩니다. 상대는 그대로입니다.','instead'],
  ['천일야화의 양피지','굴림 확정 후','이번 이동 거리를 1~3칸 늘리거나 줄입니다. 황금의 증폭은 적용하지 않습니다.','final']
 ];
 function openShop(g){
- g.round++;g.shop=true;g.deck??=seq(8);
- g.market=g.deck.splice(0,g.ps.length-1);g.wait=seq(g.ps.length);g.sub=0;g.queue=[];beginBid(g)
+ g.round++;g.shop=true;g.deck??=seq(8);g.handout=null;
+ g.market=g.deck.splice(0,g.ps.length-1);g.wait=seq(g.ps.length);g.sub=0;g.queue=[];
+ // 2인: 12라운드는 경매 없이, 11라운드에 빈손이었던 사람이 하킴에게서 받습니다.
+ if(g.ps.length===2&&g.round===12){
+  const had=g.ps.find(p=>g.got?.some(x=>x.round===11&&x.id===p.id)),other=g.ps.find(p=>p!==had);
+  if(had&&other){g.handout=other.id;g.sub=1;g.bids=[];g.actions=[];g.free=null;g.solo=false;g.wins=[{id:other.id,i:0,bet:0}];g.phase='reveal';return}
+ }
+ beginBid(g)
 }
 function antiqueValue(g,id,a){
  const p=g.ps[id],fx=p.fx?.length?p.fx:magic(p.b);
@@ -379,12 +385,12 @@ function useItem(g,a,x){
  g.usedItem={id:p.id,a,x,ix:g.ix};
  const label=antiques[a][0];
  if(a===0){const q=g.ps[x],from=p.pos;g.last={id:p.id,from,steps:q.pos-from,item:a,label:label+' · '+q.name+' 님과 자리 바꿈',swap:q.id};p.pos=q.pos;q.pos=from;g.phase='move';return true}
- if(a===1){const curse=p.curse||0,terrain=affected(g,1)?-2:affected(g,5)?2:0;const base=Math.max(0,9+terrain-curse);const oasis=g.map===2&&inZone(g,p.pos+base)?4:0;launch(g,{item:a,label:label+' · 9칸',terrain,curse,oasis,steps:base+oasis});return true}
- if(a===6){const q=ahead(g),curse=p.curse||0;launch(g,{item:a,label:label+' · '+q.name+' 님 쪽으로',curse,steps:Math.max(0,Math.min(10,q.pos-p.pos)-curse)});return true}
- if(a===5){g.ps[x].curse=3;return true}
+ if(a===1){const curse=p.curse||0,terrain=affected(g,1)?-2:affected(g,5)?2:0;const base=Math.max(0,10+terrain-curse);const oasis=g.map===2&&inZone(g,p.pos+base)?4:0;launch(g,{item:a,label:label+' · 10칸',terrain,curse,oasis,steps:base+oasis});return true}
+ if(a===6){const q=ahead(g),curse=p.curse||0;launch(g,{item:a,label:label+' · '+q.name+' 님 쪽으로',curse,steps:Math.max(0,Math.min(12,q.pos-p.pos)-curse)});return true}
+ if(a===5){g.ps[x].curse=4;return true}
  if(a===2){g.values=g.dice.map((d,i)=>d?roll(d):g.values[i]);return true}
  if(a===4){g.values[x]=g.dice[x];return true}
- if(a===3){g.plus=(g.plus||0)+4;return true}
+ if(a===3){g.plus=(g.plus||0)+3;return true}
  if(a===7){g.plus=(g.plus||0)+x;return true}
  return false
 }
@@ -397,8 +403,8 @@ function botItem(g){
   if(has(5)){const t=g.ps.filter(q=>q.id!==p.id&&!q.curse).sort((a,b)=>b.pos-a.pos)[0];if(t&&t.pos>=Math.max(8,p.pos-4))return [5,t.id]}
   if(has(0)){const t=itemTargets(g,0).map(i=>g.ps[i]).sort((a,b)=>b.pos-a.pos)[0];if(t&&t.pos-p.pos>=5)return [0,t.id]}
   const exp=(g.dice[0]+1)/2+(g.dice[1]?(g.dice[1]+1)/2:5)+(p.fx.includes(5)?2:0)+(p.fx.includes(4)?1:0);
-  if(has(6)){const q=ahead(g);if(q&&q.pos-p.pos>=Math.max(8,exp+2))return [6]}
-  if(has(1)&&(exp<7&&Math.random()<.4||left<=9&&exp<left))return [1]
+  if(has(6)){const q=ahead(g);if(q&&q.pos-p.pos>=Math.max(9,exp+2))return [6]}
+  if(has(1)&&(exp<8&&Math.random()<.4||left<=10&&exp<left))return [1]
   return null
  }
  if(g.phase==='choose'){
@@ -410,7 +416,7 @@ function botItem(g){
  }
  if(g.phase==='final'){
   const d=distance(g);
-  if(has(3)&&(d.steps+4>=left||d.steps<6))return [3];
+  if(has(3)&&(d.steps+3>=left||d.steps<6))return [3];
   if(has(7)){
    for(const k of [3,2,1])if(d.steps<left&&d.steps+k>=left)return [7,k];
    if(g.map===2)for(const k of [3,2,1,-1,-2,-3]){const n=p.pos+d.steps-d.oasis+k;if(!d.oasis&&inZone(g,n))return [7,k]}

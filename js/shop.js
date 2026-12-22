@@ -12,8 +12,9 @@ const shop = (() => {
     miss: "망설이는 사이 기회는 지나가는 법이지.",
     last: "이번이 마지막이라네. 잘 생각하게.",
     bye: "그럼 행운을 빌지. 공주께 내 안부도 전해주게나.",
+    gift: "남은 건 자네 몫일세.",
   };
-  const thumb = (a) => "assets/antiques/0" + (a + 1) + ".jpg";
+  const thumb = (a) => "assets/antiques/cards/0" + (a + 1) + ".webp";
   const CARD = 7,
     SPACING = 0.82,
     HOME_Y = 1.28,
@@ -420,6 +421,8 @@ const shop = (() => {
   }
   function labelsHtml(state) {
     if (state.phase !== "reveal") return "";
+    if (state.handout != null)
+      return '<div class="bidTag" data-a="' + state.market[0] + '"><span class="gift">하킴의 몫<b>' + escapeHtml(state.ps[state.handout].name) + "</b></span></div>";
     return state.market
       .map((a, i) => {
         if (a == null) return "";
@@ -502,7 +505,9 @@ const shop = (() => {
         );
       return (
         head +
-        '<div class="shopRow top"><div class="grow"><h3>' +
+        '<div class="shopRow top"><img class="barCard" src="' +
+        thumb(a) +
+        '" alt=""><div class="grow"><h3>' +
         antiques[a][0] +
         '</h3><p class="small"><b class="gold">' +
         antiques[a][1] +
@@ -516,6 +521,24 @@ const shop = (() => {
         coins(Math.min(bet, me.coins)) +
         "</div></div>" +
         btn(antiques[a][0] + "에 입찰하기", "submit", "primary full")
+      );
+    }
+    if (state.phase === "reveal" && state.handout != null) {
+      const a = state.market[0],
+        p = state.ps[state.handout];
+      return (
+        '<div class="shopHead"><span class="eyebrow">12라운드 · 하킴의 몫</span></div><div class="results"><div class="result">' +
+        badge(p.id) +
+        '<b class="name truncate">' +
+        escapeHtml(p.name) +
+        '</b><img class="mini" src="' +
+        thumb(a) +
+        '" alt=""><span class="grow">' +
+        antiques[a][0] +
+        '</span><span class="status gold">무료</span></div></div><p class="small">2인 게임에서는 마지막 라운드에 경매를 하지 않습니다. 11라운드에 골동품을 얻지 못한 ' +
+        escapeHtml(p.name) +
+        " 님이 금화 없이 받습니다.</p>" +
+        btn("골동품 받고 상점 나가기", "award", "primary full")
       );
     }
     if (state.phase === "reveal") {
@@ -625,7 +648,7 @@ const shop = (() => {
   function react(state, prevKey) {
     const key = state.round + "|" + state.sub + "|" + state.phase;
     if (key === prevKey) return;
-    if (state.phase === "reveal") {
+    if (state.phase === "reveal" && state.handout == null) {
       const human = (id) => (state.online ? id === net.seat : !state.ps[id].bot);
       const lost = state.wait.filter((id) => !state.wins.some((w) => w.id === id));
       if (state.wins.some((w) => w.bet === 0)) say(LINES.zero);
@@ -700,13 +723,13 @@ const shop = (() => {
           say(LINES.enter, 3600);
           say(LINES.welcome, 3000);
           if (state.phase !== "reveal") say(LINES.first, 2800);
-        } else if (state.round === 12) say(LINES.last);
+        } else if (state.round === 12) say(state.handout != null ? LINES.gift : LINES.last);
         else say(LINES.welcome);
       });
     } else {
       if (prevRound !== state.round) {
         revealRound(state, 900);
-        say(LINES.last, 3200);
+        say(state.handout != null ? LINES.gift : LINES.last, 3200);
       }
       react(state, prevKey);
     }
@@ -735,6 +758,7 @@ const shop = (() => {
     prevMarket = [];
     hush();
     const k = fast ? 0.5 : 1;
+    music("shop");
     setTimeout(() => say(LINES.bye, 3000), 700 * k);
     // The shop door opens: warm light swells from behind the counter, washes over
     // the room, then thins out over the race screen.
@@ -745,6 +769,7 @@ const shop = (() => {
     }, 3000 * k);
     setTimeout(() => {
       close();
+      music(["roll", "choose", "bonus", "final", "move", "won"].includes(g?.phase) ? "race" : "title");
       door.classList.add("fadeOut");
       setTimeout(() => door.classList.remove("on", "fadeOut"), 2300);
     }, 5300 * k);
