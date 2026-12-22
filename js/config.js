@@ -14,7 +14,7 @@ const localKit = location.protocol==='file:' && typeof mcData==='undefined' ?
   script.onload=script.onerror=()=>resolve();
   document.head.append(script)
  }) : null;
-const ASSET_VERSION='264';
+const ASSET_VERSION='265';
 function asset3D(path){
  return typeof mcData!=='undefined'&&mcData[path]||path+'?v='+ASSET_VERSION
 }
