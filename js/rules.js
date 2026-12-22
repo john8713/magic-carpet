@@ -21,7 +21,7 @@ const cloth=k=>k<12?k>>1:k-12;
 const routes=[
  ['왕궁으로 가는 길',60,'기본 경주','특수 구간이 없습니다. 왕궁에 가장 먼저 도착하면 이깁니다.',[],'#ffc268'],
  ['모래폭풍의 사막',60,'모래폭풍','15~25번 또는 35~45번 칸에서 차례를 시작하면 2칸 덜 이동합니다.',[[15,25],[35,45]],'#ff9152'],
- ['오아시스의 길',50,'오아시스','10·20·30·40번 칸 중 한 곳에 정확히 도착하면 3칸 더 이동합니다.',[10,20,30,40].map(i=>[i,i]),'#4ee6bd'],
+ ['오아시스의 길',50,'오아시스','10·20·30·40번 칸 중 한 곳에 정확히 도착하면 4칸 더 이동합니다.',[10,20,30,40].map(i=>[i,i]),'#4ee6bd'],
  ['잊힌 고대 유적',50,'마법 봉인','15~20번 또는 30~35번 칸에서 차례를 시작하면 재굴림과 추가 굴림을 할 수 없습니다.',[[15,20],[30,35]],'#ce9aff'],
  ['달빛 협곡',70,'달빛','20~40번 칸에서 차례를 시작하면 주사위 눈의 합이 5보다 작아도 5로 계산합니다.',[[20,40]],'#87b6ff'],
  ['천공의 왕국',80,'상승 기류','10~20번, 40~50번, 60~70번 칸에서 차례를 시작하면 2칸 더 이동합니다.',[[10,20],[40,50],[60,70]],'#85e5ff']
@@ -94,7 +94,7 @@ function startingSpace(fx){
  return (fx.includes(10)?10:0)+(fx.includes(17)?4:0)
 }
 function restoreCarpet(state){
- const racing=['ready','roll','choose','bonus','move','won'].includes(state.phase);
+ const racing=['ready','roll','choose','bonus','final','move','won'].includes(state.phase);
  for(const p of state.ps){
   p.cards=ownedCards(p);
   if(racing){
@@ -132,16 +132,20 @@ function bestSpace(b,t){
  return {at,best}
 }
 function botBid(g,id){
+ if(g.shop)return shopBid(g,id);
  const p=g.ps[id],base=quality(p.b);
  let pick=g.market.map((t,i)=>t==null?null:{i,value:bestSpace(p.b,t).best-base+Math.random()*.36}).filter(Boolean).sort((a,b)=>b.value-a.value)[0];
- let bet=pick.value<.03?rand(2):Math.max(0,Math.round(p.coins/(11-g.round)*.62+Math.min(3,pick.value*1.9)+Math.random()*1.6-.75));
+ let bet=pick.value<.03?rand(2):Math.max(0,Math.round(p.coins/(13-g.round)*.62+Math.min(3,pick.value*1.9)+Math.random()*1.6-.75));
+ // Keep a few coins for the antique shop unless the cloth is worth it.
+ if(pick.value<2.2)bet=Math.min(bet,Math.max(0,p.coins-8));
  return {id,i:pick.i,bet:Math.min(p.coins,bet)}
 }
 function newGame(players){
  const bag=counts[players.length-2].flatMap((n,i)=>Array(n).fill(i));
  for(let i=bag.length-1;i>0;i--){let j=rand(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}
- const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:20,pos:0,fx:[],cards:[]}});
- const g={ps,bag,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'draw',map:rand(6),id:0,gid:Date.now().toString(36)+rand(1e6).toString(36)};return g
+ const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:30,pos:0,fx:[],cards:[],items:[],spent:[],curse:0}});
+ const deck=seq(8);for(let i=7;i>0;i--){let j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
+ const g={ps,bag,deck,shop:false,ix:0,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'draw',map:rand(6),id:0,gid:Date.now().toString(36)+rand(1e6).toString(36)};return g
 }
 function confirmMap(g){if(g.phase!=='draw')return;g.phase='setup';nextSetup(g)}
 function bagLeft(g,t){return g.bag.filter(x=>x===t).length}
@@ -160,7 +164,7 @@ function openRound(g){
 }
 function beginBid(g){
  g.sub++;g.bids=[];g.actions=[];g.wins=[];g.free=null;g.solo=false;
- if(g.wait.length===1){const id=g.wait[0];g.solo=true;
+ if(g.wait.length===1&&!g.shop){const id=g.wait[0];g.solo=true;
   if(g.ps[id].bot){const b=botBid(g,id);b.bet=0;g.bids=[b];g.wins=[{id,i:b.i,bet:0}];g.free=id;g.phase='reveal';return}
   g.id=id;g.next='bid';g.phase=g.multi?'pass':'bid';return}
  nextBid(g)
@@ -193,12 +197,13 @@ function resolve(g){
  g.market.forEach((t,i)=>{
   const group=g.bids.filter(b=>b.i===i);if(!group.length)return;
   const bet=Math.max(...group.map(b=>b.bet)),ids=group.filter(b=>b.bet===bet).map(b=>b.id);
-  const id=duel(ids,g.actions,(i+1)+'번 '+fabrics[t]+' · 최고 입찰액 동점')[0];
+  const id=duel(ids,g.actions,(g.shop?antiques[t][0]:(i+1)+'번 '+fabrics[t])+' · 최고 입찰액 동점')[0];
   g.wins.push({id,bet,i});
  });
  g.phase='reveal'
 }
 function award(g){
+ if(g.shop)return awardShop(g);
  g.queue=g.wins.map(w=>({...w,t:g.market[w.i]}));
  g.freeRun??=g.ps.map(()=>0);
  for(const w of g.wins){g.ps[w.id].coins-=w.bet;g.market[w.i]=null;g.wait=g.wait.filter(i=>i!==w.id);g.freeRun[w.id]=g.free===w.id?g.freeRun[w.id]+1:0}
@@ -220,14 +225,14 @@ function nextPlace(g){
   if(!p.bot){g.phase='place';return}
   weaveTile(p,bestSpace(p.b,t).at,t);g.queue.shift()
  }
- if(g.wait.length)beginBid(g);else if(g.round<10)openRound(g);else readyRace(g)
+ if(g.wait.length)beginBid(g);else if(g.round<10)openRound(g);else openShop(g)
 }
 function place(g,i){
  if(g.phase!=='place'||!Number.isInteger(i)||g.ps[g.id].b[i]!==null)return;
  g.ps[g.id].b[i]=g.queue.shift().t;nextPlace(g)
 }
 function readyRace(g){
- g.actions=[];g.order=[];
+ g.shop=false;g.market=[];g.actions=[];g.order=[];
  for(const coins of [...new Set(g.ps.map(p=>p.coins))].sort((a,b)=>b-a)){
   const ids=g.ps.filter(p=>p.coins===coins).map(p=>p.id);
   g.order.push(...duel(ids,g.actions,'경주 순서 · 금화 '+coins+'개로 동점',true))
@@ -239,7 +244,7 @@ function startTurn(g){
  g.id=g.order[g.turn%g.ps.length];
  const fx=g.ps[g.id].fx;
  g.dice=[fx.includes(1)?8:fx.includes(0)?6:4,fx.includes(7)?0:4];
- g.values=[];g.first=null;g.phase='roll';g.sealed=affected(g,3);
+ g.values=[];g.first=null;g.plus=0;g.phase='roll';g.sealed=affected(g,3);
  g.tries=!g.sealed&&fx.includes(6)?2:0;
  g.minor=!g.sealed&&fx.includes(15)?1:0
 }
@@ -271,14 +276,16 @@ function distance(g){
  const dawn=has(14)&&(pairs[0][0]+pairs[0][1])%2?1:0;
  const mod=star+dawn+(has(5)?2:0)+(has(4)?1:0)-(has(9)?1:0),amp=has(11)?2:1;
  const terrain=affected(g,1)?-2:affected(g,5)?2:0;
- const base=Math.max(0,floor+mod*amp+terrain);
- const oasis=g.map===2&&inZone(g,g.ps[g.id].pos+base)?3:0;
- return {sum,floor,star,dawn,mod,amp,terrain,oasis,steps:base+oasis}
+ const plus=g.plus||0,curse=g.ps[g.id].curse||0;
+ const base=Math.max(0,Math.max(0,floor+mod*amp+terrain)+plus-curse);
+ const oasis=g.map===2&&inZone(g,g.ps[g.id].pos+base)?4:0;
+ return {sum,floor,star,dawn,mod,amp,terrain,plus,curse,oasis,steps:base+oasis}
 }
 function accept(g){
  if(g.phase!=='choose')return;
  if(canExtra(g)){g.first=g.values;g.values=[];g.phase='bonus';return}
- let p=g.ps[g.id],d=distance(g);g.last={id:g.id,from:p.pos,...d};p.pos=Math.min(route(g).end,p.pos+d.steps);g.phase='move'
+ if(g.ps[g.id].items?.some(a=>a===3||a===7)){g.phase='final';return}
+ launch(g,distance(g))
 }
 function arrive(g){
  if(g.ps[g.id].pos>=route(g).end)g.phase='won';else{g.turn++;startTurn(g)}
@@ -287,4 +294,125 @@ function botReroll(g){
  if(canExtra(g))return -1;
  const a=fixedPair(g,g.values);
  return [0,1].filter(i=>rerollable(g,i)&&a[i]<(g.dice[i]+1)/2).sort((i,j)=>a[i]-a[j]-(g.dice[i]-g.dice[j])/2)[0]??-1
+}
+
+// ---- 신비한 골동품 상점 (11~12라운드) ----
+const antiques=[
+ ['차원의 손거울','굴림 대신','앞으로 8칸 이내에 있는 상대 한 명과 위치를 바꾸고 차례를 마칩니다.','instead'],
+ ['봉인된 요술램프','굴림 대신','양탄자 마법 없이 9칸 이동합니다. 맵 효과는 그대로 적용합니다.','instead'],
+ ['회귀의 모래시계','굴림 후','고정된 눈을 제외하고 모두 다시 굴립니다. 새로 나온 눈을 사용합니다.','after'],
+ ['로크의 깃털','굴림 확정 후','이번 차례 이동 거리 +4. 황금의 증폭은 적용하지 않습니다.','final'],
+ ['운명의 주판','굴림 후','고정되지 않은 주사위 하나를 최댓값으로 바꾼 뒤 마법을 적용합니다.','after'],
+ ['사막왕의 향로','굴림 전','상대 한 명의 다음 이동 거리 −3. 중첩할 수 없으며 최소 0칸입니다.','pre'],
+ ['술탄의 나침반','굴림 대신','바로 앞 상대를 향해 최대 10칸 이동하고 차례를 마칩니다. 상대는 그대로입니다.','instead'],
+ ['천일야화의 양피지','굴림 확정 후','이번 이동 거리를 1~3칸 늘리거나 줄입니다. 황금의 증폭은 적용하지 않습니다.','final']
+];
+function openShop(g){
+ g.round++;g.shop=true;g.deck??=seq(8);
+ g.market=g.deck.splice(0,g.ps.length-1);g.wait=seq(g.ps.length);g.sub=0;g.queue=[];beginBid(g)
+}
+function antiqueValue(g,id,a){
+ const p=g.ps[id],fx=p.fx?.length?p.fx:magic(p.b);
+ const v=[1.05,1.15,.9,1,.95,.8,1.05,.85][a];
+ if(a===2&&fx.includes(7))return v*.8;
+ if(a===4&&fx.includes(1))return v*1.15;
+ return v
+}
+function shopBid(g,id){
+ const p=g.ps[id];
+ const pick=g.market.map((a,i)=>a==null?null:{i,v:antiqueValue(g,id,a)+Math.random()*.5}).filter(Boolean).sort((x,y)=>y.v-x.v)[0];
+ const share=g.round===12?.5:.3,others=g.ps.filter(q=>q.id!==id).map(q=>q.coins);
+ let bet=Math.round(p.coins*share*pick.v*(.6+Math.random()*.8));
+ // Keep a lead in coins when it is close, since coins decide the race order.
+ if(others.length&&p.coins-bet<Math.max(...others)&&p.coins>=Math.max(...others)&&Math.random()<.5)bet=Math.max(0,Math.min(bet,p.coins-Math.max(...others)));
+ if(Math.random()<.08)bet=0;
+ return {id,i:pick.i,bet:clamp(bet,0,p.coins)}
+}
+function awardShop(g){
+ g.queue=[];g.got??=[];
+ for(const w of g.wins){const p=g.ps[w.id];p.coins-=w.bet;p.items=p.items||[];p.items.push(g.market[w.i]);g.got.push({id:w.id,a:g.market[w.i],bet:w.bet,round:g.round});g.market[w.i]=null;g.wait=g.wait.filter(i=>i!==w.id)}
+ if(g.market.some(a=>a!=null)&&g.wait.length>1)beginBid(g);
+ else if(g.round<12)openShop(g);
+ else readyRace(g)
+}
+function launch(g,d){
+ const p=g.ps[g.id];g.last={id:g.id,from:p.pos,...d};p.pos=Math.min(route(g).end,p.pos+d.steps);
+ if(d.curse!==undefined)p.curse=0;g.phase='move'
+}
+function ahead(g){
+ const me=g.ps[g.id],xs=g.ps.filter(q=>q.id!==me.id&&q.pos>me.pos);
+ if(!xs.length)return null;const m=Math.min(...xs.map(q=>q.pos));return xs.find(q=>q.pos===m)
+}
+function itemTargets(g,a){
+ const me=g.ps[g.id];
+ if(a===0)return g.ps.filter(q=>q.id!==me.id&&q.pos>me.pos&&q.pos-me.pos<=8).map(q=>q.id);
+ if(a===5)return g.ps.filter(q=>q.id!==me.id&&!q.curse).map(q=>q.id);
+ if(a===4)return [0,1].filter(i=>g.dice[i]&&g.values[i]<g.dice[i]);
+ if(a===7)return [-3,-2,-1,1,2,3];
+ return null
+}
+function canUse(g,a){
+ const p=g.ps[g.id];
+ if(!p||!p.items?.includes(a))return false;
+ const when=antiques[a][3],fresh=g.phase==='roll'&&!g.first&&!g.values.length;
+ if(when==='pre'||when==='instead'){
+  if(!fresh)return false;
+  if(a===6)return !!ahead(g);
+  if(a===0||a===5)return itemTargets(g,a).length>0;
+  return true
+ }
+ if(when==='after'){
+  if(g.phase!=='choose')return false;
+  if(a===4)return itemTargets(g,4).length>0;
+  return g.dice.some(d=>d)
+ }
+ return g.phase==='final'
+}
+function useItem(g,a,x){
+ if(!canUse(g,a))return false;
+ const p=g.ps[g.id],end=route(g).end,opts=itemTargets(g,a);
+ if(opts&&!opts.includes(x))return false;
+ p.items.splice(p.items.indexOf(a),1);p.spent=[...(p.spent||[]),a];g.ix=(g.ix||0)+1;
+ g.usedItem={id:p.id,a,x,ix:g.ix};
+ const label=antiques[a][0];
+ if(a===0){const q=g.ps[x],from=p.pos;g.last={id:p.id,from,steps:q.pos-from,item:a,label:label+' · '+q.name+' 님과 자리 바꿈',swap:q.id};p.pos=q.pos;q.pos=from;g.phase='move';return true}
+ if(a===1){const curse=p.curse||0,terrain=affected(g,1)?-2:affected(g,5)?2:0;const base=Math.max(0,9+terrain-curse);const oasis=g.map===2&&inZone(g,p.pos+base)?4:0;launch(g,{item:a,label:label+' · 9칸',terrain,curse,oasis,steps:base+oasis});return true}
+ if(a===6){const q=ahead(g),curse=p.curse||0;launch(g,{item:a,label:label+' · '+q.name+' 님 쪽으로',curse,steps:Math.max(0,Math.min(10,q.pos-p.pos)-curse)});return true}
+ if(a===5){g.ps[x].curse=3;return true}
+ if(a===2){g.values=g.dice.map((d,i)=>d?roll(d):g.values[i]);return true}
+ if(a===4){g.values[x]=g.dice[x];return true}
+ if(a===3){g.plus=(g.plus||0)+4;return true}
+ if(a===7){g.plus=(g.plus||0)+x;return true}
+ return false
+}
+function finalMove(g){if(g.phase!=='final')return false;launch(g,distance(g));return true}
+// Bots: returns [antique, target] or null.
+function botItem(g){
+ const p=g.ps[g.id],end=route(g).end,has=a=>canUse(g,a),left=end-p.pos;
+ if(!p.items?.length)return null;
+ if(g.phase==='roll'){
+  if(has(5)){const t=g.ps.filter(q=>q.id!==p.id&&!q.curse).sort((a,b)=>b.pos-a.pos)[0];if(t&&t.pos>=Math.max(8,p.pos-4))return [5,t.id]}
+  if(has(0)){const t=itemTargets(g,0).map(i=>g.ps[i]).sort((a,b)=>b.pos-a.pos)[0];if(t&&t.pos-p.pos>=5)return [0,t.id]}
+  const exp=(g.dice[0]+1)/2+(g.dice[1]?(g.dice[1]+1)/2:5)+(p.fx.includes(5)?2:0)+(p.fx.includes(4)?1:0);
+  if(has(6)){const q=ahead(g);if(q&&q.pos-p.pos>=Math.max(8,exp+2))return [6]}
+  if(has(1)&&(exp<7&&Math.random()<.4||left<=9&&exp<left))return [1]
+  return null
+ }
+ if(g.phase==='choose'){
+  if(canExtra(g))return null;
+  const free=[0,1].filter(i=>g.dice[i]);
+  if(has(4)){const i=free.sort((i,j)=>(g.dice[j]-g.values[j])-(g.dice[i]-g.values[i]))[0];if(i!=null&&g.dice[i]-g.values[i]>=3)return [4,i]}
+  if(has(2)){const got=free.reduce((s,i)=>s+g.values[i],0),avg=free.reduce((s,i)=>s+(g.dice[i]+1)/2,0);if(got<=avg-2)return [2]}
+  return null
+ }
+ if(g.phase==='final'){
+  const d=distance(g);
+  if(has(3)&&(d.steps+4>=left||d.steps<6))return [3];
+  if(has(7)){
+   for(const k of [3,2,1])if(d.steps<left&&d.steps+k>=left)return [7,k];
+   if(g.map===2)for(const k of [3,2,1,-1,-2,-3]){const n=p.pos+d.steps-d.oasis+k;if(!d.oasis&&inZone(g,n))return [7,k]}
+   if(d.steps<5)return [7,3]
+  }
+ }
+ return null
 }

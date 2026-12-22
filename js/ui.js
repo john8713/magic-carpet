@@ -55,7 +55,7 @@ function header(text,race=false){
 }
 function toast(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').className='show';toastTimer=setTimeout(()=>$('#toast').className='',2050)}
 function home(keepRoom=false){
- stopGuide(false);
+ stopGuide(false);shop.close();
  ceremony.reset();metal.reset();
  if(!keepRoom&&net.mode!=='local')netClose();music('title');serial++;active=false;rolling=false;clearTimeout(clockTimer);cancelAnimationFrame(skyFrame);box.close();document.body.className='home';
  $('#ambient').innerHTML=seq(47).map(i=>'<i style="top:'+rand(100)+'%;left:'+rand(99)+'%;width:'+(1+rand(3))+'px;aspect-ratio:1;animation-delay:-'+rand(8)+'s;animation-duration:'+(4+rand(6))+'s"></i>').join('');
@@ -72,12 +72,13 @@ function spellGuide(k){
 }
 function help(tab=0){
  const pages=[
- '<h3>왕궁에 가장 먼저 도착하세요</h3><p>경매로 모은 천을 이어 양탄자를 짜고, 완성한 문양의 마법으로 하늘길을 날아보세요. 일반 게임에서는 2~5인 중 참가 인원을 정하고 캐릭터를 고릅니다. 나머지는 컴퓨터가 맡습니다. 온라인에서는 같은 방에 모인 뒤 방장이 게임을 시작합니다. 각자 캐릭터를 고르고 ‘선택 확정’을 누르세요. 먼저 확정한 사람에게 우선권이 있습니다.</p><h3>01　양탄자 준비</h3><p>추첨으로 정해진 맵을 확인하세요. 각자 금화 20개를 받고 주머니에서 원하는 천 두 장을 골라 제작판의 5번과 8번 칸에 놓습니다. 같은 종류의 천을 두 장 골라도 됩니다. 주머니에는 인원에 따라 처음에 34장, 48장, 62장, 76장이 들어 있습니다.</p><h3>02　비밀 경매</h3><p>시장에 참가자 수보다 한 장 더 많은 천을 펼칩니다. 같은 종류의 천도 번호로 구별하세요. 원하는 천의 번호와 입찰액을 다른 사람에게 보이지 않게 정합니다. 금화가 없어도 입찰액을 0으로 정해 참여할 수 있습니다.</p><p>각 천에 가장 높은 금액을 제시한 사람이 낙찰받습니다. 같은 천에 최고액을 제시한 사람이 여럿이면 동점자끼리 D4를 굴립니다. 가장 큰 눈이 나온 사람이 낙찰받고, 다시 비기면 그 사람들끼리만 다시 굴립니다. 낙찰자만 금화를 냅니다.</p><h3>03　천 놓기</h3><p>낙찰받은 천을 빈칸에 놓으세요. 한 번 놓은 천은 옮길 수 없습니다. 아직 천을 얻지 못한 사람끼리 남은 천에 다시 입찰합니다. 한 명만 남으면 두 장 중 하나를 무료로 고릅니다. 마지막 한 장은 버립니다. 이렇게 10라운드를 진행하면 양탄자가 완성됩니다.</p>',
+ '<h3>왕궁에 가장 먼저 도착하세요</h3><p>경매로 모은 천을 이어 양탄자를 짜고, 완성한 문양의 마법으로 하늘길을 날아보세요. 일반 게임에서는 2~5인 중 참가 인원을 정하고 캐릭터를 고릅니다. 나머지는 컴퓨터가 맡습니다. 온라인에서는 같은 방에 모인 뒤 방장이 게임을 시작합니다. 각자 캐릭터를 고르고 ‘선택 확정’을 누르세요. 먼저 확정한 사람에게 우선권이 있습니다.</p><h3>01　양탄자 준비</h3><p>추첨으로 정해진 맵을 확인하세요. 각자 금화 30개를 받고 주머니에서 원하는 천 두 장을 골라 제작판의 5번과 8번 칸에 놓습니다. 같은 종류의 천을 두 장 골라도 됩니다. 주머니에는 인원에 따라 처음에 34장, 48장, 62장, 76장이 들어 있습니다.</p><h3>02　비밀 경매</h3><p>시장에 참가자 수보다 한 장 더 많은 천을 펼칩니다. 같은 종류의 천도 번호로 구별하세요. 원하는 천의 번호와 입찰액을 다른 사람에게 보이지 않게 정합니다. 금화가 없어도 입찰액을 0으로 정해 참여할 수 있습니다.</p><p>각 천에 가장 높은 금액을 제시한 사람이 낙찰받습니다. 같은 천에 최고액을 제시한 사람이 여럿이면 동점자끼리 D4를 굴립니다. 가장 큰 눈이 나온 사람이 낙찰받고, 다시 비기면 그 사람들끼리만 다시 굴립니다. 낙찰자만 금화를 냅니다.</p><h3>03　천 놓기</h3><p>낙찰받은 천을 빈칸에 놓으세요. 한 번 놓은 천은 옮길 수 없습니다. 아직 천을 얻지 못한 사람끼리 남은 천에 다시 입찰합니다. 한 명만 남으면 두 장 중 하나를 무료로 고릅니다. 마지막 한 장은 버립니다. 이렇게 10라운드를 진행하면 양탄자가 완성됩니다.</p><h3>04　신비한 골동품 상점</h3><p>11라운드와 12라운드에는 상인 하킴의 상점에서 골동품을 경매합니다. 라운드마다 참가자 수보다 하나 적은 골동품이 나옵니다. 여덟 가지 골동품을 섞어 공개하므로 한 게임에서 같은 골동품은 다시 나오지 않습니다.</p><p>천 경매처럼 원하는 골동품 하나와 입찰액을 몰래 정합니다. 0개 입찰도 할 수 있습니다. 가장 높은 금액이 낙찰되고, 동점이면 D4를 굴립니다. 낙찰자만 금화를 냅니다. 한 라운드에 한 사람은 골동품을 하나만 얻습니다. 낙찰받지 못한 사람은 남은 골동품에 다시 입찰하고, 골동품이 모두 팔리면 라운드가 끝납니다. 그래서 라운드마다 한 사람은 빈손으로 돌아갑니다. 무료로 가져가는 규칙은 없습니다. 다음 라운드에는 모두 다시 참여합니다.</p><p>남은 금화는 경주 출발 순서를 정하므로 아껴 두는 것도 전략입니다.</p>',
  '<p class="small">문양에 표시된 칸을 같은 종류의 천으로 채우세요. ㄱ자는 어느 방향으로 놓아도 됩니다.</p><h3>마법의 우선순위</h3><p>같은 천으로 만든 마법도 한 칸도 겹치지 않으면 함께 적용됩니다. 칸을 공유하면 더 높은 단계의 마법이 우선합니다. 같은 마법을 여러 번 완성해도 효과는 한 번만 적용됩니다. 같은 문양을 놓을 수 있는 자리가 여러 곳이면 상위 마법부터 가능한 한 많이 적용되도록 자동으로 고릅니다.</p><p>예를 들어 1~9번 칸을 모두 신기루로 채우면 1·3·5·7·9번의 운명의 교차와 2·4·6·8번의 환영이 함께 적용됩니다. 오른쪽 주사위는 5로 고정하고 왼쪽 주사위는 두 번까지 다시 굴릴 수 있습니다.</p><h3>별도로 적용하는 마법</h3><p>달의 저주와 황금의 증폭은 예외입니다. 달의 저주는 초승달이나 달의 인도와, 황금의 증폭은 행운의 축복이나 왕의 총애와 함께 적용됩니다.</p><p>완성한 문양의 카드는 양탄자 아래에 모입니다. 획득한 카드는 양탄자 아래나 수집 마법 도감에서 3D로 볼 수 있습니다. 보관 중인 카드는 경주에 영향을 주지 않습니다.</p><div class="guide gap">'+seq(6).flatMap(t=>[12+t,2*t,2*t+1]).map(spellGuide).join('')+'</div>',
  '<h3>출발 순서</h3><p>남은 금화가 많은 사람부터 차례로 출발합니다. 금화 수가 같으면 D4를 굴려 더 큰 눈이 나온 사람이 먼저 출발합니다. 이 순서는 경주가 끝날 때까지 유지됩니다. 기본 출발점은 0번 칸입니다. 행운의 축복을 얻으면 4번 칸에서, 왕의 총애를 얻으면 10번 칸에서 출발합니다. 두 문양이 겹치지 않으면 10칸과 4칸을 더해 14번 칸에서 출발합니다. 겹치면 왕의 총애만 적용합니다.</p><h3>주사위와 재굴림</h3><p>기본 주사위는 D4 두 개입니다. 순풍은 왼쪽 주사위를 D6으로, 폭풍은 D8로 바꿉니다. 운명의 교차는 오른쪽 주사위의 눈을 5로 고정합니다. 고정된 주사위는 다시 굴릴 수 없습니다.</p><p>환영을 쓰면 매 차례 주사위 하나씩 최대 두 번 다시 굴릴 수 있습니다. 작은 환영은 1이 나온 주사위 하나를 매 차례 한 번만 다시 굴릴 수 있습니다.</p><h3>산들바람과 쌍성</h3><p>산들바람이 있으면 왼쪽 주사위에서 나온 1을 3으로 처리합니다. 순풍이나 폭풍과 칸이 겹치지 않으면 교체한 주사위에도 산들바람이 적용됩니다. 재굴림을 마친 뒤 이 효과를 적용하고 두 눈의 합과 더블 여부를 확인합니다.</p><p>별의 기적이나 쌍둥이 별이 발동하면 한 번 더 굴려 처음 결과에 더합니다. 추가 굴림은 한 차례에 한 번뿐입니다. 재굴림은 남은 횟수만큼만 할 수 있습니다.</p><h3>이동과 승리</h3><p>모든 굴림을 합산한 뒤 가장 높은 최솟값을 적용합니다. 찬란한 태양과 태양의 가호가 서로 다른 칸에서 완성되면 총 3칸을 더 갑니다. 황금의 증폭은 마법으로 더하거나 빼는 칸 수만 두 배로 늘립니다. 예를 들어 두 눈의 합이 5이고 태양의 가호와 황금의 증폭이 있으면 7칸 이동합니다.</p><p>맵에 따른 이동 거리 보정은 마지막에 적용합니다. 이동 거리는 0칸보다 작아지지 않습니다. 여러 명이 같은 칸에 머물 수 있습니다. 결승점에 가장 먼저 도착하거나 결승점을 지나면 바로 승리합니다.</p>'
  ];
+ pages.push('<p class="small">골동품은 한 번만 쓸 수 있습니다. 경주에서 자기 차례에 쓸 수 있는 시점이 되면 카드가 빛납니다. 같은 차례에 시점이 다른 골동품을 함께 써도 됩니다.</p><div class="antiqueList">'+antiques.map((x,a)=>antiqueInfo(a)).join('')+'</div>');
  pages.push('<div class="guide">'+routes.map(m=>routeCard(m)).join('')+'</div>');
- popup('게임 방법','<div class="seg" style="margin-top:0">'+['제작·경매','마법 목록','경주','맵'].map((x,i)=>'<button data-a="help:'+i+'" class="'+(tab===i?'on':'')+'">'+x+'</button>').join('')+'</div><div class="copy">'+pages[tab]+'</div><p class="small gap">규칙서 2.1 · 한 기기에서 플레이할 때만 게임이 자동으로 저장됩니다.</p>',true)
+ popup('게임 방법','<div class="seg" style="margin-top:0">'+['제작·경매','마법 목록','경주','골동품','맵'].map((x,i)=>'<button data-a="help:'+i+'" class="'+(tab===i?'on':'')+'">'+x+'</button>').join('')+'</div><div class="copy">'+pages[tab]+'</div><p class="small gap">규칙서 2.6 · 한 기기에서 플레이할 때만 게임이 자동으로 저장됩니다.</p>',true)
 }
 function rug(b,placeMode=false){
  return '<div class="rug"><div class="back"></div>'+b.map((t,i)=>{let empty=t==null,sel=empty&&slot===i&&placeMode,tag=empty&&placeMode?'button':'div';
@@ -126,7 +127,7 @@ function drawEffect(){
 }
 function build(){
  const p=g.ps[myId()],phase=g.phase;
- const top=header('<button class="mapInfo" data-a="mapInfo">'+route(g).name+' · '+route(g).end+'칸</button><span class="eyebrow">'+(g.round?g.round+' / 10':'게임 준비')+'</span>');
+ const top=header('<button class="mapInfo" data-a="mapInfo">'+route(g).name+' · '+route(g).end+'칸</button><span class="eyebrow">'+(g.round>10?'골동품 상점 '+(g.round-10)+' / 2':g.round?g.round+' / 10':'게임 준비')+'</span>');
  if(phase==='draw')return drawView();
  if(phase==='pass')return top+'<div class="centerPanel"><div class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 차례</h2><p class="gap muted">해당 플레이어에게 기기를 넘겨주세요. 다른 분들은 잠시 화면에서 눈을 떼 주세요.</p>'+btn(g.next==='setup'?'첫 두 장 고르기':g.solo?'남은 천 고르기':'입찰하기','unveil','primary full gap')+'</div></div>';
  let right='',player=phase==='reveal'?(g.ps.find(x=>!x.bot)||g.ps[0]):p;
@@ -175,24 +176,46 @@ function setupView(p){
 function comboOpen(){return comboPref??!matchMedia('(max-width:740px)').matches}
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('combo'))comboPref=e.target.open},true);
 function ready(){
- return header('경주 준비')+'<div class="centerPanel"><div class="pane"><div class="center"><h2>양탄자가 완성되었습니다</h2><p class="small gap">남은 금화가 많은 사람부터 출발합니다. 이름을 누르면 양탄자와 카드를 볼 수 있습니다.</p></div><div class="gap">'+g.order.map((id,i)=>'<button class="readyItem" data-a="inspect:'+id+'"><strong>'+(i+1)+'</strong>'+badge(id)+'<span class="name truncate">'+escapeHtml(g.ps[id].name)+'</span>'+coins(g.ps[id].coins)+chips(g.ps[id].fx,'기본 굴림',false)+'<span class="small">'+g.ps[id].pos+'번 칸</span></button>').join('')+'</div>'+duelView()+btn('경주 시작','race','full primary gap','play')+'</div></div>'
+ return header('경주 준비')+'<div class="centerPanel"><div class="pane"><div class="center"><h2>양탄자가 완성되었습니다</h2><p class="small gap">남은 금화가 많은 사람부터 출발합니다. 경주 중에는 양탄자 마법과 함께 상점에서 얻은 골동품을 쓸 수 있습니다. 이름을 누르면 양탄자와 카드를 볼 수 있습니다.</p></div><div class="gap">'+g.order.map((id,i)=>'<button class="readyItem" data-a="inspect:'+id+'"><strong>'+(i+1)+'</strong>'+badge(id)+'<span class="name truncate">'+escapeHtml(g.ps[id].name)+'</span>'+coins(g.ps[id].coins)+chips(g.ps[id].fx,'기본 굴림',false)+relics(g.ps[id])+'<span class="small">'+g.ps[id].pos+'번 칸</span></button>').join('')+'</div>'+duelView()+btn('경주 시작','race','full primary gap','play')+'</div></div>'
 }
 function mathLine(d){
- return '합 '+d.sum+(d.floor>d.sum?' → 최소 '+d.floor:'')+(d.mod?(d.mod>0?' + ':' − ')+Math.abs(d.mod)+(d.amp===2?' × 2':''):'')+(d.terrain?' · 맵 '+(d.terrain>0?'+2':'−2'):'')+(d.oasis?' · 오아시스 +3':'')
+ return (d.label?escapeHtml(d.label):'합 '+d.sum+(d.floor>d.sum?' → 최소 '+d.floor:'')+(d.mod?(d.mod>0?' + ':' − ')+Math.abs(d.mod)+(d.amp===2?' × 2':''):''))+(d.plus?' · 골동품 '+(d.plus>0?'+':'−')+Math.abs(d.plus):'')+(d.terrain?' · 맵 '+(d.terrain>0?'+2':'−2'):'')+(d.curse?' · 향로 −'+d.curse:'')+(d.oasis?' · 오아시스 +'+d.oasis:'')
 }
+function relics(p,live=false,act=live){
+ const held=[...(p.items||[]).map(a=>[a,0]),...(p.spent||[]).map(a=>[a,1])];
+ if(!held.length)return '';
+ return '<span class="relics">'+held.map(([a,used])=>{
+  const ok=act&&!used&&canUse(g,a),tag=live?'button':'span';
+  return '<'+tag+' class="relic'+(used?' used':'')+(ok?' ready':'')+'"'+(live?' data-a="'+(ok?'use:'+a:'antique:'+a)+'"':'')+' title="'+antiques[a][0]+(used?' · 사용함':' · '+antiques[a][1])+'"><img src="'+shop.thumb(a)+'" alt="'+antiques[a][0]+'">'+(live&&!used?'<span>'+antiques[a][0]+'<small>'+antiques[a][1]+'</small></span>':'')+'</'+tag+'>'}).join('')+'</span>'
+}
+function antiqueInfo(a){
+ return '<div class="antiqueInfo"><img src="'+shop.thumb(a)+'" alt=""><div><h3>'+antiques[a][0]+'</h3><p class="gold small">'+antiques[a][1]+' · 일회용</p><p>'+antiques[a][2]+'</p></div></div>'
+}
+function useChoice(a){
+ const me=g.ps[g.id],opts=itemTargets(g,a);
+ const label=x=>a===4?(x?'오른쪽':'왼쪽')+' 주사위 · D'+g.dice[x]+' '+g.values[x]+' → '+g.dice[x]:a===7?(x>0?'+':'−')+Math.abs(x)+'칸 · 총 '+Math.max(0,distance(g).steps-distance(g).oasis+x)+'칸':escapeHtml(g.ps[x].name)+' · '+g.ps[x].pos+'번 칸'+(a===0?' ('+(g.ps[x].pos-me.pos)+'칸 앞)':'');
+ popup(antiques[a][0],antiqueInfo(a)+'<div class="choiceList gap">'+opts.map(x=>btn(label(x),'use:'+a+'.'+x,'full')).join('')+'</div>'+btn('취소','close','full gap'))
+}
+function useAct(a,x){
+ if(rolling||!useItem(g,a,x))return false;
+ box.open&&box.close();
+ if(a===2||a===4){g.rollSeq=(g.rollSeq||0)+1;g.rollIdx=a===2?-1:x;rolling=true;render(false);animateDice(g.rollIdx,()=>{rolling=false;render(false)});return true}
+ render();return true
+}
+let itemSeen=0;
 function race(){
- const p=g.ps[g.id],phase=g.phase,choose=phase==='choose',moving=phase==='move',bonus=phase==='bonus',finish=phase==='won',isBot=p.bot||(g.online&&g.id!==net.seat);
+ const p=g.ps[g.id],phase=g.phase,choose=phase==='choose',moving=phase==='move',bonus=phase==='bonus',finish=phase==='won',isBot=p.bot||(g.online&&g.id!==net.seat),final=phase==='final';
  const m=route(g),end=m.end;const names=g.order.slice().sort((a,b)=>g.ps[b].pos-g.ps[a].pos);
- const leader='<div class="raceHud">'+names.map(id=>'<button class="row stand '+(id===p.id?'on':'')+'" data-a="inspect:'+id+'" style="--pc:'+inks[riderOf(id)]+'">'+badge(id)+pname(id)+'<span class="grow"></span><b>'+g.ps[id].pos+'</b><span class="small">/'+end+'</span><i style="width:'+g.ps[id].pos/end*100+'%"></i></button>').join('')+'</div>';
+ const leader='<div class="raceHud">'+names.map(id=>'<button class="row stand '+(id===p.id?'on':'')+'" data-a="inspect:'+id+'" style="--pc:'+inks[riderOf(id)]+'">'+badge(id)+pname(id)+(g.ps[id].items?.length?'<span class="pips" title="골동품 '+g.ps[id].items.length+'개">'+g.ps[id].items.map(()=>'◆').join('')+'</span>':'')+(g.ps[id].curse?'<span class="pips curse" title="향로 −3">♨</span>':'')+'<span class="grow"></span><b>'+g.ps[id].pos+'</b><span class="small">/'+end+'</span><i style="width:'+g.ps[id].pos/end*100+'%"></i></button>').join('')+'</div>';
  const last=g.last;
  const notice=last?'<div class="raceNotice">'+escapeHtml(g.ps[last.id].name)+' · '+mathLine(last)+'<br><strong>'+last.from+'번 칸에서 '+Math.min(end,last.from+last.steps)+'번 칸으로 이동</strong></div>':'';
- let message=bonus?'쌍성 발동 · 추가 굴림':choose?(canExtra(g)?'쌍성 발동 · 한 번 더 굴립니다':mathLine(distance(g))):moving?last.steps+'칸 비행 중':isBot?(p.bot?'컴퓨터가 준비 중입니다':escapeHtml(p.name)+' 님이 굴릴 차례입니다'):'주사위를 굴려 주세요';
- if(!choose&&!moving&&inZone(g,p.pos)&&m.id!==2)message=m.label+' · '+['','이동 −2','','재굴림·추가 굴림 불가','최소 5','이동 +2'][m.id];
+ let message=final?mathLine(distance(g))+' · 이동 전에 골동품을 쓸 수 있습니다':bonus?'쌍성 발동 · 추가 굴림':choose?(canExtra(g)?'쌍성 발동 · 한 번 더 굴립니다':mathLine(distance(g))):moving?last.steps+'칸 비행 중':isBot?(p.bot?'컴퓨터가 준비 중입니다':escapeHtml(p.name)+' 님이 굴릴 차례입니다'):'주사위를 굴려 주세요';
+ if(!choose&&!moving&&!final&&inZone(g,p.pos)&&m.id!==2)message=m.label+' · '+['','이동 −2','','재굴림·추가 굴림 불가','최소 5','이동 +2'][m.id];
  if(rolling)message='주사위를 굴리는 중…';
  const dice='<div class="diceSet">'+g.dice.map((n,i)=>'<div class="dieSlot"><canvas class="die" data-sides="'+n+'" data-num="'+(g.values[i]??(n||5))+'"></canvas><div class="face">'+(n?'D'+n+(g.values.length&&!rolling?' · '+g.values[i]+(fixedPair(g,g.values)[i]!==g.values[i]?' → 3':''):''):'5로 고정')+'</div>'+(!isBot&&(p.fx.includes(6)||p.fx.includes(15))&&!moving?'<div class="dieChoice">'+(choose&&!rolling&&rerollable(g,i)?btn('재굴림','reroll:'+i,'slim'):'')+'</div>':'')+'</div>').join('')+'</div>';
- let action=isBot||moving||rolling?'':choose?btn(canExtra(g)?'추가 굴림':distance(g).steps+'칸 이동','accept','primary',canExtra(g)?'dice':'play'):btn(bonus?'추가 굴림':'주사위 굴리기','roll','primary','dice');
+ let action=isBot||moving||rolling?'':final?btn(distance(g).steps+'칸 이동','fly','primary','play'):choose?btn(canExtra(g)?'추가 굴림':distance(g).steps+'칸 이동','accept','primary',canExtra(g)?'dice':'play'):btn(bonus?'추가 굴림':'주사위 굴리기','roll','primary','dice');
  if(rolling&&!isBot)action='<button class="btn primary" disabled>굴리는 중…</button>';
- let bottom='<div class="raceBottom"><div class="grow"><h3>'+escapeHtml(p.name)+' 님의 차례</h3><div class="small">'+message+'</div>'+(g.first?'<div class="small gold">첫 굴림 '+fixedPair(g,g.first).join(' + ')+'</div>':'')+chips(p.fx,'기본 양탄자')+((g.tries||g.minor)&&choose&&!rolling?'<div class="small gold">'+(g.tries?'재굴림 '+g.tries+'회 ':'')+(g.minor?'작은 환영 1회':'')+'</div>':'')+'</div>'+dice+action+'</div>';
+ let bottom='<div class="raceBottom"><div class="grow"><h3>'+escapeHtml(p.name)+' 님의 차례</h3><div class="small">'+message+'</div>'+(g.first?'<div class="small gold">첫 굴림 '+fixedPair(g,g.first).join(' + ')+'</div>':'')+chips(p.fx,'기본 양탄자')+(p.curse&&!moving?'<div class="small curseNote">사막왕의 향로 · 다음 이동 −'+p.curse+'</div>':'')+relics(p,true,!isBot&&!rolling&&!moving)+((g.tries||g.minor)&&choose&&!rolling?'<div class="small gold">'+(g.tries?'재굴림 '+g.tries+'회 ':'')+(g.minor?'작은 환영 1회':'')+'</div>':'')+'</div>'+dice+action+'</div>';
  if(finish)bottom='<div class="ceremonyUI"><button class="skipCut" data-a="skipCeremony">건너뛰기 '+icon('speed')+'</button><div class="awardLine" role="status"><small>왕궁 시상식</small><b>'+escapeHtml(p.name)+' 님, 우승을 축하합니다!</b></div></div><div class="win"><section class="pane center">'+ornament()+'<h2>'+escapeHtml(p.name)+' 님의 승리!</h2><p class="muted">가장 먼저 왕궁에 도착했습니다.</p><div class="gap">'+names.map((i,j)=>'<button class="readyItem" data-a="inspect:'+i+'"><strong>'+(j+1)+'위</strong>'+badge(i)+pname(i)+'<span class="grow"></span><b>'+g.ps[i].pos+'칸</b></button>').join('')+'</div><div class="row gap">'+btn('처음 화면','home','grow')+btn('한 판 더','again','primary grow','restart')+'</div><button class="replayCut" data-a="replayCeremony">'+icon('play')+'시상식 다시 보기</button></section></div>';
  return header('<span class="eyebrow">'+(1+Math.floor(g.turn/g.ps.length))+'회차</span><button data-a="mapInfo">'+m.name+' · '+end+'칸</button>',true)+leader+notice+bottom
 }
@@ -267,12 +290,14 @@ function render(reset=true){
  ceremony.sync(g);metal.sync(g);progress.sync(g);
  clearTimeout(clockTimer);serial++;active=true;
  if(reset){slot=-1;pick=-1;bet=0;s5=-1;s8=-1}
- save();pushState();const isRace=['roll','choose','bonus','move','won'].includes(g.phase);music(isRace?'race':'title');
+ save();pushState();const isRace=['roll','choose','bonus','final','move','won'].includes(g.phase);music(isRace?'race':'title');
  const bodyClass=isRace?'racing map'+g.map+(g.phase==='won'?' victory'+(ceremony.playing?' presenting':''):''):'playing';
  if(document.body.className!==bodyClass)document.body.className=bodyClass;
  if($('#ambient').childElementCount)$('#ambient').replaceChildren();
  if(isRace)mountRace();
- else{app.innerHTML=g.phase==='ready'?ready():build();skyLoop()}
+ else{app.innerHTML=g.shop?'':g.phase==='ready'?ready():build();skyLoop()}
+ shop.sync(g);
+ if(g.usedItem&&g.usedItem.ix!==itemSeen){if(itemSeen||isRace)toast(g.ps[g.usedItem.id].name+' · '+antiques[g.usedItem.a][0]+' 사용');itemSeen=g.usedItem.ix}
  if(g.phase!=='draw'&&$('.bar')&&!$('.bar .phoneMap'))$('.bar').insertAdjacentHTML('beforeend','<button class="phoneMap" data-a="mapInfo">'+route(g).name+'</button>');
  if(reset)window.scrollTo(0,0);
  if(!isRace){if(g.phase==='draw'){drawEffect();return}
@@ -290,8 +315,9 @@ function render(reset=true){
   if(net.mode!=='client')later(()=>{flight=null;arrive(g);render()},fast?duration/.38+150:duration+330);return
  }
  if(g.ps[g.id].bot&&net.mode!=='client'){
-  if(g.phase==='choose')later(()=>{const r=botReroll(g);if(r>=0)doRoll(r);else take()},850);
-  else later(()=>doRoll(),840)
+  if(g.phase==='choose')later(()=>{const r=botReroll(g);if(r>=0){doRoll(r);return}const it=botItem(g);if(it)useAct(it[0],it[1]);else take()},850);
+  else if(g.phase==='final')later(()=>{const it=botItem(g);if(it)useAct(it[0],it[1]);else{finalMove(g);render()}},700);
+  else later(()=>{const it=g.phase==='roll'?botItem(g):null;if(it)useAct(it[0],it[1]);else doRoll()},840)
  }
 }
 function doRoll(i=-1){
@@ -303,12 +329,14 @@ function take(){if(rolling||g.phase!=='choose')return;accept(g);if(g.phase==='bo
 function setAmount(v){bet=clamp(Math.round(v),0,g.ps[myId()].coins);$('#amount').value=bet;$('#total').innerHTML=coins(bet)}
 function go(a){
  const [act,arg]=a.split(':'),i=Number(arg);
+ if(act==='use'&&!String(arg).includes('.')&&itemTargets(g,i)){if(canUse(g,i))useChoice(i);return}
+ if(act==='antique'){popup('골동품',antiqueInfo(i));return}
  if(act!=='sound')chime([495],.02,.095);
  if(netGo(act,arg))return;
  switch(act){
   case 'confirmMap':confirmMap(g);render();break;
   case 'movie':openGuide();break;
-  case 'mapInfo':popup('이번 경주',routeCard(route(g))+btn('전체 맵 보기','help:3','gap full'));break;
+  case 'mapInfo':popup('이번 경주',routeCard(route(g))+btn('전체 맵 보기','help:4','gap full'));break;
   case 'setup':riderSelect.open();break;
   case 'count':riderSelect.count(i);break;
   case 'rider':riderSelect.pick(i);break;
@@ -350,6 +378,8 @@ function go(a){
   case 'roll':doRoll();break;
   case 'reroll':doRoll(i);break;
   case 'accept':take();break
+  case 'use':{const [ua,ux]=String(arg).split('.').map(Number);useAct(ua,ux);break}
+  case 'fly':if(finalMove(g))render();break
  }
 }
 document.addEventListener('click',e=>{let el=e.target.closest('button[data-a]');if(el&&!el.disabled)go(el.dataset.a)});

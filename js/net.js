@@ -2,8 +2,8 @@
 // ---------- online play (server.js relays rooms over WebSocket; the room creator's device runs the game) ----------
 const net={draft:0,round:0,address:'',mode:'local',seat:0,ws:null,host:null,conns:new Map(),lobby:[],room:'',name:'',started:false,rollSeq:0};
 try{net.name=localStorage.getItem('carpet-name')||'';net.room=localStorage.getItem('carpet-room')||''}catch{}
-const NET_ACTS=['confirmMap','startpick','submit','award','place','race','roll','reroll','accept','again'];
-const stateKey=x=>[x.phase,x.round,x.sub,x.id,x.turn,x.queue?.length].join('|');
+const NET_ACTS=['confirmMap','startpick','submit','award','place','race','roll','reroll','accept','use','fly','again'];
+const stateKey=x=>[x.phase,x.round,x.sub,x.id,x.turn,x.queue?.length,x.ix||0].join('|');
 function netStatus(s,bad){const el=$('#netStatus');if(el){el.textContent=s;el.style.color=bad?'#ff9a8a':''}}
 function serverUrl(){
  const base=String(window.CARPET_SERVER||net.address||'').trim();
@@ -100,7 +100,7 @@ function pushLobby(){
 }
 function pushState(){
  if(net.mode!=='host'||!net.started||!g)return;
- const snap=JSON.parse(JSON.stringify(g));if(g.phase==='bid')snap.bids=g.bids.map(({id})=>({id})); if(g.phase!=='setup')snap.bag=[];
+ const snap=JSON.parse(JSON.stringify(g));if(g.phase==='bid')snap.bids=g.bids.map(({id})=>({id})); if(g.phase!=='setup')snap.bag=[];snap.deck=[];
  net.lobby.forEach((x,i)=>{if(x.conn?.open)try{x.conn.send({t:'state',g:snap,you:i})}catch{}})
 }
 // A seat stays with its connection. Only the artwork moves between seats.
@@ -169,6 +169,8 @@ function applyAct(seat,d){
   case 'roll':if(g.id===seat&&!g.ps[seat].bot&&['roll','bonus'].includes(g.phase))doRoll();break;
   case 'reroll':if(g.id===seat&&g.phase==='choose'&&(d.i===0||d.i===1)&&rerollable(g,d.i)&&!rolling)doRoll(d.i);break;
   case 'accept':if(g.id===seat&&g.phase==='choose'&&!rolling)take();break
+  case 'use':if(g.id===seat&&!g.ps[seat].bot&&!rolling){const [ua,ux]=String(d.u).split('.').map(Number);useAct(ua,ux)}break
+  case 'fly':if(g.id===seat&&!g.ps[seat].bot&&g.phase==='final'&&finalMove(g))render();break
  }
 }
 function submitAs(seat,i,bet){
@@ -215,6 +217,7 @@ function netAct(a,arg){
  if(a==='submit'){if(pick<0)return;d.i=pick;d.bet=bet}
  else if(a==='place'){if(slot<0)return;d.slot=slot}
  else if(a==='reroll')d.i=+arg;
+ else if(a==='use'){d.u=String(arg);box.open&&box.close()}
  else if(a==='startpick'){if(s5<0||s8<0)return;d.s=[s5,s8]}
  else if(a==='award'||a==='race')d.key=stateKey(g);
  if(net.mode==='host'){applyAct(net.seat,d);return}

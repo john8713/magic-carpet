@@ -99,7 +99,7 @@ async function initModels(){
    kit.court={renderer,scene:hall,camera,princess,riders,medal,guests:[...riders,medal].filter(Boolean)}
   }catch{}
  }
- if(g&&active&&!['draw','won','roll','choose','bonus','move'].includes(g.phase)&&!rolling)render(false);
+ if(g&&active&&!['draw','won','roll','choose','bonus','final','move'].includes(g.phase)&&!rolling)render(false);
 }
 function sprite(c,id,X,Y,K,sz,slope,time){
  if(!kit.ready)return false;

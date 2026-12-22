@@ -17,3 +17,14 @@ const localKit = location.protocol==='file:' && typeof mcData==='undefined' ?
 function asset3D(path){
  return typeof mcData!=='undefined'&&mcData[path]||path
 }
+// The shop models are loaded only when the shop opens.
+let localShop=null;
+function loadLocalShop(){
+ if(location.protocol!=='file:'||typeof mcData==='undefined'||mcData['assets/antiques/Shop.glb'])return Promise.resolve();
+ return localShop??=new Promise(resolve=>{
+  const script=document.createElement('script');
+  script.src='js/local-shop.js';
+  script.onload=script.onerror=()=>resolve();
+  document.head.append(script)
+ })
+}

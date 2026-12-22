@@ -75,7 +75,7 @@ function skyDraw({c,w,h},ms){
  const smooth=t=>t*t*(3-2*t);
  let from=g.phase==='move'?g.last.from:me.pos;
  let current=from+(me.pos-from)*smooth(f);
- if(g.phase==='move'&&g.last.oasis)current=f<.67?from+(me.pos-from-3)*smooth(f/.67):me.pos-3+3*smooth((f-.67)/.33);
+ if(g.phase==='move'&&g.last.oasis){const o=g.last.oasis;current=f<.67?from+(me.pos-from-o)*smooth(f/.67):me.pos-o+o*smooth((f-.67)/.33)}
  const shot=win?ceremony.frame(ms):null,zoom=shot?.zoom||0,settle=shot?.settle||0;
  const scale=Math.min(w*1.15,h*1.06),small=w<h;
  const spacing=Math.min(1.72,6.8/g.ps.length,w/scale*6.7/g.ps.length);

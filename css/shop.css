@@ -1,0 +1,93 @@
+/* 신비한 골동품 상점 — a lamp-lit back-alley stall in the woven-night theme. */
+.shop{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#170d24;color:var(--wool)}
+.shop[hidden]{display:none}
+body.inShop{overflow:hidden}
+.shopStage{position:relative;flex:1;min-height:0;overflow:hidden}
+.shopCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.shopLabels{position:absolute;inset:0;pointer-events:none}
+
+/* buyers along the top shelf edge */
+.shopStrip{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px max(10px,env(safe-area-inset-right)) 18px max(10px,env(safe-area-inset-left));background:linear-gradient(#0d0717f2,#0d071700)}
+.buyer{display:flex;align-items:center;gap:7px;padding:5px 7px 5px 6px;border:1px solid #c9a96a55;border-radius:3px;background:#120a1fd9;min-width:0}
+.buyer.on{border-color:var(--saffron);box-shadow:0 0 0 1px var(--saffron)}
+.buyer .badge{width:24px}
+.buyer .who{display:flex;flex-direction:column;line-height:1.2;min-width:0;max-width:96px}
+.buyer .who b{font-size:.86rem;color:var(--pale)}
+.buyer .coins{font-size:.82rem}
+.slots{display:flex;gap:4px}
+.slot{width:24px;height:36px;border:1px dashed #c9a96a70;border-radius:2px;background:#ffffff08;padding:0;display:block}
+.slot.full{border:1px solid var(--saffron);overflow:hidden;cursor:pointer}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot.waiting img{opacity:0}
+.slot.landed{animation:land .6s ease-out}
+@keyframes land{0%{transform:scale(1.35);box-shadow:0 0 18px #ffcf55}100%{transform:none;box-shadow:none}}
+
+/* Hakim speaks from behind the counter */
+.hakim{position:absolute;max-width:min(360px,80vw);margin:0;transform:translate(-50%,-6px);padding:10px 14px 11px;background:#f6ead0;color:#2b1a10;border-radius:3px;font:700 .98rem/1.5 var(--serif);box-shadow:4px 4px 0 #0d0717cc;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+.hakim b{display:block;font:800 .72rem/1 var(--nums);color:var(--madder);margin-bottom:4px;letter-spacing:.08em}
+.hakim::after{content:"";position:absolute;left:22px;bottom:-9px;border:9px solid transparent;border-top-color:#f6ead0;border-bottom:0}
+.hakim.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:641px){.hakim{transform:translate(0,-6px)}.hakim.on{transform:none}.hakim::after{left:auto;right:auto;left:-9px;bottom:14px;border:9px solid transparent;border-right-color:#f6ead0;border-left:0}}
+
+/* bid tags hanging above each card after the reveal */
+.bidTag{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:2px;padding:6px 8px;background:#120a1fe6;border:1px solid #c9a96a66;border-radius:3px;font-size:.8rem;white-space:nowrap;transition:opacity .2s}
+.bidTag span{display:flex;justify-content:space-between;gap:10px;color:var(--dusk)}
+.bidTag span b{font-family:var(--nums);color:var(--wool)}
+.bidTag span.won{color:var(--saffron)}.bidTag span.won b{color:var(--saffron)}
+.bidTag span.won::before{content:"낙찰 ";font-weight:700}
+.bidTag.quiet{color:var(--dusk);font-style:italic}
+
+/* the counter panel */
+.shopBar{position:relative;flex:none;padding:16px max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:var(--cloth2);background-image:var(--weave);border-top:3px solid var(--saffron);box-shadow:0 -10px 30px #0008;display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto}
+.shopBar::before{content:"";position:absolute;left:0;right:0;top:-9px;height:6px;background:var(--kilim)}
+.shopBar>*{width:min(760px,100%);margin-inline:auto}
+.shopBar h3,.shopBar p{margin-block:0}
+.shopRow{display:flex;align-items:center;gap:14px}.shopRow.top{align-items:flex-start}
+.shopPicks{display:flex;flex-wrap:wrap;gap:8px}
+.shopPicks .chip{cursor:pointer;gap:8px;padding:4px 10px 4px 4px}
+.shopPicks img,.result img.mini{width:22px;height:33px;object-fit:cover;border-radius:2px}
+.shopBar .results .result{padding:7px 0}
+.shopFade{position:absolute;inset:0;background:#05030a;display:grid;place-items:center;color:var(--dusk);font:600 1rem var(--serif);opacity:0;pointer-events:none;transition:opacity 1.3s ease}
+.shopFade.on{opacity:1;pointer-events:auto}
+.shopFade.on.open{opacity:0;pointer-events:none}
+.shopDoor{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#fffaf0 0,#ffe7a8 28%,#f0b545 60%,#a85a1a 100%);transform:scaleX(.04);transition:opacity .5s ease,transform 1s cubic-bezier(.6,0,.2,1)}
+.shopDoor.on{opacity:1;transform:none}
+.shopDoor.on.fadeOut{opacity:0;transition:opacity .9s ease}
+.flyCard{position:fixed;z-index:61;border-radius:4px;box-shadow:0 0 24px #ffcf55;transform-origin:0 0;transition:transform .85s cubic-bezier(.5,0,.2,1),opacity .85s;pointer-events:none;object-fit:cover}
+
+/* without WebGL: the same cards on a plain shelf */
+.flatShelf{position:absolute;left:0;right:0;top:50%;transform:translateY(-40%);display:flex;justify-content:center;gap:14px;padding:0 12px}
+.flatCard{width:min(140px,22vw);aspect-ratio:2/3;padding:0;border:2px solid transparent;border-radius:4px;background:none}
+.flatCard img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+.flatCard.on{border-color:var(--saffron);transform:scale(1.08)}
+
+/* held antiques: race panel, ready screen, help */
+.relics{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.relic{display:flex;align-items:center;gap:7px;padding:3px 9px 3px 3px;border:1px solid #c9a96a55;border-radius:3px;background:#0b1430;color:var(--wool);font-size:.84rem;line-height:1.2;text-align:left}
+.relic img{width:22px;height:33px;object-fit:cover;border-radius:2px;display:block}
+.relic small{display:block;color:var(--dusk);font-size:.72rem}
+.relic.ready{border-color:var(--saffron);box-shadow:0 0 0 1px var(--saffron),0 0 14px #f0b54566;cursor:pointer}
+.relic.ready small{color:var(--saffron)}
+.relic.used{opacity:.4;filter:grayscale(.8)}
+.readyItem .relics{margin:0}.readyItem .relic{padding:2px}
+.pips{color:var(--saffron);font-size:.7rem;letter-spacing:1px}.pips.curse{color:#ff8f7a}
+.curseNote{color:#ff9f8c}
+.antiqueInfo{display:flex;gap:14px;align-items:flex-start;margin:8px 0}
+.antiqueInfo img{width:84px;aspect-ratio:2/3;object-fit:cover;border-radius:3px;flex:none}
+.antiqueInfo h3{margin:0 0 2px}.antiqueInfo p{margin:2px 0}
+.antiqueList{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 18px}
+.choiceList{display:flex;flex-direction:column;gap:8px}
+
+@media(max-width:640px){
+ .shopStrip{gap:4px;padding:8px 6px 14px}
+ .buyer{gap:4px;padding:3px 5px}.buyer .badge{display:none}.buyer .who{max-width:62px}.buyer .who b{font-size:.76rem}.buyer .coins{font-size:.74rem}
+ .slot{width:17px;height:26px}
+ .hakim{font-size:.9rem}
+ .shopBar{padding-top:13px;gap:8px;max-height:52vh}
+ .shopRow{gap:10px}
+ .raceBottom .relics{grid-column:1/-1}
+ .relic span{font-size:.76rem}
+}
+@media(prefers-reduced-motion:reduce){.shopDoor,.flyCard,.hakim{transition:none}}
+body.inShop #toast{z-index:45}
+.readyItem .relics{flex-wrap:nowrap;gap:3px}.readyItem .relic img{width:18px;height:27px}
