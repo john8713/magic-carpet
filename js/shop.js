@@ -19,7 +19,7 @@ const shop = (() => {
     HOME_Y = 1.28,
     HOME_Z = 0.06;
   let lastT = 0;
-  let root, stage, cv, bar, strip, bubble, labels, fade, door;
+  let root, stage, cv, bar, strip, bubble, labels, fade, door, tools;
   let R, scene, cam, base, hakim, built, broken = false;
   const cards = new Map();
   let on = false,
@@ -55,11 +55,14 @@ const shop = (() => {
     bubble.setAttribute("role", "status");
     strip = el("div", "shopStrip");
     fade = el("div", "shopFade", "<span>상점 문을 여는 중…</span>");
-    door = el("div", "shopDoor");
+    door = el("div", "shopDoor", '<i class="rays"></i>');
+    door.setAttribute("aria-hidden", "true");
     bar = el("div", "shopBar");
-    stage.append(cv, labels, bubble, strip);
-    root.append(stage, bar, fade, door);
-    document.body.appendChild(root);
+    tools = el("nav", "tools shopTools");
+    tools.setAttribute("aria-label", "게임 메뉴");
+    stage.append(cv, labels, bubble, strip, tools);
+    root.append(stage, bar, fade);
+    document.body.append(root, door);
     cv.addEventListener("pointerdown", down);
     addEventListener("pointermove", move);
     addEventListener("pointerup", up);
@@ -407,6 +410,14 @@ const shop = (() => {
       })
       .join("");
   }
+  function toolsHtml() {
+    return (
+      round("album", "crown", "수집 기록") +
+      round("sound", sound ? "sound" : "mute", sound ? "소리 끄기" : "소리 켜기") +
+      round("help", "book", "게임 방법") +
+      round("leave", "home", "처음 화면")
+    );
+  }
   function labelsHtml(state) {
     if (state.phase !== "reveal") return "";
     return state.market
@@ -666,6 +677,7 @@ const shop = (() => {
     assign(state);
     gone.forEach((a) => pendingFly.add(a));
     strip.innerHTML = stripHtml(state);
+    tools.innerHTML = toolsHtml();
     bar.innerHTML = barHtml(state);
     labels.innerHTML = labelsHtml(state);
     stage.querySelector(".flatShelf")?.remove();
@@ -723,13 +735,19 @@ const shop = (() => {
     prevMarket = [];
     hush();
     const k = fast ? 0.5 : 1;
-    setTimeout(() => say(LINES.bye, 2600), 700 * k);
-    setTimeout(() => door.classList.add("on"), 3300 * k);
+    setTimeout(() => say(LINES.bye, 3000), 700 * k);
+    // The shop door opens: warm light swells from behind the counter, washes over
+    // the room, then thins out over the race screen.
+    setTimeout(() => {
+      root.classList.add("glow");
+      door.classList.remove("fadeOut");
+      door.classList.add("on");
+    }, 3000 * k);
     setTimeout(() => {
       close();
       door.classList.add("fadeOut");
-      setTimeout(() => door.classList.remove("on", "fadeOut"), 900);
-    }, 4300 * k);
+      setTimeout(() => door.classList.remove("on", "fadeOut"), 2300);
+    }, 5300 * k);
   }
   function close() {
     if (!root) return;
@@ -738,6 +756,7 @@ const shop = (() => {
     hush();
     bubble.classList.remove("on");
     root.hidden = true;
+    root.classList.remove("glow");
     document.body.classList.remove("inShop");
     cancelAnimationFrame(raf);
     raf = 0;

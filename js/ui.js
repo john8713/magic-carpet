@@ -76,7 +76,7 @@ function help(tab=0){
  '<p class="small">문양에 표시된 칸을 같은 종류의 천으로 채우세요. ㄱ자는 어느 방향으로 놓아도 됩니다.</p><h3>마법의 우선순위</h3><p>같은 천으로 만든 마법도 한 칸도 겹치지 않으면 함께 적용됩니다. 칸을 공유하면 더 높은 단계의 마법이 우선합니다. 같은 마법을 여러 번 완성해도 효과는 한 번만 적용됩니다. 같은 문양을 놓을 수 있는 자리가 여러 곳이면 상위 마법부터 가능한 한 많이 적용되도록 자동으로 고릅니다.</p><p>예를 들어 1~9번 칸을 모두 신기루로 채우면 1·3·5·7·9번의 운명의 교차와 2·4·6·8번의 환영이 함께 적용됩니다. 오른쪽 주사위는 5로 고정하고 왼쪽 주사위는 두 번까지 다시 굴릴 수 있습니다.</p><h3>별도로 적용하는 마법</h3><p>달의 저주와 황금의 증폭은 예외입니다. 달의 저주는 초승달이나 달의 인도와, 황금의 증폭은 행운의 축복이나 왕의 총애와 함께 적용됩니다.</p><p>완성한 문양의 카드는 양탄자 아래에 모입니다. 획득한 카드는 양탄자 아래나 수집 마법 도감에서 3D로 볼 수 있습니다. 보관 중인 카드는 경주에 영향을 주지 않습니다.</p><div class="guide gap">'+seq(6).flatMap(t=>[12+t,2*t,2*t+1]).map(spellGuide).join('')+'</div>',
  '<h3>출발 순서</h3><p>남은 금화가 많은 사람부터 차례로 출발합니다. 금화 수가 같으면 D4를 굴려 더 큰 눈이 나온 사람이 먼저 출발합니다. 이 순서는 경주가 끝날 때까지 유지됩니다. 기본 출발점은 0번 칸입니다. 행운의 축복을 얻으면 4번 칸에서, 왕의 총애를 얻으면 10번 칸에서 출발합니다. 두 문양이 겹치지 않으면 10칸과 4칸을 더해 14번 칸에서 출발합니다. 겹치면 왕의 총애만 적용합니다.</p><h3>주사위와 재굴림</h3><p>기본 주사위는 D4 두 개입니다. 순풍은 왼쪽 주사위를 D6으로, 폭풍은 D8로 바꿉니다. 운명의 교차는 오른쪽 주사위의 눈을 5로 고정합니다. 고정된 주사위는 다시 굴릴 수 없습니다.</p><p>환영을 쓰면 매 차례 주사위 하나씩 최대 두 번 다시 굴릴 수 있습니다. 작은 환영은 1이 나온 주사위 하나를 매 차례 한 번만 다시 굴릴 수 있습니다.</p><h3>산들바람과 쌍성</h3><p>산들바람이 있으면 왼쪽 주사위에서 나온 1을 3으로 처리합니다. 순풍이나 폭풍과 칸이 겹치지 않으면 교체한 주사위에도 산들바람이 적용됩니다. 재굴림을 마친 뒤 이 효과를 적용하고 두 눈의 합과 더블 여부를 확인합니다.</p><p>별의 기적이나 쌍둥이 별이 발동하면 한 번 더 굴려 처음 결과에 더합니다. 추가 굴림은 한 차례에 한 번뿐입니다. 재굴림은 남은 횟수만큼만 할 수 있습니다.</p><h3>이동과 승리</h3><p>모든 굴림을 합산한 뒤 가장 높은 최솟값을 적용합니다. 찬란한 태양과 태양의 가호가 서로 다른 칸에서 완성되면 총 3칸을 더 갑니다. 황금의 증폭은 마법으로 더하거나 빼는 칸 수만 두 배로 늘립니다. 예를 들어 두 눈의 합이 5이고 태양의 가호와 황금의 증폭이 있으면 7칸 이동합니다.</p><p>맵에 따른 이동 거리 보정은 마지막에 적용합니다. 이동 거리는 0칸보다 작아지지 않습니다. 여러 명이 같은 칸에 머물 수 있습니다. 결승점에 가장 먼저 도착하거나 결승점을 지나면 바로 승리합니다.</p>'
  ];
- pages.push('<p class="small">골동품은 한 번만 쓸 수 있습니다. 경주에서 자기 차례에 쓸 수 있는 시점이 되면 카드가 빛납니다. 같은 차례에 시점이 다른 골동품을 함께 써도 됩니다.</p><div class="antiqueList">'+antiques.map((x,a)=>antiqueInfo(a)).join('')+'</div>');
+ pages.push('<p class="small">골동품은 한 번만 쓸 수 있습니다. 경주에서 자기 차례에 쓸 수 있는 시점이 되면 카드가 빛납니다. 카드를 누르면 3D로 살펴보고 바로 사용할 수 있습니다. 아래 그림을 누르면 3D 카드가 열립니다. 같은 차례에 시점이 다른 골동품을 함께 써도 됩니다.</p><div class="antiqueList">'+antiques.map((x,a)=>antiqueInfo(a)).join('')+'</div>');
  pages.push('<div class="guide">'+routes.map(m=>routeCard(m)).join('')+'</div>');
  popup('게임 방법','<div class="seg" style="margin-top:0">'+['제작·경매','마법 목록','경주','골동품','맵'].map((x,i)=>'<button data-a="help:'+i+'" class="'+(tab===i?'on':'')+'">'+x+'</button>').join('')+'</div><div class="copy">'+pages[tab]+'</div><p class="small gap">규칙서 2.6 · 한 기기에서 플레이할 때만 게임이 자동으로 저장됩니다.</p>',true)
 }
@@ -186,10 +186,10 @@ function relics(p,live=false,act=live){
  if(!held.length)return '';
  return '<span class="relics">'+held.map(([a,used])=>{
   const ok=act&&!used&&canUse(g,a),tag=live?'button':'span';
-  return '<'+tag+' class="relic'+(used?' used':'')+(ok?' ready':'')+'"'+(live?' data-a="'+(ok?'use:'+a:'antique:'+a)+'"':'')+' title="'+antiques[a][0]+(used?' · 사용함':' · '+antiques[a][1])+'"><img src="'+shop.thumb(a)+'" alt="'+antiques[a][0]+'">'+(live&&!used?'<span>'+antiques[a][0]+'<small>'+antiques[a][1]+'</small></span>':'')+'</'+tag+'>'}).join('')+'</span>'
+  return '<'+tag+' class="relic'+(used?' used':'')+(ok?' ready':'')+'"'+(live?' data-a="antique:'+a+'"':' data-relic="'+a+'"')+' title="'+antiques[a][0]+(used?' · 사용함':' · '+antiques[a][1])+'"><img src="'+shop.thumb(a)+'" alt="'+antiques[a][0]+'">'+(live&&!used?'<span>'+antiques[a][0]+'<small>'+antiques[a][1]+'</small></span>':'')+'</'+tag+'>'}).join('')+'</span>'
 }
 function antiqueInfo(a){
- return '<div class="antiqueInfo"><img src="'+shop.thumb(a)+'" alt=""><div><h3>'+antiques[a][0]+'</h3><p class="gold small">'+antiques[a][1]+' · 일회용</p><p>'+antiques[a][2]+'</p></div></div>'
+ return '<div class="antiqueInfo"><button class="relicPeek" data-a="antique:'+a+'" title="3D 카드 보기" aria-label="'+antiques[a][0]+' 3D 카드 보기"><img src="'+shop.thumb(a)+'" alt=""></button><div><h3>'+antiques[a][0]+'</h3><p class="gold small">'+antiques[a][1]+' · 일회용</p><p>'+antiques[a][2]+'</p></div></div>'
 }
 function useChoice(a){
  const me=g.ps[g.id],opts=itemTargets(g,a);
@@ -203,6 +203,15 @@ function useAct(a,x){
  render();return true
 }
 let itemSeen=0;
+function openRelic(a){
+ if(!Number.isInteger(a)||!antiques[a])return;
+ const owner=g?.ps?.find(p=>p.items?.includes(a)||p.spent?.includes(a));
+ const racing=g&&['roll','choose','bonus','final'].includes(g.phase);
+ const mine=racing&&owner&&owner.id===g.id&&!owner.bot&&(!g.online||g.id===net.seat);
+ relicView.open(a,{owner:owner?.name,used:!!owner?.spent?.includes(a),use:!!(mine&&!rolling&&owner.items.includes(a)&&canUse(g,a))})
+}
+// Antiques shown inside another button (ready screen) open on their own.
+document.addEventListener('click',e=>{const t=e.target.closest('[data-relic]');if(!t)return;e.stopPropagation();e.preventDefault();openRelic(+t.dataset.relic)},true);
 function race(){
  const p=g.ps[g.id],phase=g.phase,choose=phase==='choose',moving=phase==='move',bonus=phase==='bonus',finish=phase==='won',isBot=p.bot||(g.online&&g.id!==net.seat),final=phase==='final';
  const m=route(g),end=m.end;const names=g.order.slice().sort((a,b)=>g.ps[b].pos-g.ps[a].pos);
@@ -329,8 +338,9 @@ function take(){if(rolling||g.phase!=='choose')return;accept(g);if(g.phase==='bo
 function setAmount(v){bet=clamp(Math.round(v),0,g.ps[myId()].coins);$('#amount').value=bet;$('#total').innerHTML=coins(bet)}
 function go(a){
  const [act,arg]=a.split(':'),i=Number(arg);
+ if(act==='use')relicView.close();
  if(act==='use'&&!String(arg).includes('.')&&itemTargets(g,i)){if(canUse(g,i))useChoice(i);return}
- if(act==='antique'){popup('골동품',antiqueInfo(i));return}
+ if(act==='antique'){openRelic(i);return}
  if(act!=='sound')chime([495],.02,.095);
  if(netGo(act,arg))return;
  switch(act){
@@ -344,7 +354,7 @@ function go(a){
   case 'start':{
    const roster=riderSelect.roster();
    let used=new Set();
-   const players=roster.map(({name,bot},i)=>{let n=name.trim()||'장인 '+(i+1);while(used.has(n))n+='·';used.add(n);return {name:n,bot}});
+   const players=roster.map(({name,bot},i)=>{let n=name.trim()||'장인 '+(i+1);while(used.has(n))n+='·';used.add(n);return {name:n,bot,trail:!bot&&progress.trail}});
    box.close();g=newGame(players);fast=false;render();break
   }
   case 'unveil':g.phase=g.next||'bid';render();break;

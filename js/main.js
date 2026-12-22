@@ -75,6 +75,7 @@ async function initModels(){
  Object.assign(kit,{ready:true,r,scene,cam,models,ax:(anchor.x+1)/2,ay:(1-anchor.y)/2,width:.025/(2*Math.hypot(.052-.013,.088)*Math.tan(15*Math.PI/180))});
 
  riderSelect.ready();
+ loadTrail(loader,scene,cam);
  // princess waiting at the finish in the original model pose
  const princess=await new Promise(res=>loader.load(asset3D('assets/models/Princess.glb'),gl=>{
   const m=gl.scene;
@@ -100,6 +101,30 @@ async function initModels(){
   }catch{}
  }
  if(g&&active&&!['draw','won','roll','choose','bonus','final','move'].includes(g.phase)&&!rolling)render(false);
+}
+// 은빛 고리 (지배자 보상): an animated GLB rendered with a wider lens from the
+// rider camera, then drawn centred on the rider so it can spread past the carpet.
+async function loadTrail(loader,scene,cam){
+ try{
+  await loadLocalShop();
+  const gl=await new Promise(res=>loader.load(asset3D('assets/models/Trail_MoonRipple.glb'),res,undefined,()=>res(null)));
+  if(!gl||!T3.AnimationMixer)return;
+  const fx=gl.scene;fx.visible=false;scene.add(fx);
+  const mixer=new T3.AnimationMixer(fx),clip=gl.animations[0];
+  if(clip)mixer.clipAction(clip).play();
+  const wide=cam.clone();wide.fov=64;wide.updateProjectionMatrix();
+  kit.trail={fx,mixer,dur:clip?.duration||2,wide,grow:Math.tan(32*Math.PI/180)/Math.tan(15*Math.PI/180)}
+ }catch{}
+}
+function trailSprite(c,id,X,Y,K,sz,slope,time){
+ const t=kit.trail;if(!kit.ready||!t)return false;
+ const m=kit.models[id];kit.models.forEach(o=>o.visible=false);
+ t.fx.visible=true;t.fx.rotation.set(0,-slope*.55,0);
+ t.mixer.setTime(time%t.dur);
+ kit.r.render(kit.scene,t.wide);t.fx.visible=false;
+ const S=K*sz*.86/kit.width,cx=X-S*kit.ax+S/2,cy=Y-S*kit.ay+S/2,S2=S*t.grow;
+ c.drawImage(kit.r.domElement,cx-S2/2,cy-S2/2,S2,S2);
+ return true
 }
 function sprite(c,id,X,Y,K,sz,slope,time){
  if(!kit.ready)return false;

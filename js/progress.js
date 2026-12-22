@@ -13,9 +13,13 @@ const progress = (() => {
 
   // id, name, how to earn, hidden until earned
   const ACH = [
-    ["rich", "두둑한 주머니", "금화를 15개 이상 남기고 우승하기"],
-    ["bigbid", "통 큰 입찰", "금화를 15개 이상 걸어 천을 낙찰받기"],
-    ["freebie", "공짜 손님", "재경매에서 마지막까지 남아 천을 무료로 5회 연속 받기"],
+    ["rich", "두둑한 주머니", "금화를 25개 이상 남기고 우승하기"],
+    ["bigbid", "통 큰 입찰", "금화를 25개 이상 걸어 천을 낙찰받기"],
+    ["freebie", "공짜 손님", "한 게임의 경매에서 다섯 번 이상 금화를 걸지 않기"],
+    ["rebid", "재경매 중독", "연속 세 번 재경매에 참여하기"],
+    ["nobuy", "중고 안사요", "골동품을 사지 않고 우승하기"],
+    ["still", "터줏대감", "0칸 이동하기"],
+    ["crush", "압도적인 실력", "2등과 30칸 이상 격차를 벌리고 우승하기"],
     ["eight", "한 가지 천의 고집", "양탄자 한 장에 같은 종류의 천 8장 이상 쓰기"],
     ["four", "네 겹의 마법", "양탄자 한 장에 마법 4개를 동시에 완성하기"],
     ["rainbow", "여섯 빛깔 장인", "여섯 종류의 천을 모두 쓰고 마법 2개 이상 완성하기"],
@@ -23,12 +27,13 @@ const progress = (() => {
     ["leap", "하늘을 가르다", "한 번에 15칸 이상 이동하기"],
     ["photo", "간발의 차", "2위와 한 칸 차이로 우승하기", true],
     ["plain", "맨 양탄자의 기적", "아무 마법 없이 우승하기", true],
+    ["ruler", "지배자", "연속 세 경기 우승하기 · 보상: 은빛 고리 이동 이펙트(다음 판부터)", true],
   ].map(([id, name, desc, secret]) => ({ id, name, desc, secret: !!secret }));
 
   // Keep 2.3 unlocks and keep the collection independent of the current match.
   // All writes merge. A stale tab, interrupted write or empty store cannot lock
   // a previously earned card, nor can an older backup replace more recent wins.
-  const data = { cards: {}, ach: {}, plays: 0, wins: 0, seen: [] };
+  const data = { cards: {}, ach: {}, plays: 0, wins: 0, seen: [], streak: 0 };
   const fresh = new Set();
   function merge(source) {
     if (!source || typeof source !== "object") return false;
@@ -43,6 +48,8 @@ const progress = (() => {
     for (const key of ["plays","wins"])
       if (Number.isSafeInteger(source[key]) && source[key] > data[key]) data[key] = source[key];
     data.plays = Math.max(data.plays, data.wins);
+    // The win streak follows whichever record has seen the most games.
+    if (Number.isSafeInteger(source.streak) && source.streak >= 0 && Array.isArray(source.seen) && source.seen.length >= data.seen.length && source !== data) data.streak = Math.min(source.streak, 999);
     if (Array.isArray(source.seen)) {
       const ids = source.seen.filter(x => typeof x === "string" && x.length <= 100);
       data.seen = [...new Set([...data.seen,...ids])].slice(-41);
@@ -209,12 +216,14 @@ const progress = (() => {
       if (effects(p.b).length >= 4) unlock("four");
       if (filled.length === 12 && count.every((n) => n > 0) && effects(p.b).length >= 2) unlock("rainbow");
       // auction
-      if (state.phase === "reveal" && state.wins?.some((w) => w.id === id && w.bet >= 15)) unlock("bigbid");
-      if ((state.freeRun?.[id] || 0) >= 5) unlock("freebie");
+      if (state.phase === "reveal" && !state.shop && state.wins?.some((w) => w.id === id && w.bet >= 25)) unlock("bigbid");
+      if ((state.zero?.[id] || 0) >= 5) unlock("freebie");
+      if ((state.rebid?.[id] || 0) >= 3) unlock("rebid");
     }
     // race
     const last = state.last;
     if (last && ids.includes(last.id) && last.steps >= 15) unlock("leap");
+    if (last && ids.includes(last.id) && last.steps === 0 && last.swap == null && ["move", "roll", "choose", "bonus", "final", "won"].includes(state.phase)) unlock("still");
     if (state.phase === "won") {
       const winner = state.ps[state.id],
         end = route(state).end;
@@ -223,15 +232,22 @@ const progress = (() => {
         data.seen = [...data.seen.slice(-40), tag];
         data.plays++;
         if (ids.includes(winner.id)) data.wins++;
+        data.streak = ids.includes(winner.id) ? (data.streak || 0) + 1 : 0;
+        if (data.streak >= 3 && !data.ach.ruler) {
+          unlock("ruler");
+          announce("새 이동 이펙트", "은빛 고리 · 다음 판부터", "star");
+        }
         changed = true;
       }
       if (ids.includes(winner.id)) {
         const fx = magic(winner.b);
-        if (winner.coins >= 15) unlock("rich");
+        if (winner.coins >= 25) unlock("rich");
+        if (!(winner.items?.length || winner.spent?.length)) unlock("nobuy");
         if (fx.includes(9)) unlock("cursed");
         if (!fx.length) unlock("plain");
         const second = Math.max(...state.ps.filter((q) => q.id !== winner.id).map((q) => Math.min(q.pos, end)));
         if (Math.min(winner.pos, end) - second === 1) unlock("photo");
+        if (Math.min(winner.pos, end) - second >= 30) unlock("crush");
       }
     }
     if (changed) store();
@@ -320,6 +336,7 @@ const progress = (() => {
           (hide ? "?????" : a.name) +
           "</b><p>" +
           (hide ? "달성하면 공개됩니다" : a.desc) +
+          (a.id === "ruler" && t ? '<span class="reward">은빛 고리 적용 중 · 양탄자로 이동할 때 은빛 고리가 퍼집니다</span>' : "") +
           '</p></div><span class="when">' +
           (t ? day(t) : "") +
           "</span></div>"
@@ -359,5 +376,14 @@ const progress = (() => {
     return '<nav class="ledgers" aria-label="수집 기록">'+entry(0,'수집 마법 도감','book',cards.length,ORDER.length)+entry(1,'업적','crown',medals.length,ACH.length)+'</nav>';
   }
   store();
-  return { sync, open, card, data, shortcuts };
+  return {
+    sync,
+    open,
+    card,
+    data,
+    shortcuts,
+    get trail() {
+      return !!data.ach.ruler;
+    },
+  };
 })();

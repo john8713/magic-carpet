@@ -259,7 +259,8 @@ function skyDraw({c,w,h},ms){
   if(X<-K||X>w+K||Y>h+K)return;
   const tint=inks[riderOf(p.id)],sz=Math.min(1.36,spacing*(w<h?1.02:.84)),width=sz*.49;
   const vertex=(dx,dz,dy=0)=>[x+dx*width+dz*(curve(z+.1)-curve(z-.1))*2.1,y+sin(dz*6+time*4+p.id)*.072+.17*dz*dz+dx*sin(time+p.id)*.044+dy,z+dz];
-  for(let m=0;m<25;m++){
+  const ripple=p.trail&&g.phase==='move'&&p.id===g.id&&f<1&&trailSprite(c,riderOf(p.id),X,Y,K,sz,(curve(z+.3)-curve(z-.3))/.6,time);
+  for(let m=0;m<(ripple?0:25);m++){
    let d=(time*(f<1?2.3:.73)+m*.039)%1,[ax,ay,r]=proj(x+sin(m*18)*width*(1+d*.66),y+.04+sin(m*4)*.21*d,z-.51-d*.94);
    c.globalAlpha=(1-d)*.85;sparkle(c,ax,ay,r*(.009+.022*(1-d)),m%2?'#ffe093':tint);c.globalAlpha=1
   }

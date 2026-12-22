@@ -143,7 +143,7 @@ function botBid(g,id){
 function newGame(players){
  const bag=counts[players.length-2].flatMap((n,i)=>Array(n).fill(i));
  for(let i=bag.length-1;i>0;i--){let j=rand(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}
- const ps=players.map(({name,bot},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,coins:30,pos:0,fx:[],cards:[],items:[],spent:[],curse:0}});
+ const ps=players.map(({name,bot,trail},id)=>{let b=Array(12).fill(null);return {name,bot,id,b,trail:trail===true&&!bot,coins:30,pos:0,fx:[],cards:[],items:[],spent:[],curse:0}});
  const deck=seq(8);for(let i=7;i>0;i--){let j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
  const g={ps,bag,deck,shop:false,ix:0,round:0,multi:ps.filter(p=>!p.bot).length>1,phase:'draw',map:rand(6),id:0,gid:Date.now().toString(36)+rand(1e6).toString(36)};return g
 }
@@ -194,6 +194,8 @@ function duel(ids,log,label,all=false){
  return ranked
 }
 function resolve(g){
+ g.zero??=g.ps.map(()=>0);g.rebid??=g.ps.map(()=>0);
+ for(const b of g.bids){if(b.bet===0)g.zero[b.id]++;if(g.sub>1)g.rebid[b.id]++}
  g.market.forEach((t,i)=>{
   const group=g.bids.filter(b=>b.i===i);if(!group.length)return;
   const bet=Math.max(...group.map(b=>b.bet)),ids=group.filter(b=>b.bet===bet).map(b=>b.id);
@@ -203,6 +205,7 @@ function resolve(g){
  g.phase='reveal'
 }
 function award(g){
+ if(g.rebid&&g.sub===1)for(const w of g.wins)g.rebid[w.id]=0;
  if(g.shop)return awardShop(g);
  g.queue=g.wins.map(w=>({...w,t:g.market[w.i]}));
  g.freeRun??=g.ps.map(()=>0);

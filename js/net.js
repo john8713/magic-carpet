@@ -62,7 +62,7 @@ function socketLost(){
 function hostRoom(){
  if(!readFields())return;netClose();netStatus('방을 여는 중…');
  openSocket({t:'create',room:net.room},m=>{
-  if(m.t==='created'){net.mode='host';net.seat=0;net.lobby=[{name:net.name,bot:false,conn:null}];lobby();return}
+  if(m.t==='created'){net.mode='host';net.seat=0;net.lobby=[{name:net.name,bot:false,conn:null,trail:progress.trail}];lobby();return}
   if(m.t==='peer-join'){const id=m.id,conn={id,open:true,send(d){if(this.open)wsSend({t:'to',id,data:d})},close(){if(this.open){this.open=false;wsSend({t:'kick',id})}}};net.conns.set(id,conn);return}
   if(m.t==='peer-data'){const c=net.conns.get(m.id);if(c)hostData(c,m.data);return}
   if(m.t==='peer-leave'){const c=net.conns.get(m.id);if(c){c.open=false;net.conns.delete(m.id);hostLost(c)}}
@@ -72,10 +72,10 @@ function uniqueName(n,skip){let used=new Set(net.lobby.filter(x=>x!==skip).map(x
 function hostData(conn,d){
  if(!d||typeof d!=='object')return;
  if(d.t==='hello'){if(net.lobby.some(x=>x.conn===conn))return;
-  if(d.picker!==true){conn.send({t:'deny',why:'게임을 2.5 버전으로 업데이트한 뒤 다시 참가해 주세요.'});setTimeout(()=>conn.close(),300);return}
+  if(d.picker!==true||d.v!==26){conn.send({t:'deny',why:'게임을 2.6 버전으로 업데이트한 뒤 다시 참가해 주세요.'});setTimeout(()=>conn.close(),300);return}
   if(net.draft||net.started){conn.send({t:'deny',why:'이미 게임이 시작된 방입니다.'});setTimeout(()=>conn.close(),300);return}
   if(net.lobby.length>=5){conn.send({t:'deny',why:'방이 가득 찼습니다(최대 5명).'});setTimeout(()=>conn.close(),300);return}
-  const e={name:'',bot:false,conn};e.name=uniqueName(d.name,e);net.lobby.push(e);toast(e.name+' 님이 들어왔습니다');pushLobby();return
+  const e={name:'',bot:false,conn,trail:d.trail===true};e.name=uniqueName(d.name,e);net.lobby.push(e);toast(e.name+' 님이 들어왔습니다');pushLobby();return
  }
  if(d.t==='rider'&&net.draft){receiveRider(net.lobby.findIndex(p=>p.conn===conn),d.id,d.round);return}
  if(d.t==='act'&&net.started&&g){const seat=net.lobby.findIndex(x=>x.conn===conn);if(seat>=0)applyAct(seat,d)}
@@ -185,7 +185,7 @@ function submitAs(seat,i,bet){
 function joinRoom(){
  if(!readFields())return;netClose();netStatus('방을 찾는 중…');
  openSocket({t:'join',room:net.room},m=>{
-  if(m.t==='joined'){net.mode='client';net.host={send:d=>wsSend({t:'to-host',data:d}),close(){}};net.host.send({t:'hello',picker:true,name:net.name});netStatus('연결되었습니다.');return}
+  if(m.t==='joined'){net.mode='client';net.host={send:d=>wsSend({t:'to-host',data:d}),close(){}};net.host.send({t:'hello',picker:true,v:26,name:net.name,trail:progress.trail});netStatus('연결되었습니다.');return}
   if(m.t==='data'){clientData(m.data);return}
   if(m.t==='host-left'){const was=net.started;netClose();toast('방장이 나가 방이 닫혔습니다.');if(was||box.dataset.view==='lobby'||box.classList.contains('onlinePick'))home()}
  })
