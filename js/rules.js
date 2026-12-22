@@ -287,7 +287,7 @@ function distance(g){
 function accept(g){
  if(g.phase!=='choose')return;
  if(canExtra(g)){g.first=g.values;g.values=[];g.phase='bonus';return}
- if(g.ps[g.id].items?.some(a=>a===3||a===7)){g.phase='final';return}
+ if(g.ps[g.id].items?.some(a=>a===3||a===7||a===8)){g.phase='final';return}
  launch(g,distance(g))
 }
 function arrive(g){
@@ -308,16 +308,20 @@ const antiques=[
  ['운명의 주판','굴림 후','고정되지 않은 주사위 하나를 최댓값으로 바꾼 뒤 마법을 적용합니다.','after'],
  ['사막왕의 향로','굴림 전','상대 한 명의 다음 이동 거리 −4. 중첩할 수 없으며 최소 0칸입니다.','pre'],
  ['술탄의 나침반','굴림 대신','바로 앞 상대를 향해 최대 12칸 이동하고 차례를 마칩니다. 상대는 그대로입니다.','instead'],
- ['천일야화의 양피지','굴림 확정 후','이번 이동 거리를 1~3칸 늘리거나 줄입니다. 황금의 증폭은 적용하지 않습니다.','final']
+ ['천일야화의 양피지','굴림 확정 후','이번 이동 거리를 1~3칸 늘리거나 줄입니다. 황금의 증폭은 적용하지 않습니다.','final'],
+ // 2인 12라운드: 경매 대신 하킴이 주는 선물. 상점 더미 8장과 섞지 않습니다.
+ ['하킴의 선물','굴림 확정 후','이번 차례 이동 거리 +1. 황금의 증폭은 적용하지 않습니다.','final']
 ];
+const HAKIM_GIFT=8;
 function openShop(g){
  g.round++;g.shop=true;g.deck??=seq(8);g.handout=null;
- g.market=g.deck.splice(0,g.ps.length-1);g.wait=seq(g.ps.length);g.sub=0;g.queue=[];
- // 2인: 12라운드는 경매 없이, 11라운드에 빈손이었던 사람이 하킴에게서 받습니다.
+ g.wait=seq(g.ps.length);g.sub=0;g.queue=[];
+ // 2인: 12라운드는 경매하지 않고, 11라운드에 골동품을 얻지 못한 사람에게 하킴이 선물을 줍니다.
  if(g.ps.length===2&&g.round===12){
   const had=g.ps.find(p=>g.got?.some(x=>x.round===11&&x.id===p.id)),other=g.ps.find(p=>p!==had);
-  if(had&&other){g.handout=other.id;g.sub=1;g.bids=[];g.actions=[];g.free=null;g.solo=false;g.wins=[{id:other.id,i:0,bet:0}];g.phase='reveal';return}
+  if(had&&other){g.market=[HAKIM_GIFT];g.handout=other.id;g.sub=1;g.bids=[];g.actions=[];g.free=null;g.solo=false;g.wins=[{id:other.id,i:0,bet:0}];g.phase='reveal';return}
  }
+ g.market=g.deck.splice(0,g.ps.length-1);
  beginBid(g)
 }
 function antiqueValue(g,id,a){
@@ -392,6 +396,7 @@ function useItem(g,a,x){
  if(a===4){g.values[x]=g.dice[x];return true}
  if(a===3){g.plus=(g.plus||0)+3;return true}
  if(a===7){g.plus=(g.plus||0)+x;return true}
+ if(a===8){g.plus=(g.plus||0)+1;return true}
  return false
 }
 function finalMove(g){if(g.phase!=='final')return false;launch(g,distance(g));return true}
@@ -417,6 +422,7 @@ function botItem(g){
  if(g.phase==='final'){
   const d=distance(g);
   if(has(3)&&(d.steps+3>=left||d.steps<6))return [3];
+  if(has(8)&&(d.steps<left&&d.steps+1>=left||g.map===2&&!d.oasis&&inZone(g,p.pos+d.steps+1)||d.steps<4||left<=16))return [8];
   if(has(7)){
    for(const k of [3,2,1])if(d.steps<left&&d.steps+k>=left)return [7,k];
    if(g.map===2)for(const k of [3,2,1,-1,-2,-3]){const n=p.pos+d.steps-d.oasis+k;if(!d.oasis&&inZone(g,n))return [7,k]}

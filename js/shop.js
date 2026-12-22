@@ -12,9 +12,9 @@ const shop = (() => {
     miss: "망설이는 사이 기회는 지나가는 법이지.",
     last: "이번이 마지막이라네. 잘 생각하게.",
     bye: "그럼 행운을 빌지. 공주께 내 안부도 전해주게나.",
-    gift: "남은 건 자네 몫일세.",
+    gift: "주머니가 꽤 가벼워졌구먼. 이건 내 선물일세. 먼 길에 요긴할 걸세.",
   };
-  const thumb = (a) => "assets/antiques/cards/0" + (a + 1) + ".webp?v=263";
+  const thumb = (a) => "assets/antiques/cards/0" + (a + 1) + ".webp?v=264";
   const CARD = 7,
     SPACING = 0.82,
     HOME_Y = 1.28,
@@ -99,7 +99,7 @@ const shop = (() => {
       const lamp = new T.PointLight(0xffb45c, 3, 6, 1.6);
       lamp.position.set(0, 2.3, 2.1);
       scene.add(lamp);
-      const [room, ...decks] = await Promise.all(["Shop", ...seq(8).map((i) => "0" + (i + 1))].map((n) => get("assets/antiques/" + n + ".glb")));
+      const [room, ...decks] = await Promise.all(["Shop", ...seq(9).map((i) => "0" + (i + 1))].map((n) => get("assets/antiques/" + n + ".glb")));
       if (!room) throw new Error("shop model");
       scene.add(room.scene);
       cam = room.cameras?.[0] || new T.PerspectiveCamera(34.8, 1, 0.03, 40);
@@ -422,7 +422,7 @@ const shop = (() => {
   function labelsHtml(state) {
     if (state.phase !== "reveal") return "";
     if (state.handout != null)
-      return '<div class="bidTag" data-a="' + state.market[0] + '"><span class="gift">하킴의 몫<b>' + escapeHtml(state.ps[state.handout].name) + "</b></span></div>";
+      return '<div class="bidTag" data-a="' + state.market[0] + '"><span class="gift">하킴의 선물<b>' + escapeHtml(state.ps[state.handout].name) + "</b></span></div>";
     return state.market
       .map((a, i) => {
         if (a == null) return "";
@@ -527,7 +527,7 @@ const shop = (() => {
       const a = state.market[0],
         p = state.ps[state.handout];
       return (
-        '<div class="shopHead"><span class="eyebrow">12라운드 · 하킴의 몫</span></div><div class="results"><div class="result">' +
+        '<div class="shopHead"><span class="eyebrow">12라운드 · 하킴의 선물</span></div><div class="results"><div class="result">' +
         badge(p.id) +
         '<b class="name truncate">' +
         escapeHtml(p.name) +
@@ -535,10 +535,10 @@ const shop = (() => {
         thumb(a) +
         '" alt=""><span class="grow">' +
         antiques[a][0] +
-        '</span><span class="status gold">무료</span></div></div><p class="small">2인 게임에서는 마지막 라운드에 경매를 하지 않습니다. 11라운드에 골동품을 얻지 못한 ' +
+        '</span><span class="status gold">선물</span></div></div><p class="small">2인 게임에서는 마지막 라운드에 경매를 하지 않습니다. 11라운드에 골동품을 얻지 못한 ' +
         escapeHtml(p.name) +
-        " 님이 금화 없이 받습니다.</p>" +
-        btn("골동품 받고 상점 나가기", "award", "primary full")
+        " 님에게 하킴이 선물을 줍니다. 굴림 확정 후 한 번, 이동 거리 +1.</p>" +
+        btn("선물 받고 상점 나가기", "award", "primary full")
       );
     }
     if (state.phase === "reveal") {
@@ -729,7 +729,8 @@ const shop = (() => {
     } else {
       if (prevRound !== state.round) {
         revealRound(state, 900);
-        say(state.handout != null ? LINES.gift : LINES.last, 3200);
+        hush();
+        say(state.handout != null ? LINES.gift : LINES.last, state.handout != null ? 4200 : 3200);
       }
       react(state, prevKey);
     }

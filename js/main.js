@@ -2,7 +2,7 @@
 
 // ---------- music ----------
 const tracks={};let wantTrack=null;
-const MUSIC={title:'assets/audio/Magical_Carpet_Flight.mp3',race:'assets/audio/Nimble_Carpet_Ride.mp3',shop:'assets/audio/Wandering_Modal_Phrases.mp3?v=263'};
+const MUSIC={title:'assets/audio/Magical_Carpet_Flight.mp3',race:'assets/audio/Nimble_Carpet_Ride.mp3',shop:'assets/audio/Wandering_Modal_Phrases.mp3?v=264'};
 for(const [k,url] of Object.entries(MUSIC)){const a=new Audio(url);a.loop=true;a.preload='auto';a.volume=0;a.dataset.k=k;tracks[k]=a}
 const MUSIC_VOL=.42;
 function fade(a,to,ms=900){
