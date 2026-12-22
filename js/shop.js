@@ -14,7 +14,7 @@ const shop = (() => {
     bye: "그럼 행운을 빌지. 공주께 내 안부도 전해주게나.",
     gift: "남은 건 자네 몫일세.",
   };
-  const thumb = (a) => "assets/antiques/cards/0" + (a + 1) + ".webp";
+  const thumb = (a) => "assets/antiques/cards/0" + (a + 1) + ".webp?v=263";
   const CARD = 7,
     SPACING = 0.82,
     HOME_Y = 1.28,

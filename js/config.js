@@ -14,8 +14,9 @@ const localKit = location.protocol==='file:' && typeof mcData==='undefined' ?
   script.onload=script.onerror=()=>resolve();
   document.head.append(script)
  }) : null;
+const ASSET_VERSION='263';
 function asset3D(path){
- return typeof mcData!=='undefined'&&mcData[path]||path
+ return typeof mcData!=='undefined'&&mcData[path]||path+'?v='+ASSET_VERSION
 }
 // The shop models are loaded only when the shop opens.
 let localShop=null;

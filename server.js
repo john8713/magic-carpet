@@ -36,7 +36,7 @@ function serveStatic(req, res) {
     if (err || !st.isFile()) { res.writeHead(404).end('Not found'); return; }
     const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
     const headers = { 'Content-Type': type, 'Content-Length': st.size, 'Last-Modified': st.mtime.toUTCString(),
-      'Cache-Control': type.startsWith('text/html') ? 'no-cache' : 'public, max-age=3600' };
+      'Cache-Control': 'no-cache' }; // 업데이트하면 바로 새 파일을 받도록 매번 확인합니다(바뀌지 않았으면 304).
     if (req.headers['if-modified-since'] && new Date(req.headers['if-modified-since']) >= new Date(st.mtime.toUTCString())) {
       res.writeHead(304, headers).end(); return;
     }
