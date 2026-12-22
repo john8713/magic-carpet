@@ -128,3 +128,6 @@ body.inShop #unlock{z-index:46}
 .slot img,.relic img,.shopPicks img,.result img.mini,.flyCard{object-fit:contain}
 .flyCard{box-shadow:none;filter:drop-shadow(0 0 14px #ffcf55)}
 @media(max-width:640px){.barCard{width:48px}.antiqueInfo img{width:88px}}
+.timing{margin:10px 0;display:grid;gap:4px}
+.timing p{margin:0;display:grid;grid-template-columns:7.2em 1fr;gap:10px}
+.timing b{color:#f3cf7d;font-weight:700}

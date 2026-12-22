@@ -4,17 +4,17 @@
 // it only shows g.market / g.bids / g.wins and calls go() like every other screen.
 const shop = (() => {
   const LINES = {
-    enter: "호오, 멋진 양탄자를 완성했군. 하지만 그것만으로 충분하겠는가?",
+    enter: "호오, 멋진 양탄자를 완성했구먼. 하지만 그것만으로 충분하겠는가?",
     welcome: "어서 오시게. 마침 귀한 물건들이 들어왔다네.",
     first: "자네의 안목을 한번 볼까?",
     high: "허허, 물건의 가치를 알아보는군!",
-    zero: "이런, 오늘은 내가 장사를 잘못했구먼.",
+    zero: "이런, 오늘 장사는 완전히 망쳤구먼.",
     miss: "망설이는 사이 기회는 지나가는 법이지.",
     last: "이번이 마지막이라네. 잘 생각하게.",
-    bye: "그럼 행운을 빌지. 공주께 내 안부도 전해주게나.",
-    gift: "주머니가 꽤 가벼워졌구먼. 이건 내 선물일세. 먼 길에 요긴할 걸세.",
+    bye: "그럼 행운을 빌겠네. 공주님께 내 안부도 전해 주게나.",
+    gift: "빈손으로 보낼 수야 있나. 이건 내 선물일세. 먼 길에 요긴할 걸세.",
   };
-  const thumb = (a) => "assets/antiques/cards/0" + (a + 1) + ".webp?v=265";
+  const thumb = (a) => "assets/antiques/cards/0" + (a + 1) + ".webp?v=270";
   const CARD = 7,
     SPACING = 0.82,
     HOME_Y = 1.28,
@@ -467,7 +467,7 @@ const shop = (() => {
         head +
         '<div class="shopRow"><div class="grow"><h3>' +
         escapeHtml(p.name) +
-        ' 님의 차례</h3><p class="small">기기를 넘겨받았다면 버튼을 누르세요. 다른 분들은 화면에서 눈을 떼 주세요.</p></div>' +
+        ' 님의 차례</h3><p class="small">기기를 넘겨받았으면 버튼을 누르세요. 다른 분들은 잠시 화면을 보지 말아 주세요.</p></div>' +
         btn("입찰하기", "unveil", "primary") +
         "</div>"
       );
@@ -479,9 +479,9 @@ const shop = (() => {
         return (
           head +
           "<h3>" +
-          (mine ? "입찰을 마쳤습니다" : "이번 라운드의 골동품을 얻었습니다") +
+          (mine ? "입찰을 마쳤습니다" : "이번 라운드에는 이미 골동품을 얻었습니다") +
           '</h3><p class="small">' +
-          (left.length ? left.join(", ") + " 님이 고르는 중입니다." : "결과를 기다리는 중입니다.") +
+          (left.length ? left.join(", ") + " 님이 고르고 있습니다." : "곧 결과가 나옵니다.") +
           "</p>"
         );
       }
@@ -493,7 +493,7 @@ const shop = (() => {
           head +
           '<div class="shopRow"><div class="grow"><h3>' +
           escapeHtml(me.name) +
-          ' 님, 골동품을 고르세요</h3><p class="small">진열대의 카드를 누르면 가까이서 볼 수 있습니다. 한 라운드에 하나만 얻을 수 있습니다.</p></div><span class="small">보유 금화 ' +
+          ' 님, 골동품을 고르세요</h3><p class="small">진열대의 카드를 누르면 자세히 볼 수 있습니다. 한 라운드에 하나만 얻을 수 있습니다.</p></div><span class="small">보유 금화 ' +
           coins(me.coins) +
           '</span></div><div class="shopPicks">' +
           state.market
@@ -535,15 +535,15 @@ const shop = (() => {
         thumb(a) +
         '" alt=""><span class="grow">' +
         antiques[a][0] +
-        '</span><span class="status gold">선물</span></div></div><p class="small">2인 게임에서는 마지막 라운드에 경매를 하지 않습니다. 11라운드에 골동품을 얻지 못한 ' +
+        '</span><span class="status gold">선물</span></div></div><p class="small">2인 게임에서는 12라운드에 경매하지 않습니다. 대신 11라운드에 골동품을 얻지 못한 ' +
         escapeHtml(p.name) +
-        " 님에게 하킴이 선물을 줍니다. 굴림 확정 후 한 번, 이동 거리 +1.</p>" +
+        " 님이 하킴의 선물을 받습니다. 경주에서 한 번, 1칸 더 이동할 수 있습니다.</p>" +
         btn("선물 받고 상점 나가기", "award", "primary full")
       );
     }
     if (state.phase === "reveal") {
       const rest = state.market.filter((x) => x != null).length - state.wins.length;
-      const label = rest > 0 ? "남은 골동품 재경매" : state.round === 11 ? "마지막 경매로" : "상점 나가기";
+      const label = rest > 0 ? "남은 골동품 재경매" : state.round === 11 ? "다음 라운드" : "상점 나가기";
       const rows = state.wins
         .map(
           (w) =>
@@ -569,7 +569,7 @@ const shop = (() => {
         (lost.length
           ? '<p class="small">' +
             lost.map((id) => escapeHtml(state.ps[id].name)).join(", ") +
-            (rest > 0 ? " 님은 남은 골동품에 다시 입찰합니다." : " 님은 이번 라운드에 빈손으로 돌아갑니다.") +
+            (rest > 0 ? " 님은 남은 골동품에 다시 입찰합니다." : " 님은 이번 라운드에 골동품을 얻지 못했습니다.") +
             "</p>"
           : "") +
         duelView() +

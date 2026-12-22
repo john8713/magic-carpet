@@ -8,7 +8,7 @@ const relicView = (() => {
     if (modal) return;
     modal = document.createElement("dialog");
     modal.id = "relicViewer";
-    modal.setAttribute("aria-label", "골동품 카드 확대 보기");
+    modal.setAttribute("aria-label", "골동품 카드 크게 보기");
     document.body.appendChild(modal);
     modal.addEventListener("close", stop);
     modal.addEventListener("click", (e) => {
@@ -134,11 +134,12 @@ const relicView = (() => {
       (opt.used ? " · 사용함" : "") +
       "</p><p>" +
       text +
+      (opt.note ? '</p><p class="gold">' + opt.note : "") +
       '</p></div><div class="foilTools"><button class="btn slim" data-relicv="spin">' +
       icon("restart") +
       "한 바퀴 돌리기</button>" +
-      (opt.use ? '<button class="btn primary" data-a="use:' + a + '">' + icon("play") + "지금 사용하기</button>" : "") +
-      '</div><small class="foilHint">카드를 드래그해서 앞뒤를 살펴보세요</small></section>';
+      (opt.use ? '<button class="btn primary" data-a="use:' + a + '">' + icon("play") + "지금 쓰기</button>" : "") +
+      '</div><small class="foilHint">카드를 끌면 앞뒤로 돌려 볼 수 있습니다</small></section>';
     if (!modal.open) modal.showModal();
     modal.querySelector(opt.use ? ".primary" : '[data-relicv="close"]').focus({ preventScroll: true });
     view.yaw = Math.PI * 0.92;

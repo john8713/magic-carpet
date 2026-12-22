@@ -15,19 +15,19 @@ const progress = (() => {
   const ACH = [
     ["rich", "두둑한 주머니", "금화를 25개 이상 남기고 우승하기"],
     ["bigbid", "통 큰 입찰", "금화를 25개 이상 걸어 천을 낙찰받기"],
-    ["freebie", "공짜 손님", "한 게임의 경매에서 다섯 번 이상 금화를 걸지 않기"],
-    ["rebid", "재경매 중독", "연속 세 번 재경매에 참여하기"],
-    ["nobuy", "중고 안사요", "골동품을 사지 않고 우승하기"],
-    ["still", "터줏대감", "0칸 이동하기"],
-    ["crush", "압도적인 실력", "2등과 30칸 이상 격차를 벌리고 우승하기"],
+    ["freebie", "공짜 손님", "한 게임에서 금화 0개로 다섯 번 이상 입찰하기"],
+    ["rebid", "재경매 중독", "재경매에 세 번 연속 참여하기"],
+    ["nobuy", "중고 안 사요", "골동품을 사지 않고 우승하기"],
+    ["still", "터줏대감", "내 차례에 0칸 이동하기"],
+    ["crush", "압도적인 실력", "2등보다 30칸 이상 앞서서 우승하기"],
     ["eight", "한 가지 천의 고집", "양탄자 한 장에 같은 종류의 천 8장 이상 쓰기"],
     ["four", "네 겹의 마법", "양탄자 한 장에 마법 4개를 동시에 완성하기"],
     ["rainbow", "여섯 빛깔 장인", "여섯 종류의 천을 모두 쓰고 마법 2개 이상 완성하기"],
     ["cursed", "저주를 넘어서", "달의 저주를 안고도 우승하기"],
     ["leap", "하늘을 가르다", "한 번에 15칸 이상 이동하기"],
-    ["photo", "간발의 차", "2위와 한 칸 차이로 우승하기", true],
-    ["plain", "맨 양탄자의 기적", "아무 마법 없이 우승하기", true],
-    ["ruler", "지배자", "연속 세 경기 우승하기 · 보상: 은빛 고리 이동 이펙트(다음 판부터)", true],
+    ["photo", "간발의 차", "2등보다 한 칸 앞서서 우승하기", true],
+    ["plain", "맨 양탄자의 기적", "마법을 하나도 완성하지 않고 우승하기", true],
+    ["ruler", "지배자", "세 판 연속 우승하기 · 보상: 이동 효과 ‘은빛 고리’(다음 판부터)", true],
   ].map(([id, name, desc, secret]) => ({ id, name, desc, secret: !!secret }));
 
   // Keep 2.3 unlocks and keep the collection independent of the current match.
@@ -110,7 +110,7 @@ const progress = (() => {
       if (!writeLocal() && !failed) {
         failed = true;
         refresh();
-        toast("기록을 저장할 수 없습니다. 도감에서 기록을 내보내세요.");
+        toast("기록을 저장하지 못했습니다. 도감에서 ‘기록 내보내기’를 눌러 따로 보관하세요.");
       }
     }
   }
@@ -127,7 +127,7 @@ const progress = (() => {
     if (e.persisted) { if (readLocal()) refresh(); mirror(); }
   });
   function backupUI() {
-    const label = failed ? "브라우저 저장이 차단되어 있습니다. 종료 전에 기록을 내보내세요." : "이 브라우저에 자동 저장됩니다.";
+    const label = failed ? "이 브라우저에서는 저장할 수 없습니다. 창을 닫기 전에 기록을 내보내세요." : "기록은 이 브라우저에 자동으로 저장됩니다.";
     return '<div class="albumSave"><span>'+label+'</span><button id="backupOut">기록 내보내기</button><button id="backupIn">불러오기</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>';
   }
   function exportSave() {
@@ -145,8 +145,8 @@ const progress = (() => {
       if (imported?.format !== KEY || !imported.data?.cards || !imported.data.ach) throw Error();
       merge(imported.data);
       store(); refresh();
-      toast("기존 기록과 합쳐서 불러왔습니다.");
-    } catch { toast("마법의 양탄자에서 내보낸 기록 파일을 선택하세요."); }
+      toast("불러온 기록을 기존 기록과 합쳤습니다.");
+    } catch { toast("마법의 양탄자에서 내보낸 기록 파일을 골라 주세요."); }
   }
 
 
@@ -207,7 +207,7 @@ const progress = (() => {
           data.cards[k] = Date.now();
           fresh.add("c:" + k);
           changed = true;
-          announce("마법 도감에 새로 기록", spells[k][0], "book");
+          announce("마법 도감에 새 카드", spells[k][0], "book");
         }
       // the carpet itself
       const filled = p.b.filter((t) => t != null);
@@ -235,7 +235,7 @@ const progress = (() => {
         data.streak = ids.includes(winner.id) ? (data.streak || 0) + 1 : 0;
         if (data.streak >= 3 && !data.ach.ruler) {
           unlock("ruler");
-          announce("새 이동 이펙트", "은빛 고리 · 다음 판부터", "star");
+          announce("새 이동 효과", "은빛 고리 · 다음 판부터", "star");
         }
         changed = true;
       }
@@ -290,11 +290,11 @@ const progress = (() => {
                   k +
                   '" aria-label="' +
                   spells[k][0] +
-                  ' 미획득, 완성 방법 보기"><span class="cover">' +
+                  ' 미완성, 완성 방법 보기"><span class="cover">' +
                   svg("q") +
                   "</span><span>" +
                   spells[k][0] +
-                  '</span><span class="when">미획득</span></button>',
+                  '</span><span class="when">미완성</span></button>',
             )
             .join("") +
           "</div>"
@@ -304,8 +304,8 @@ const progress = (() => {
     return (
       '<div class="albumHead"><div><div class="tally">' +
       got.length +
-      "<small> / 18</small></div><p class=\"small\">문양을 한 번이라도 완성하면 그 마법의 카드가 도감에 채워집니다. 채운 카드를 누르면 3D로 볼 수 있습니다.</p></div>" +
-      '<p class="small" style="text-align:right">완주한 판 ' +
+      "<small> / 18</small></div><p class=\"small\">마법을 한 번이라도 완성하면 카드가 도감에 채워집니다. 카드를 누르면 3D로 볼 수 있습니다.</p></div>" +
+      '<p class="small" style="text-align:right">끝까지 한 판 ' +
       data.plays +
       "<br>우승한 판 " +
       data.wins +
@@ -322,7 +322,7 @@ const progress = (() => {
       done +
       "<small> / " +
       ACH.length +
-      '</small></div><p class="small">물음표 업적은 달성하면 내용이 공개됩니다.</p></div></div><div class="achList">' +
+      '</small></div><p class="small">물음표로 표시된 업적은 달성하면 내용이 공개됩니다.</p></div></div><div class="achList">' +
       ACH.map((a) => {
         const t = data.ach[a.id],
           hide = a.secret && !t;
@@ -336,7 +336,7 @@ const progress = (() => {
           (hide ? "?????" : a.name) +
           "</b><p>" +
           (hide ? "달성하면 공개됩니다" : a.desc) +
-          (a.id === "ruler" && t ? '<span class="reward">은빛 고리 적용 중 · 양탄자로 이동할 때 은빛 고리가 퍼집니다</span>' : "") +
+          (a.id === "ruler" && t ? '<span class="reward">은빛 고리 적용 중 · 양탄자가 이동할 때 은빛 고리가 퍼집니다</span>' : "") +
           '</p></div><span class="when">' +
           (t ? day(t) : "") +
           "</span></div>"

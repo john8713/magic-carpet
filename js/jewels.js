@@ -145,7 +145,7 @@ const jewels=(()=>{
   }
  }
  function paint(cv,n,number,t,index){
-  if(rig===undefined)try{rig=init()}catch(err){console.warn('주사위 입체 효과를 불러오지 못했습니다.',err);rig=null}
+  if(rig===undefined)try{rig=init()}catch(err){console.warn('3D 주사위를 불러오지 못했습니다.',err);rig=null}
   if(!rig)return die(cv,n,number,t);
   const size=cv.closest('.castLayer')?480:Math.round(Math.min(360,Math.max(140,cv.offsetWidth*2.2)));
   if(cv.width!==size||cv.height!==size)cv.width=cv.height=size;

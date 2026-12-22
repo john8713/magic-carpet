@@ -3,28 +3,28 @@ const fabrics=['질풍','쌍성','태양','신기루','달빛','황금'],colors=
 // 여섯 종류의 천은 인원별로 같은 수입니다: 2인 6장, 3인 8장, 4인 10장, 5인 13장.
 const counts=[[6,6,6,6,6,6],[8,8,8,8,8,8],[10,10,10,10,10,10],[13,13,13,13,13,13]];
 const spells=[
- ['순풍',[1,2,3],'가로 한 줄 3장','왼쪽 주사위를 D6으로 교체'],
- ['폭풍',[1,4,7,10],'세로 한 줄 4장','왼쪽 주사위를 D8로 교체'],
- ['별의 기적',[2,7,9],'2·7·9번 고정','두 눈의 합이 3 이하일 때 추가 굴림'],
- ['쌍둥이 별',[1,3,10,12],'네 모서리 고정','두 눈이 같으면 추가 굴림'],
- ['태양의 가호',[1,2,4,5],'2×2 정사각형','이동 거리 +1'],
- ['찬란한 태양',[1,2,3,4,5,6],'2×3 직사각형','이동 거리 +2'],
- ['환영',[2,4,6,8],'마름모 4장','매 차례 최대 두 번, 주사위 하나씩 다시 굴림'],
- ['운명의 교차',[1,3,5,7,9],'X자 5장','오른쪽 주사위의 눈을 5로 고정'],
- ['달의 인도',[1,4,7,8],'ㄴ자 4장','주사위 눈의 합이 6 미만이면 6으로 보정'],
- ['달의 저주',[1,3,4,8,11],'어디든 5장 이상','이동 거리 −1 · 달의 인도와 함께 적용'],
- ['왕의 총애',[2,4,5,6,8],'십자가 5장','10번 칸에서 출발'],
- ['황금의 증폭',[1,2,4,7,8],'ㄷ자 5장','마법으로 더하거나 빼는 칸 수만 2배']
+ ['순풍',[1,2,3],'가로 한 줄 3장','왼쪽 주사위를 D6으로 바꿉니다.'],
+ ['폭풍',[1,4,7,10],'세로 한 줄 4장','왼쪽 주사위를 D8로 바꿉니다.'],
+ ['별의 기적',[2,7,9],'2·7·9번 칸 3장','두 눈의 합이 3 이하면 한 번 더 굴려 더합니다.'],
+ ['쌍둥이 별',[1,3,10,12],'네 모서리 4장','두 눈이 같으면 한 번 더 굴려 더합니다.'],
+ ['태양의 가호',[1,2,4,5],'2×2 정사각형 4장','매 차례 1칸 더 이동합니다.'],
+ ['찬란한 태양',[1,2,3,4,5,6],'2×3 직사각형 6장','매 차례 2칸 더 이동합니다.'],
+ ['환영',[2,4,6,8],'마름모 4장','매 차례 두 번까지 주사위를 하나씩 다시 굴릴 수 있습니다.'],
+ ['운명의 교차',[1,3,5,7,9],'X자 5장','오른쪽 주사위를 굴리지 않고 5로 고정합니다.'],
+ ['달의 인도',[1,4,7,8],'ㄴ자 4장','주사위 눈의 합이 6보다 작으면 6으로 올립니다.'],
+ ['달의 저주',[1,3,4,8,11],'위치에 상관없이 5장 이상','매 차례 1칸 덜 이동합니다. 다른 달빛 마법과 함께 적용됩니다.'],
+ ['왕의 총애',[2,4,5,6,8],'십자가 5장','10번 칸에서 출발합니다.'],
+ ['황금의 증폭',[1,2,4,7,8],'ㄷ자 5장','마법으로 더하거나 빼는 칸 수를 두 배로 늘립니다.']
 ,
- ...[['산들바람','왼쪽 주사위에서 1이 나오면 3으로 처리'],['별빛','더블이면 이동 거리 +2'],['여명의 빛','처음 확정한 두 눈의 합이 홀수면 이동 거리 +1'],['작은 환영','매 차례 한 번, 1이 나온 주사위 하나를 다시 굴림'],['초승달','주사위 눈의 합이 5 미만이면 5로 보정'],['행운의 축복','4번 칸에서 출발']].map(([name,desc])=>[name,[1,2,5],'ㄱ자 3장 · 회전 가능',desc])
+ ...[['산들바람','왼쪽 주사위에서 1이 나오면 3으로 계산합니다.'],['별빛','두 눈이 같으면 2칸 더 이동합니다.'],['여명의 빛','처음 확정한 두 눈의 합이 홀수면 1칸 더 이동합니다.'],['작은 환영','매 차례 한 번, 1이 나온 주사위 하나를 다시 굴릴 수 있습니다.'],['초승달','주사위 눈의 합이 5보다 작으면 5로 올립니다.'],['행운의 축복','4번 칸에서 출발합니다.']].map(([name,desc])=>[name,[1,2,5],'ㄱ자 3장 · 회전·반전 가능',desc])
 ];
 const cloth=k=>k<12?k>>1:k-12;
 const routes=[
- ['왕궁으로 가는 길',60,'기본 경주','특수 구간이 없습니다. 왕궁에 가장 먼저 도착하면 이깁니다.',[],'#ffc268'],
- ['모래폭풍의 사막',60,'모래폭풍','15~25번 또는 35~45번 칸에서 차례를 시작하면 2칸 덜 이동합니다.',[[15,25],[35,45]],'#ff9152'],
- ['오아시스의 길',50,'오아시스','10·20·30·40번 칸 중 한 곳에 정확히 도착하면 4칸 더 이동합니다.',[10,20,30,40].map(i=>[i,i]),'#4ee6bd'],
- ['잊힌 고대 유적',50,'마법 봉인','15~20번 또는 30~35번 칸에서 차례를 시작하면 재굴림과 추가 굴림을 할 수 없습니다.',[[15,20],[30,35]],'#ce9aff'],
- ['달빛 협곡',70,'달빛','20~40번 칸에서 차례를 시작하면 주사위 눈의 합이 5보다 작아도 5로 계산합니다.',[[20,40]],'#87b6ff'],
+ ['왕궁으로 가는 길',60,'기본 경주','특수 구간이 없는 기본 맵입니다.',[],'#ffc268'],
+ ['모래폭풍의 사막',60,'모래폭풍','15~25번이나 35~45번 칸에서 차례를 시작하면 2칸 덜 이동합니다.',[[15,25],[35,45]],'#ff9152'],
+ ['오아시스의 길',50,'오아시스','10·20·30·40번 칸에 정확히 멈추면 4칸 더 이동합니다.',[10,20,30,40].map(i=>[i,i]),'#4ee6bd'],
+ ['잊힌 고대 유적',50,'마법 봉인','15~20번이나 30~35번 칸에서 차례를 시작하면 다시 굴리거나 한 번 더 굴릴 수 없습니다.',[[15,20],[30,35]],'#ce9aff'],
+ ['달빛 협곡',70,'달빛','20~40번 칸에서 차례를 시작하면 주사위 눈의 합이 5보다 작아도 5로 올려 계산합니다.',[[20,40]],'#87b6ff'],
  ['천공의 왕국',80,'상승 기류','10~20번, 40~50번, 60~70번 칸에서 차례를 시작하면 2칸 더 이동합니다.',[[10,20],[40,50],[60,70]],'#85e5ff']
 ].map(([name,end,label,note,zones,color],id)=>({name,end,label,note,zones,color,id}));
 const route=g=>routes[g.map??0],inZone=(g,n)=>route(g).zones.some(([lo,hi])=>n>=lo&&n<=hi);
@@ -200,7 +200,7 @@ function resolve(g){
  g.market.forEach((t,i)=>{
   const group=g.bids.filter(b=>b.i===i);if(!group.length)return;
   const bet=Math.max(...group.map(b=>b.bet)),ids=group.filter(b=>b.bet===bet).map(b=>b.id);
-  const id=duel(ids,g.actions,(g.shop?antiques[t][0]:(i+1)+'번 '+fabrics[t])+' · 최고 입찰액 동점')[0];
+  const id=duel(ids,g.actions,(g.shop?antiques[t][0]:(i+1)+'번 '+fabrics[t])+' · 최고 입찰액이 같습니다')[0];
   g.wins.push({id,bet,i});
  });
  g.phase='reveal'
@@ -239,7 +239,7 @@ function readyRace(g){
  g.shop=false;g.market=[];g.actions=[];g.order=[];
  for(const coins of [...new Set(g.ps.map(p=>p.coins))].sort((a,b)=>b-a)){
   const ids=g.ps.filter(p=>p.coins===coins).map(p=>p.id);
-  g.order.push(...duel(ids,g.actions,'경주 순서 · 금화 '+coins+'개로 동점',true))
+  g.order.push(...duel(ids,g.actions,'경주 순서 · 금화 '+coins+'개로 같습니다',true))
  }
  for(let p of g.ps){p.fx=magic(p.b);p.pos=startingSpace(p.fx)}
  g.phase='ready';g.turn=0;g.id=g.order[0];g.last=null
@@ -288,7 +288,7 @@ function distance(g){
 function accept(g){
  if(g.phase!=='choose')return;
  if(canExtra(g)){g.first=g.values;g.values=[];g.phase='bonus';return}
- if(g.ps[g.id].items?.some(a=>a===3||a===7||a===8)){g.phase='final';return}
+ if(g.ps[g.id].items?.some(a=>a===3||a===8)){g.phase='final';return}
  launch(g,distance(g))
 }
 function arrive(g){
@@ -302,16 +302,16 @@ function botReroll(g){
 
 // ---- 신비한 골동품 상점 (11~12라운드) ----
 const antiques=[
- ['차원의 손거울','굴림 대신','앞으로 8칸 이내에 있는 상대 한 명과 위치를 바꾸고 차례를 마칩니다.','instead'],
- ['봉인된 요술램프','굴림 대신','양탄자 마법 없이 10칸 이동합니다. 맵 효과는 그대로 적용합니다.','instead'],
- ['회귀의 모래시계','굴림 후','고정된 눈을 제외하고 모두 다시 굴립니다. 새로 나온 눈을 사용합니다.','after'],
- ['로크의 깃털','굴림 확정 후','이번 차례 이동 거리 +3. 황금의 증폭은 적용하지 않습니다.','final'],
- ['운명의 주판','굴림 후','고정되지 않은 주사위 하나를 최댓값으로 바꾼 뒤 마법을 적용합니다.','after'],
- ['사막왕의 향로','굴림 전','상대 한 명의 다음 이동 거리 −4. 중첩할 수 없으며 최소 0칸입니다.','pre'],
- ['술탄의 나침반','굴림 대신','바로 앞 상대를 향해 최대 12칸 이동하고 차례를 마칩니다. 상대는 그대로입니다.','instead'],
- ['천일야화의 양피지','굴림 확정 후','이번 이동 거리를 1~3칸 늘리거나 줄입니다. 황금의 증폭은 적용하지 않습니다.','final'],
+ ['차원의 손거울','굴림 대신','나보다 8칸 이내로 앞선 상대 한 명과 자리를 바꿉니다.','instead'],
+ ['봉인된 요술램프','굴림 대신','양탄자 마법 없이 10칸 이동합니다. 맵 효과는 그대로 받습니다.','instead'],
+ ['회귀의 모래시계','굴림 후','고정된 주사위를 빼고 모두 다시 굴립니다. 새로 나온 눈을 사용합니다.','after'],
+ ['로크의 깃털','굴림 확정 후','이번 차례에 3칸 더 이동합니다. 황금의 증폭으로 늘어나지 않습니다.','final'],
+ ['운명의 주판','굴림 후','고정되지 않은 주사위 하나를 가장 큰 눈으로 바꿉니다. 마법은 바꾼 눈에 적용합니다.','after'],
+ ['사막왕의 향로','굴림 전','상대 한 명의 다음 이동을 4칸 줄입니다(최소 0칸). 같은 상대에게 겹쳐 쓸 수 없습니다.','pre'],
+ ['술탄의 나침반','굴림 대신','바로 앞에 있는 상대의 칸까지 이동합니다. 최대 12칸까지 갈 수 있습니다.','instead'],
+ ['어젯밤 이야기','굴림 대신','바로 앞 차례 사람이 나아간 칸 수만큼 이동합니다.','instead'],
  // 2인 12라운드: 경매 대신 하킴이 주는 선물. 상점 더미 8장과 섞지 않습니다.
- ['하킴의 선물','굴림 확정 후','이번 차례 이동 거리 +1. 황금의 증폭은 적용하지 않습니다.','final']
+ ['하킴의 선물','굴림 확정 후','이번 차례에 1칸 더 이동합니다. 황금의 증폭으로 늘어나지 않습니다.','final']
 ];
 const HAKIM_GIFT=8;
 function openShop(g){
@@ -327,7 +327,7 @@ function openShop(g){
 }
 function antiqueValue(g,id,a){
  const p=g.ps[id],fx=p.fx?.length?p.fx:magic(p.b);
- const v=[1.05,1.15,.9,1,.95,.8,1.05,.85][a];
+ const v=[1.05,1.15,.9,1,.95,.8,1.05,1][a];
  if(a===2&&fx.includes(7))return v*.8;
  if(a===4&&fx.includes(1))return v*1.15;
  return v
@@ -362,9 +362,10 @@ function itemTargets(g,a){
  if(a===0)return g.ps.filter(q=>q.id!==me.id&&q.pos>me.pos&&q.pos-me.pos<=8).map(q=>q.id);
  if(a===5)return g.ps.filter(q=>q.id!==me.id&&!q.curse).map(q=>q.id);
  if(a===4)return [0,1].filter(i=>g.dice[i]&&g.values[i]<g.dice[i]);
- if(a===7)return [-3,-2,-1,1,2,3];
  return null
 }
+// 어젯밤 이야기: 바로 앞 차례 사람이 나아간 칸 수. 상한은 없습니다.
+function lastSteps(g){return g.last&&g.last.id!==g.id?g.last.steps:0}
 function canUse(g,a){
  const p=g.ps[g.id];
  if(!p||!p.items?.includes(a))return false;
@@ -372,6 +373,7 @@ function canUse(g,a){
  if(when==='pre'||when==='instead'){
   if(!fresh)return false;
   if(a===6)return !!ahead(g);
+  if(a===7)return lastSteps(g)>0;
   if(a===0||a===5)return itemTargets(g,a).length>0;
   return true
  }
@@ -396,7 +398,7 @@ function useItem(g,a,x){
  if(a===2){g.values=g.dice.map((d,i)=>d?roll(d):g.values[i]);return true}
  if(a===4){g.values[x]=g.dice[x];return true}
  if(a===3){g.plus=(g.plus||0)+3;return true}
- if(a===7){g.plus=(g.plus||0)+x;return true}
+ if(a===7){const n=lastSteps(g),curse=p.curse||0;launch(g,{item:a,label:label+' · '+g.ps[g.last.id].name+' 님처럼 '+n+'칸',curse,steps:Math.max(0,n-curse)});return true}
  if(a===8){g.plus=(g.plus||0)+1;return true}
  return false
 }
@@ -410,6 +412,7 @@ function botItem(g){
   if(has(0)){const t=itemTargets(g,0).map(i=>g.ps[i]).sort((a,b)=>b.pos-a.pos)[0];if(t&&t.pos-p.pos>=5)return [0,t.id]}
   const exp=(g.dice[0]+1)/2+(g.dice[1]?(g.dice[1]+1)/2:5)+(p.fx.includes(5)?2:0)+(p.fx.includes(4)?1:0);
   if(has(6)){const q=ahead(g);if(q&&q.pos-p.pos>=Math.max(9,exp+2))return [6]}
+  if(has(7)){const n=lastSteps(g)-(p.curse||0);if(n>=Math.max(9,exp+2)||n>=left&&exp<left)return [7]}
   if(has(1)&&(exp<8&&Math.random()<.4||left<=10&&exp<left))return [1]
   return null
  }
@@ -424,11 +427,6 @@ function botItem(g){
   const d=distance(g);
   if(has(3)&&(d.steps+3>=left||d.steps<6))return [3];
   if(has(8)&&(d.steps<left&&d.steps+1>=left||g.map===2&&!d.oasis&&inZone(g,p.pos+d.steps+1)||d.steps<4||left<=16))return [8];
-  if(has(7)){
-   for(const k of [3,2,1])if(d.steps<left&&d.steps+k>=left)return [7,k];
-   if(g.map===2)for(const k of [3,2,1,-1,-2,-3]){const n=p.pos+d.steps-d.oasis+k;if(!d.oasis&&inZone(g,n))return [7,k]}
-   if(d.steps<5)return [7,3]
-  }
  }
  return null
 }

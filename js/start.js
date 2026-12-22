@@ -38,7 +38,7 @@ const riderSelect=(()=>{
   cancelAnimationFrame(raf);
   const line=$('.riderLine');
   if(!kit.ready){
-   if(kit.loaded)line.setAttribute('aria-label','캐릭터 선택 · 3D 미리보기 미지원');
+   if(kit.loaded)line.setAttribute('aria-label','캐릭터 선택 · 이 기기에서는 3D로 볼 수 없습니다');
    return
   }
   stage??=createStage();
@@ -89,10 +89,10 @@ const riderSelect=(()=>{
   const counts='<div class="riderCount"><b>참가 인원</b><div class="seg" role="group" aria-label="참가 인원">'+
    [2,3,4,5].map(i=>'<button data-a="count:'+i+'">'+i+'인</button>').join('')+'</div></div>';
   popup('캐릭터 선택',
-   '<div class="riderSky"><p>내 캐릭터를 선택하세요</p><div class="riderLine" role="group" aria-label="캐릭터 선택"></div></div>'+
+   '<div class="riderSky"><p>내 캐릭터를 고르세요</p><div class="riderLine" role="group" aria-label="캐릭터 선택"></div></div>'+
    '<div class="riderFoot"><label for="riderName">내 이름</label><input id="riderName" maxlength="7" autocomplete="off" value="'+escapeHtml(customName)+'">'+
-   btn('경주 맵 추첨','start','primary','play')+'</div>'+
-   (saved?'<p class="riderWarn">새 게임을 시작하면 이전 판은 사라지고 도감과 업적은 유지됩니다.</p>':''),true);
+   btn('맵 추첨하기','start','primary','play')+'</div>'+
+   (saved?'<p class="riderWarn">새 게임을 시작하면 저장된 판은 사라집니다. 도감과 업적은 그대로 남습니다.</p>':''),true);
   box.dataset.view='setup';
   box.querySelector('.dhead h2').insertAdjacentHTML('afterend',counts);
   $('#riderName').addEventListener('input',e=>{customName=e.target.value});
@@ -108,7 +108,7 @@ const riderSelect=(()=>{
   draftKey=key;players=list;seat=me;
   if(rebuild){
    chosen=-1;
-   popup('캐릭터 선택','<div class="riderSky"><p>내 캐릭터를 선택하세요</p><div class="riderLine" role="group" aria-label="캐릭터 선택"></div></div>'+
+   popup('캐릭터 선택','<div class="riderSky"><p>내 캐릭터를 고르세요</p><div class="riderLine" role="group" aria-label="캐릭터 선택"></div></div>'+
     '<div class="riderFoot"><div class="roomReadout" aria-live="polite"></div>'+btn('선택 확정','lockRider','primary','play')+'</div>',true);
    box.dataset.view='setup';box.classList.add('onlinePick');
    box.querySelector('.dhead h2').insertAdjacentHTML('afterend','<span class="netRoom truncate">'+escapeHtml(net.room)+' · '+list.length+'인</span>');
@@ -134,12 +134,12 @@ const riderSelect=(()=>{
    b.querySelector('.role').textContent=me?'나':owner?owner.name:'선택 가능'
   });
   button.disabled=chosen<0;
-  button.textContent=locked?'다시 선택':'선택 확정';
-  $('.riderSky p').textContent=locked?'다른 참가자의 선택을 기다리고 있어요':'내 캐릭터를 선택하세요';
+  button.textContent=locked?'다시 고르기':'선택 확정';
+  $('.riderSky p').textContent=locked?'다른 참가자를 기다리고 있습니다':'내 캐릭터를 고르세요';
   const info=$('.roomReadout');
-  info.textContent=lost?'다른 참가자가 먼저 선택했어요. 다시 골라 주세요.':
-   locked?names[chosen]+' 확정  ·  '+waiting.map(p=>p.name).join(', ')+' 님 선택 중':
-   mine.name+' 님  ·  '+(chosen<0?'원하는 캐릭터를 누르세요':names[chosen]+' 선택 중')+'  ('+(people.length-waiting.length)+'/'+people.length+'명 확정)'
+  info.textContent=lost?'다른 참가자가 먼저 골랐습니다. 다른 캐릭터를 골라 주세요.':
+   locked?names[chosen]+' 확정  ·  '+waiting.map(p=>p.name).join(', ')+' 님이 고르는 중':
+   mine.name+' 님  ·  '+(chosen<0?'원하는 캐릭터를 누르세요':names[chosen]+' 고름')+'  ('+(people.length-waiting.length)+'/'+people.length+'명 확정)'
  }
  function confirm(){
   if(net.draft&&chosen>=0)requestRider(players[seat].rider==null?chosen:null)

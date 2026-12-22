@@ -8,7 +8,7 @@ const metal=(()=>{
  }
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const modal=document.createElement('dialog'),mini=document.createElement('aside');
- modal.id='metalViewer';modal.setAttribute('aria-label','메탈 카드 확대 보기');
+ modal.id='metalViewer';modal.setAttribute('aria-label','마법 카드 크게 보기');
  mini.id='metalNews';mini.setAttribute('aria-live','polite');
  document.body.append(modal,mini);
  let stage,activeCard,previous=null,awards=[],news=[],miniStop,miniTimer,viewStop;
@@ -127,12 +127,12 @@ const metal=(()=>{
   }}
  }
  function windowArt(k){
-  return '<div class="foilArt" style="--beam:'+colors[cloth(k)]+'"><div class="foilPoster"><img draggable="false" src="'+file(k,'jpg')+'" alt=""></div><canvas hidden role="img" aria-label="'+spells[k][0]+' 메탈 카드"></canvas></div>'
+  return '<div class="foilArt" style="--beam:'+colors[cloth(k)]+'"><div class="foilPoster"><img draggable="false" src="'+file(k,'jpg')+'" alt=""></div><canvas hidden role="img" aria-label="'+spells[k][0]+' 카드"></canvas></div>'
  }
  function shelf(p){
   const cards=ownedCards(p),live=magic(p.b);
   if(!cards.length)return '<div class="noFoil small">문양을 완성하면 카드를 얻습니다</div>';
-  return '<div class="foilShelf" aria-label="획득한 조합 카드">'+cards.map(k=>{
+  return '<div class="foilShelf" aria-label="얻은 마법 카드">'+cards.map(k=>{
    const name=spells[k][0],on=live.includes(k);
    return '<button class="foilThumb'+(on?'':' stored')+'" data-a="showCard:'+(p.id*18+k)+'" aria-label="'+name+(on?'':' 보관')+' 카드 크게 보기" style="--gem:'+colors[cloth(k)]+'"><span class="foilCover"><img src="'+file(k,'jpg')+'" alt=""></span><span>'+name+'</span>'+(on?'':'<small>보관</small>')+'</button>'
   }).join('')+'</div>'
@@ -142,12 +142,12 @@ const metal=(()=>{
   const award=mode==='award',arrows=ids.length>1&&!award;
   activeCard={ids,n,owner,mode};
   if(viewStop)viewStop.stop();
-  const heading=award?escapeHtml(p.name)+' 님이 카드를 얻었습니다':p?escapeHtml(p.name)+' 님의 조합 카드':mode==='album'?'마법 도감':'마법 카드';
+  const heading=award?escapeHtml(p.name)+' 님이 카드를 얻었습니다':p?escapeHtml(p.name)+' 님의 마법 카드':mode==='album'?'마법 도감':'마법 카드';
   modal.innerHTML='<section class="foilWindow" style="--beam:'+colors[cloth(k)]+'"><div class="foilHeading"><b>'+heading+'</b><button class="round" data-metal="close" aria-label="카드 닫기">'+icon('close')+'</button></div>'+
    '<div class="foilFocus">'+windowArt(k)+(arrows?'<button class="round arrowPrev" data-metal="prev" aria-label="이전 카드">‹</button><button class="round arrowNext" data-metal="next" aria-label="다음 카드">›</button>':'')+'</div>'+
-   '<div class="foilText"><h2>'+spells[k][0]+'</h2><p>'+(stored?'보관 중 · 상위 마법만 적용됩니다':spells[k][3])+'</p></div>'+
+   '<div class="foilText"><h2>'+spells[k][0]+'</h2><p>'+(stored?'보관 중 · 더 높은 마법이 대신 적용됩니다':spells[k][3])+'</p></div>'+
    '<div class="foilTools"><button class="btn slim" data-metal="spin">'+icon('restart')+'한 바퀴 돌리기</button>'+(award?'<button data-metal="close" class="btn primary">'+(awards.length?'다음 카드':'계속하기')+'</button>':arrows?'<span>'+(n+1)+' / '+ids.length+'</span>':'')+'</div>'+
-   '<small class="foilHint">카드를 드래그해서 앞뒤를 살펴보세요</small></section>';
+   '<small class="foilHint">카드를 끌면 앞뒤로 돌려 볼 수 있습니다</small></section>';
   if(!modal.open)modal.showModal();
   viewStop=renderCard(modal.querySelector('.foilArt'),k,mode);
   modal.querySelector(award?'.primary':'[data-metal="close"]').focus({preventScroll:true});

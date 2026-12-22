@@ -26,8 +26,8 @@ function netClose(){
  try{ws?.close()}catch{}
 }
 function onlineMenu(){
- popup('온라인 플레이','<p class="small">각자의 기기에서 같은 방 이름을 입력해 함께 플레이하세요. 방장은 컴퓨터 플레이어를 추가할 수 있습니다.</p>'+
- (window.LOCAL_ONLY&&!window.CARPET_SERVER?'<label class="field gap"><span>게임 서버 주소</span><input data-net="address" aria-label="게임 서버 주소" value="'+escapeHtml(net.address)+'" placeholder="'+(location.protocol==='https:'?'https://':'http://localhost:3000')+'" autocomplete="off"></label><p class="small">방장이 실행한 게임 서버 주소를 입력하세요. '+(location.protocol==='https:'?'이 페이지에서는 HTTPS 또는 WSS 주소가 필요합니다.':'서버에서 게임을 직접 열면 주소 입력을 건너뜁니다.')+'</p>':'')+
+ popup('온라인 플레이','<p class="small">각자의 기기에서 같은 방 이름을 입력하면 함께 플레이할 수 있습니다. 빈자리에는 방장이 컴퓨터를 추가할 수 있습니다.</p>'+
+ (window.LOCAL_ONLY&&!window.CARPET_SERVER?'<label class="field gap"><span>게임 서버 주소</span><input data-net="address" aria-label="게임 서버 주소" value="'+escapeHtml(net.address)+'" placeholder="'+(location.protocol==='https:'?'https://':'http://localhost:3000')+'" autocomplete="off"></label><p class="small">방장이 알려 준 게임 서버 주소를 입력하세요. '+(location.protocol==='https:'?'https나 wss로 시작하는 주소만 쓸 수 있습니다.':'서버 주소로 게임에 접속하면 입력하지 않아도 됩니다.')+'</p>':'')+
  '<label class="field gap"><span>내 이름</span><input data-net="name" maxlength="7" value="'+escapeHtml(net.name)+'" placeholder="장인"></label>'+
  '<label class="field"><span>방 이름</span><input data-net="room" maxlength="24" value="'+escapeHtml(net.room)+'" placeholder="우리 집 양탄자"></label>'+
  '<div class="row gap">'+btn('방 만들기','nethost','primary grow')+btn('참가하기','netjoin','grow')+'</div><p class="small gap" id="netStatus" role="status"></p>');
@@ -37,30 +37,30 @@ function readFields(){
  net.name=(net.name||'').trim().slice(0,7)||'장인';net.room=(net.room||'').trim();
  try{localStorage.setItem('carpet-name',net.name);localStorage.setItem('carpet-room',net.room)}catch{}
  if(!net.room){netStatus('방 이름을 입력하세요.',true);return false}
- if(!serverUrl()){netStatus('게임 서버 주소를 확인해 주세요.',true);return false}
+ if(!serverUrl()){netStatus('게임 서버 주소를 입력하세요.',true);return false}
  return true
 }
-const NET_ERRORS={'room-taken':'이미 사용 중인 방 이름입니다. 다른 이름을 입력하거나 ‘참가하기’를 누르세요.','no-room':'일치하는 방이 없습니다. 방 이름을 확인하세요.','room-full':'방이 가득 찼습니다(최대 5명).','bad-room':'방 이름은 1~24자로 입력하세요.','server-full':'게임 서버에 방이 너무 많습니다. 잠시 뒤 다시 시도하세요.'};
+const NET_ERRORS={'room-taken':'이미 있는 방 이름입니다. 다른 이름을 쓰거나, 그 방에 들어가려면 ‘참가하기’를 누르세요.','no-room':'그런 이름의 방이 없습니다. 방 이름을 확인하세요.','room-full':'방이 가득 찼습니다(최대 5명).','bad-room':'방 이름은 1~24자로 입력하세요.','server-full':'지금은 방을 더 만들 수 없습니다. 잠시 뒤 다시 시도하세요.'};
 function openSocket(first,onMsg){
  let ws;try{ws=new WebSocket(serverUrl())}catch{netStatus('게임 서버 주소가 올바르지 않습니다.',true);return}
  net.ws=ws;
- const slow=setTimeout(()=>{if(net.ws===ws&&ws.readyState===0)netStatus('게임 서버에 연결하고 있습니다. 처음에는 1분 정도 걸릴 수 있습니다.')},4000);
+ const slow=setTimeout(()=>{if(net.ws===ws&&ws.readyState===0)netStatus('게임 서버에 연결하고 있습니다. 서버가 쉬고 있었다면 1분 정도 걸릴 수 있습니다.')},4000);
  const fail=setTimeout(()=>{if(net.ws===ws&&ws.readyState!==1){netStatus('게임 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.',true);netClose()}},75000);
  ws.onopen=()=>{clearTimeout(slow);clearTimeout(fail);ws.send(JSON.stringify(first))};
  ws.onmessage=e=>{if(net.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch{return}
-  if(m.t==='error'){const msg=NET_ERRORS[m.code]||'연결 오류가 발생했습니다.';if(net.started)toast(msg);else{netStatus(msg,true);netClose()}return}
+  if(m.t==='error'){const msg=NET_ERRORS[m.code]||'연결에 문제가 생겼습니다.';if(net.started)toast(msg);else{netStatus(msg,true);netClose()}return}
   onMsg(m)};
  ws.onclose=()=>{clearTimeout(slow);clearTimeout(fail);if(net.ws!==ws)return;socketLost()}
 }
 function socketLost(){
  const was=net.started,host=net.mode==='host',wasMode=net.mode;netClose();
  if(wasMode==='local'){netStatus('게임 서버에 연결하지 못했습니다.',true);return}
- toast(host?'게임 서버와의 연결이 끊어졌습니다':'방장과의 연결이 끊어졌습니다');
+ toast(host?'게임 서버와 연결이 끊어졌습니다.':'방장과 연결이 끊어졌습니다.');
  if(was||box.dataset.view==='lobby'||box.classList.contains('onlinePick'))home()
 }
 // ----- host -----
 function hostRoom(){
- if(!readFields())return;netClose();netStatus('방을 여는 중…');
+ if(!readFields())return;netClose();netStatus('방을 만드는 중…');
  openSocket({t:'create',room:net.room},m=>{
   if(m.t==='created'){net.mode='host';net.seat=0;net.lobby=[{name:net.name,bot:false,conn:null,trail:progress.trail}];lobby();return}
   if(m.t==='peer-join'){const id=m.id,conn={id,open:true,send(d){if(this.open)wsSend({t:'to',id,data:d})},close(){if(this.open){this.open=false;wsSend({t:'kick',id})}}};net.conns.set(id,conn);return}
@@ -72,10 +72,10 @@ function uniqueName(n,skip){let used=new Set(net.lobby.filter(x=>x!==skip).map(x
 function hostData(conn,d){
  if(!d||typeof d!=='object')return;
  if(d.t==='hello'){if(net.lobby.some(x=>x.conn===conn))return;
-  if(d.picker!==true||d.v!==26){conn.send({t:'deny',why:'게임을 2.6 버전으로 업데이트한 뒤 다시 참가해 주세요.'});setTimeout(()=>conn.close(),300);return}
+  if(d.picker!==true||d.v!==27){conn.send({t:'deny',why:'방장과 게임 버전이 다릅니다. 페이지를 새로 고친 뒤 다시 참가해 주세요.'});setTimeout(()=>conn.close(),300);return}
   if(net.draft||net.started){conn.send({t:'deny',why:'이미 게임이 시작된 방입니다.'});setTimeout(()=>conn.close(),300);return}
   if(net.lobby.length>=5){conn.send({t:'deny',why:'방이 가득 찼습니다(최대 5명).'});setTimeout(()=>conn.close(),300);return}
-  const e={name:'',bot:false,conn,trail:d.trail===true};e.name=uniqueName(d.name,e);net.lobby.push(e);toast(e.name+' 님이 들어왔습니다');pushLobby();return
+  const e={name:'',bot:false,conn,trail:d.trail===true};e.name=uniqueName(d.name,e);net.lobby.push(e);toast(e.name+' 님이 들어왔습니다.');pushLobby();return
  }
  if(d.t==='rider'&&net.draft){receiveRider(net.lobby.findIndex(p=>p.conn===conn),d.id,d.round);return}
  if(d.t==='act'&&net.started&&g){const seat=net.lobby.findIndex(x=>x.conn===conn);if(seat>=0)applyAct(seat,d)}
@@ -83,10 +83,10 @@ function hostData(conn,d){
 function hostLost(conn){
  const seat=net.lobby.findIndex(x=>x.conn===conn);if(seat<0)return;
  const e=net.lobby[seat];e.conn=null;
- if(net.draft){e.bot=true;e.rider=null;toast(e.name+' 님의 자리는 컴퓨터가 맡습니다.');finishDraft();return}
- if(!net.started){net.lobby.splice(seat,1);toast(e.name+' 님이 나갔습니다');pushLobby();return}
+ if(net.draft){e.bot=true;e.rider=null;toast(e.name+' 님이 나가서 컴퓨터가 대신합니다.');finishDraft();return}
+ if(!net.started){net.lobby.splice(seat,1);toast(e.name+' 님이 나갔습니다.');pushLobby();return}
  e.bot=true;const p=g.ps[seat];if(!p||p.bot)return;
- p.bot=true;toast(p.name+' 님의 연결이 끊어져 컴퓨터가 이어서 플레이합니다.');
+ p.bot=true;toast(p.name+' 님의 연결이 끊어져 컴퓨터가 대신 플레이합니다.');
  if(g.phase==='setup')nextSetup(g);
  else if(g.phase==='bid'){if(g.solo&&g.id===seat){g.sub--;beginBid(g)}else nextBid(g)}
  else if(g.phase==='place'&&g.id===seat)nextPlace(g);
@@ -185,9 +185,9 @@ function submitAs(seat,i,bet){
 function joinRoom(){
  if(!readFields())return;netClose();netStatus('방을 찾는 중…');
  openSocket({t:'join',room:net.room},m=>{
-  if(m.t==='joined'){net.mode='client';net.host={send:d=>wsSend({t:'to-host',data:d}),close(){}};net.host.send({t:'hello',picker:true,v:26,name:net.name,trail:progress.trail});netStatus('연결되었습니다.');return}
+  if(m.t==='joined'){net.mode='client';net.host={send:d=>wsSend({t:'to-host',data:d}),close(){}};net.host.send({t:'hello',picker:true,v:27,name:net.name,trail:progress.trail});netStatus('연결되었습니다.');return}
   if(m.t==='data'){clientData(m.data);return}
-  if(m.t==='host-left'){const was=net.started;netClose();toast('방장이 나가 방이 닫혔습니다.');if(was||box.dataset.view==='lobby'||box.classList.contains('onlinePick'))home()}
+  if(m.t==='host-left'){const was=net.started;netClose();toast('방장이 나가서 방이 닫혔습니다.');if(was||box.dataset.view==='lobby'||box.classList.contains('onlinePick'))home()}
  })
 }
 function clientData(d){
@@ -221,8 +221,8 @@ function netAct(a,arg){
  else if(a==='startpick'){if(s5<0||s8<0)return;d.s=[s5,s8]}
  else if(a==='award'||a==='race')d.key=stateKey(g);
  if(net.mode==='host'){applyAct(net.seat,d);return}
- if(a==='again'){toast('방장만 새 판을 시작할 수 있습니다');return}
- try{net.host.send({t:'act',...d})}catch{toast('방장에게 보내지 못했습니다')}
+ if(a==='again'){toast('새 판은 방장만 시작할 수 있습니다.');return}
+ try{net.host.send({t:'act',...d})}catch{toast('방장에게 전달하지 못했습니다. 다시 시도하세요.')}
  if(a==='submit'){toast('입찰을 마쳤습니다.');pick=-1}
 }
 // ----- lobby -----
@@ -231,8 +231,8 @@ function lobby(){
  const rows=net.lobby.map((x,i)=>'<div class="seat"><span class="lobbyIndex">'+(i+1)+'</span>'+'<b class="grow truncate">'+escapeHtml(x.name)+(i===net.seat?' <span class="small">(나)</span>':'')+'</b><span class="small">'+(i===0?'방장':x.bot?'컴퓨터':'사람')+'</span>'+(host&&x.bot?'<button class="round slimX" data-a="netkick:'+i+'" aria-label="'+escapeHtml(x.name)+' 빼기">'+icon('close')+'</button>':'')+'</div>').join('');
  popup('대기실',
   '<div class="between"><span>방 이름 <strong>'+escapeHtml(net.room)+'</strong></span><span class="small">'+net.lobby.length+' / 5명</span></div><div class="seats gap">'+rows+'</div>'+
-  (host?'<div class="row gap">'+btn('컴퓨터 추가','netbot','grow')+btn('게임 시작','netstart','primary grow','play')+'</div><p class="small gap">참가자가 모두 모이면 게임을 시작하세요. 각자 캐릭터를 확정하면 남은 캐릭터를 컴퓨터가 맡습니다.</p>'
-   :'<p class="gap muted">방장이 게임을 시작할 때까지 기다려 주세요.</p>')+btn('나가기','netleave','full gap'));
+  (host?'<div class="row gap">'+btn('컴퓨터 추가','netbot','grow')+btn('게임 시작','netstart','primary grow','play')+'</div><p class="small gap">모두 모이면 게임을 시작하세요. 사람이 먼저 캐릭터를 고르고, 컴퓨터는 남은 캐릭터를 맡습니다.</p>'
+   :'<p class="gap muted">방장이 게임을 시작하기를 기다리고 있습니다.</p>')+btn('나가기','netleave','full gap'));
  box.dataset.view='lobby';
  if(host){$('[data-a=netbot]').disabled=net.lobby.length>=5;$('[data-a=netstart]').disabled=net.lobby.length<2}
 }
@@ -252,7 +252,7 @@ function netGo(act,arg){
   case 'netstart':if(net.mode==='host')hostStart();return true;
   case 'netleave':netClose();box.close();return true;
   case 'close':if(box.dataset.view==='lobby'||box.dataset.view==='online'&&net.mode!=='local'&&!net.started){netClose();box.close();return true}return false;
-  case 'leave':if(g?.online&&g.phase!=='won'){popup('방에서 나갈까요?','<p>'+(net.mode==='host'?'방장이 나가면 모든 사람의 게임이 끝납니다.':'방을 나가면 컴퓨터가 이어서 플레이합니다.')+'</p><div class="row gap">'+btn('계속하기','close','grow')+btn('나가기','home','primary grow')+'</div>');return true}return false
+  case 'leave':if(g?.online&&g.phase!=='won'){popup('방에서 나갈까요?','<p>'+(net.mode==='host'?'방장이 나가면 모두의 게임이 끝납니다.':'방을 나가면 컴퓨터가 대신 플레이합니다. 다시 들어올 수는 없습니다.')+'</p><div class="row gap">'+btn('계속하기','close','grow')+btn('나가기','home','primary grow')+'</div>');return true}return false
  }
  if(net.mode!=='local'&&g?.online&&NET_ACTS.includes(act)){netAct(act,arg);return true}
  return false
@@ -272,7 +272,7 @@ function onlineWaiting(){
 function waitView(){
  const phase=g.phase,who=escapeHtml(g.ps[g.id].name);
  let title,rows='';
- if(phase==='setup'){title='다른 플레이어가 첫 두 장을 고르고 있습니다';rows='<div class="results">'+g.ps.map(p=>'<div class="result">'+badge(p.id)+'<b class="name truncate">'+escapeHtml(p.name)+'</b><span class="grow"></span><span class="status '+(p.bot||p.b[4]!==null?'gold':'muted')+'">'+(p.bot?'컴퓨터':p.b[4]!==null?'고름':'고르는 중')+'</span></div>').join('')+'</div>';return '<div><h2>'+title+'</h2><div class="small">1라운드는 모두 고른 뒤 시작합니다</div></div>'+rows}
+ if(phase==='setup'){title='다른 플레이어가 첫 두 장을 고르고 있습니다';rows='<div class="results">'+g.ps.map(p=>'<div class="result">'+badge(p.id)+'<b class="name truncate">'+escapeHtml(p.name)+'</b><span class="grow"></span><span class="status '+(p.bot||p.b[4]!==null?'gold':'muted')+'">'+(p.bot?'컴퓨터':p.b[4]!==null?'완료':'고르는 중')+'</span></div>').join('')+'</div>';return '<div><h2>'+title+'</h2><div class="small">모두 고르면 1라운드를 시작합니다</div></div>'+rows}
  if(phase==='place')title=who+' 님이 천을 놓고 있습니다';
  else if(g.solo)title=who+' 님이 남은 천을 고르고 있습니다';
  else{
