@@ -28,6 +28,10 @@ function add(rel) {
   }
   count++;
 }
+// index.html이 부르는 파일이 하나라도 없으면 배포를 멈춥니다. 빈 화면이 올라가는 대신 지금 사이트가 그대로 남습니다.
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const lost = [...html.matchAll(/(?:src|href)="((?!data:|https?:)[^"?#]+)/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(ROOT, f)));
+if (lost.length) throw Error(`저장소에 없는 파일이 있어 배포하지 않습니다: ${lost.join(', ')}`);
 for (const n of PUBLIC) add(n);
 fs.writeFileSync(path.join(HERE, 'media.gen.js'), 'export default ' + JSON.stringify(media, null, 1) + ';\n');
 console.log(`마법의 양탄자: 파일 ${count}개 준비 완료`);

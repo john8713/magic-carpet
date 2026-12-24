@@ -120,7 +120,7 @@
 
 ## 내 컴퓨터에서 실행
 
-혼자 플레이할 때는 Magic-Carpet.html을 열거나 ZIP을 모두 푼 뒤 index.html을 여세요. ZIP 안의 js/local-3d.js에는 오프라인 실행에 필요한 모델이 들어 있습니다. 온라인 방을 사용하려면 다음 방법으로 서버를 실행하세요.
+혼자 플레이할 때는 Magic-Carpet.html을 열거나 ZIP을 모두 푼 뒤 index.html을 여세요. ZIP 안의 js/local-3d.js에는 오프라인 실행에 필요한 모델이 들어 있습니다. 온라인 방은 Cloudflare 서버에 접속합니다. 내 컴퓨터에서 서버까지 돌려 보려면 다음 방법을 쓰세요.
 
 
 Node.js 18 이상이 필요합니다.
@@ -132,7 +132,24 @@ npm start
 
 같은 와이파이의 휴대폰에서는 `http://<컴퓨터 IP>:3000`으로 접속해 온라인 플레이를 시험할 수 있습니다.
 
-## Render에 배포하기
+## Cloudflare에 배포하기
+
+지금 운영 주소는 <https://magic-carpet.john8713.workers.dev> 입니다. 게임 화면과 온라인 플레이 서버가 이 주소 하나에서 함께 돌아갑니다.
+
+GitHub 저장소와 Cloudflare Worker가 연결되어 있으면 파일을 올릴 때마다 자동으로 배포됩니다. 설정은 아래와 같습니다.
+
+| 항목 | 값 |
+| --- | --- |
+| Worker 이름 | `magic-carpet` |
+| Build command | 비워 둠 |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+
+- `wrangler.jsonc`가 배포 설정, `cloudflare/worker.js`가 온라인 방 서버입니다.
+- 폴더를 바꿔 넣을 때는 **폴더 안의 파일이 모두 있는지** 확인하세요. `index.html`이 쓰는 파일이 빠져 있으면 배포가 멈추고, 이전 사이트가 그대로 유지됩니다.
+- GitHub Pages나 내려받은 파일로 게임을 열어도 온라인 플레이는 이 서버에 접속합니다. 주소가 바뀌면 `js/config.js`의 `CLOUDFLARE_SERVER`를 고치세요.
+
+## Render에 배포하기 (예전 방식)
 
 ### 방법 1: Blueprint (render.yaml 사용)
 
@@ -158,13 +175,7 @@ npm start
 
 ### GitHub Pages와 함께 쓰기 (선택)
 
-게임 화면은 GitHub Pages에 두고 온라인 서버만 Render에 둘 수도 있습니다. `js/config.js`의 주소를 Render 주소로 바꾸세요.
-
-```js
-window.CARPET_SERVER='https://<서비스명>.onrender.com';
-```
-
-비워 두면 게임 페이지를 연 서버에 접속합니다. Render 하나로 배포할 때는 비워 두면 됩니다.
+게임 화면을 GitHub Pages에 두면 온라인 플레이는 Cloudflare 서버에 접속합니다. Render를 쓰려면 `js/config.js`의 `CLOUDFLARE_SERVER`를 Render 주소로 바꾸세요.
 
 ## 온라인 플레이 동작 방식
 
