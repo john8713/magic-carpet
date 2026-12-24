@@ -46,7 +46,7 @@ function openSocket(first,onMsg){
  net.ws=ws;
  const slow=setTimeout(()=>{if(net.ws===ws&&ws.readyState===0)netStatus('게임 서버에 연결하고 있습니다. 서버가 쉬고 있었다면 1분 정도 걸릴 수 있습니다.')},4000);
  const fail=setTimeout(()=>{if(net.ws===ws&&ws.readyState!==1){netStatus('게임 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.',true);netClose()}},75000);
- ws.onopen=()=>{clearTimeout(slow);clearTimeout(fail);ws.send(JSON.stringify(first))};
+ ws.onopen=()=>{clearTimeout(slow);clearTimeout(fail);ws.send(JSON.stringify(first));const beat=setInterval(()=>{if(ws.readyState===1)ws.send('ping');else clearInterval(beat)},30000)};
  ws.onmessage=e=>{if(net.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch{return}
   if(m.t==='error'){const msg=NET_ERRORS[m.code]||'연결에 문제가 생겼습니다.';if(net.started)toast(msg);else{netStatus(msg,true);netClose()}return}
   onMsg(m)};
